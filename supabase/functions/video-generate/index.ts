@@ -497,7 +497,7 @@ Deno.serve(async (req) => {
           ? current.metadata as JsonObject
           : {};
 
-      await admin()
+      const { error: metadataError } = await admin()
         .from("generation_history")
         .update({
           metadata: {
@@ -509,6 +509,10 @@ Deno.serve(async (req) => {
         })
         .eq("id", generationId)
         .eq("user_id", userId);
+
+      if (metadataError) {
+        throw new Error("Could not save Gemini interaction ID: " + metadataError.message);
+      }
 
       return json({
         success: true,
