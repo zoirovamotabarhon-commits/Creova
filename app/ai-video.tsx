@@ -79,7 +79,7 @@ export default function AIVideoScreen() {
 
   const checkVideoStatusRef =
     useRef<
-      ((id: string) => Promise<boolean>) | null
+      ((generationId: string, videoId?: string) => Promise<boolean>) | null
     >(null);
 
   const player =
@@ -124,7 +124,7 @@ export default function AIVideoScreen() {
 
   const scheduleNextCheck =
     useCallback(
-      (id: string) => {
+      (generationId: string, videoId?: string) => {
         clearPollingTimer();
 
         if (
@@ -139,7 +139,8 @@ export default function AIVideoScreen() {
               null;
 
             void checkVideoStatusRef.current?.(
-              id
+              generationId,
+              videoId
             );
           }, POLL_INTERVAL_MS);
       },
@@ -149,7 +150,8 @@ export default function AIVideoScreen() {
   const checkVideoStatus =
     useCallback(
       async (
-        id: string
+        generationId: string,
+        videoId?: string
       ): Promise<boolean> => {
         if (
           !mountedRef.current ||
@@ -164,7 +166,8 @@ export default function AIVideoScreen() {
         try {
           const result =
             await getVideoStatus(
-              id
+              generationId,
+              videoId
             );
 
           if (
@@ -271,7 +274,7 @@ export default function AIVideoScreen() {
             return true;
           }
 
-          scheduleNextCheck(id);
+          scheduleNextCheck(generationId, videoId);
 
           return false;
         } catch (error) {
@@ -354,6 +357,7 @@ export default function AIVideoScreen() {
 
         if (
           !result.success ||
+          !result.generationId ||
           !result.videoId
         ) {
           setLoading(false);
@@ -369,6 +373,8 @@ export default function AIVideoScreen() {
 
         const id =
           result.videoId;
+        const generationId =
+          result.generationId;
 
         setVideoId(id);
 
@@ -393,6 +399,7 @@ export default function AIVideoScreen() {
 
         const finished =
           await checkVideoStatus(
+            generationId,
             id
           );
 
@@ -403,7 +410,7 @@ export default function AIVideoScreen() {
           return;
         }
 
-        scheduleNextCheck(id);
+        scheduleNextCheck(generationId, id);
       } catch (error) {
         if (
           !mountedRef.current
