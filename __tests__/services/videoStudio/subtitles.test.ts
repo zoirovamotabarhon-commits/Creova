@@ -20,7 +20,7 @@ describe("Video Studio subtitle helpers", () => {
   });
 
   it("escapes subtitle text without allowing ASS override injection", () => {
-    expect(escapeAssText("{\\pos(1,2)}Hello\nworld")).toBe("\\\\{\\\\pos(1,2)\\\\}Hello\\\\Nworld");
+    expect(escapeAssText("{\\pos(1,2)}Hello\nworld")).toBe("\\{\\\\pos(1,2)\\}Hello\\Nworld");
   });
 
   it("creates bottom-positioned subtitles with configured font and colors", () => {
