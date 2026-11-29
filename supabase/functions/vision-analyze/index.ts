@@ -1,11 +1,9 @@
 import { GoogleGenerativeAI } from "npm:@google/generative-ai";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// CREOVA AI: describes / answers questions about one image.
-// POST JSON { prompt?, imageBase64? | imageUri?, mimeType? }  ->  { success, text, description }
-//
-// The app sends the picture as base64 (a local file:// path cannot be read by the server).
-// Every Gemini call has its own time limit and the request has a budget below the 60 s
-// the app waits.
+// Image analysis is free, but the per-plan quota is reserved atomically
+// before calling Gemini. The Chat screen continues to call this function
+// directly; no Chat UI/service code is changed.
 
 const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash"];
 const ATTEMPT_TIMEOUT_MS = 20_000;
@@ -13,10 +11,22 @@ const TOTAL_BUDGET_MS = 50_000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_BASE64_CHARS = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 16;
 
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+const SUPABASE_SERVICE_ROLE_KEY =
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
+  Deno.env.get("SUPABASE_SECRET_KEY");
+
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error("Missing Supabase server environment variables.");
+}
+
+const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
@@ -66,21 +76,14 @@ async function buildImagePart(imageBase64?: string, mimeType?: string, imageUri?
   throw new HttpError(400, "No image was sent: the server cannot read a file:// path, send base64.");
 }
 
-// A call that hangs is abandoned after `ms`, whatever the SDK does with its own timeout.
 function raceTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => {
       reject(Object.assign(new Error(`Request timed out after ${ms} ms`), { name: "AbortError" }));
     }, ms);
     promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
+      (value) => { clearTimeout(timer); resolve(value); },
+      (error) => { clearTimeout(timer); reject(error); },
     );
   });
 }
@@ -118,7 +121,7 @@ async function generateWithRetry(genAI: GoogleGenerativeAI, parts: any[]): Promi
           await new Promise((r) => setTimeout(r, Math.min(800 * (attempt + 1), Math.max(0, (deadline - Date.now()) / 4))));
           continue;
         }
-        break; // slow, rejected or broken: next model
+        break;
       }
     }
   }
@@ -127,32 +130,81 @@ async function generateWithRetry(genAI: GoogleGenerativeAI, parts: any[]): Promi
   throw new HttpError(rateLimited ? 429 : 503, `All models failed. ${errors.join(" | ")}`);
 }
 
+async function authenticate(request: Request): Promise<string> {
+  const authorization = request.headers.get("Authorization") ?? "";
+  if (!authorization.startsWith("Bearer ")) {
+    throw new HttpError(401, "Authentication required.");
+  }
+  const token = authorization.slice(7).trim();
+  if (!token) throw new HttpError(401, "Authentication required.");
+
+  const { data, error } = await supabaseAdmin.auth.getUser(token);
+  if (error || !data.user) throw new HttpError(401, "Invalid or expired session.");
+  return data.user.id;
+}
+
+async function releaseQuota(userId: string): Promise<void> {
+  const { error } = await supabaseAdmin.rpc("release_vision_analysis", {
+    p_user_id: userId,
+  });
+  if (error) console.error("Could not release vision quota reservation:", error.message);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ success: false, error: "Method not allowed." }, 405);
 
+  let reservedUserId: string | null = null;
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new HttpError(401, "Missing Authorization header");
-
+    const userId = await authenticate(req);
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
     const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
     const imageUri = typeof body?.imageUri === "string" ? body.imageUri : undefined;
     const imageBase64 = typeof body?.imageBase64 === "string" ? body.imageBase64 : undefined;
     const mimeType = typeof body?.mimeType === "string" ? body.mimeType : undefined;
 
-    const apiKey = Deno.env.get("GEMINI_API_KEY");
-    if (!apiKey) throw new HttpError(500, "GEMINI_API_KEY environment variable is not configured.");
     if (!imageUri && !imageBase64) throw new HttpError(400, "Image is required for vision analysis.");
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const imagePart = await buildImagePart(imageBase64, mimeType, imageUri);
-    const userPrompt = prompt || "Describe this image in detail.";
+    const apiKey = Deno.env.get("GEMINI_API_KEY");
+    if (!apiKey) throw new HttpError(500, "GEMINI_API_KEY environment variable is not configured.");
 
+    const imagePart = await buildImagePart(imageBase64, mimeType, imageUri);
+
+    const { data: quota, error: quotaError } = await supabaseAdmin.rpc(
+      "reserve_vision_analysis",
+      { p_user_id: userId },
+    );
+    if (quotaError) {
+      console.error("Vision quota reservation failed:", quotaError.message);
+      throw new HttpError(503, "Could not verify image-analysis quota. Please try again.");
+    }
+    if (!quota?.allowed) {
+      throw new HttpError(
+        429,
+        `Image-analysis limit reached (${quota?.limit ?? 0} per ${quota?.period ?? "period"}). Try again after the quota resets.`,
+      );
+    }
+    reservedUserId = userId;
+
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const userPrompt = prompt || "Describe this image in detail.";
     const description = await generateWithRetry(genAI, [userPrompt, imagePart]);
 
-    return json({ success: true, text: description, description });
+    // Keep this successful reservation as one used analysis.
+    reservedUserId = null;
+    return json({
+      success: true,
+      text: description,
+      description,
+      usage: {
+        used: quota.used,
+        limit: quota.limit,
+        remaining: quota.remaining,
+        period: quota.period,
+      },
+    });
   } catch (error) {
+    if (reservedUserId) await releaseQuota(reservedUserId);
     if (error instanceof HttpError) {
       if (error.status >= 500) console.error("vision-analyze failed:", error.status, error.message);
       return json({ success: false, error: error.message }, error.status);
