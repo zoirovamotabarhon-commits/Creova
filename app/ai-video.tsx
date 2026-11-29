@@ -423,7 +423,7 @@ export default function AIVideoScreen() {
             <View
               style={[
                 styles.progressFill,
-                { width: String(progress) + "%" },
+                { width: `${progress}%` },
               ]}
             />
           </View>
