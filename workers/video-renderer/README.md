@@ -32,7 +32,7 @@ Build with:
 docker build -t creova-video-renderer .
 \`\`\`
 
-The container includes FFmpeg and DejaVu fonts. It is a rendering component only; it does not yet create the 120 Gemini source clips or transcribe/translate their audio. Those are separate orchestration and speech-to-text steps and must be wired to the durable Video Studio job queue before production deployment. Do not expose the worker publicly without an authenticated job dispatcher.
+The container includes FFmpeg and DejaVu fonts. It is a rendering component only; it does not yet create the 120 Gemini source clips or transcribe/translate their audio. Those are separate orchestration and speech-to-text steps. The durable queue schema has been added, but the enqueue/dispatcher and transcription integrations still need to be implemented and tested before production deployment. Do not expose the worker publicly without an authenticated job dispatcher.
 
 
 ## Required environment for the HTTP worker
@@ -45,7 +45,7 @@ The container's authenticated /render endpoint expects:
 
 The request body contains generationId, userId, and a manifest. Each clip is supplied as a short-lived signed URL from this same Supabase project's private Storage bucket. The worker rejects URLs from other hosts, checks that the generation belongs to the supplied user before downloading, validates the 30-minute limit, downloads clips, renders the MP4, uploads it with resumable TUS chunks, and stores the final signed URL in that user's generation record.
 
-Deploy the container with a request timeout of up to 60 minutes and CPU allocated during request processing. Keep the service private. Do not place the worker secret or Supabase service-role key in the mobile app. The current repository does not yet contain the durable job dispatcher/queue that invokes this long-running endpoint; a Supabase Edge Function should enqueue a job and a trusted server-side dispatcher should call the worker without holding a mobile client request open.
+Deploy the container with a request timeout of up to 60 minutes and CPU allocated during request processing. Keep the service private. Do not place the worker secret or Supabase service-role key in the mobile app. A durable database queue schema now exists in `supabase/migrations/20261129_video_studio_jobs.sql`. It stores parent jobs and per-clip state, restricts client access to read-only owner-scoped rows, and exposes atomic `SKIP LOCKED` job leasing plus worker heartbeats to the `service_role`. Apply this migration before building the dispatcher. The enqueue Edge Function, clip-generation dispatcher, retry/reaper loop and worker-to-render handoff are not yet implemented; the mobile app must not call `/render` directly and must not hold a request open for a 30-minute job.
 
 ## Translation endpoint
 
