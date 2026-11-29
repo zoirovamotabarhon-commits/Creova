@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     if (!/^[0-9a-f-]{36}$/i.test(generationId)) return json({ success: false, error: "A valid generationId is required." }, 400);
     if (!prompt || prompt.length > 10000) return json({ success: false, error: "Prompt must contain 1–10000 characters." }, 400);
     if (!Number.isInteger(duration) || duration < 1 || duration > 1800) return json({ success: false, error: "Video duration must be between 1 and 1800 seconds." }, 400);
-    if (aspect !== "16:9" && aspect !== "9:16") return json({ success: false, error: "Aspect ratio must be 16:9 or 9:16." }, 400);
+    if (aspect !== "16:9" && aspect !== "9:16" && aspect !== "1:1") return json({ success: false, error: "Aspect ratio must be 16:9, 9:16 or 1:1." }, 400);
 
     const { data: generation, error: generationError } = await client
       .from("generation_history").select("id,status,metadata")
