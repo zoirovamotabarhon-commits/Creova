@@ -172,3 +172,11 @@ comment on table public.video_studio_jobs is
   'Durable, user-scoped queue for long-form Video Studio generation and rendering.';
 comment on table public.video_studio_job_clips is
   'Per-clip generation state for a long-form Video Studio job.';
+
+
+-- Square output is supported by the long-form renderer as well.
+alter table public.video_studio_jobs
+  drop constraint if exists video_studio_jobs_aspect_ratio_check;
+alter table public.video_studio_jobs
+  add constraint video_studio_jobs_aspect_ratio_check
+  check (aspect_ratio in ('16:9', '9:16', '1:1'));
