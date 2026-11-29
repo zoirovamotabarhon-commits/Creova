@@ -38,3 +38,9 @@ verify_jwt = true
 
 [functions.vision-analyze]
 verify_jwt = true
+
+[functions.video-studio-enqueue]
+verify_jwt = true
+
+[functions.speech-to-text]
+verify_jwt = true
