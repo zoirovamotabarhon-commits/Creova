@@ -194,7 +194,7 @@ async function updateGeneration(generationId, userId, objectPath, signedUrl, man
   );
   const current = Array.isArray(rows) ? rows[0] : null;
   if (!current) throw new Error("Video generation record was not found for this user.");
-  if (["failed", "cancelled"].includes(current.status)) {
+  if (["completed", "failed", "cancelled"].includes(current.status)) {
     throw new Error("Video generation is already in a terminal state.");
   }
 
