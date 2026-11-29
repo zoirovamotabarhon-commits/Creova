@@ -1,321 +1,144 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-import {
-  createClient,
-} from "npm:@supabase/supabase-js@2.57.0";
+import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
-const GEMINI_API_KEY =
-  Deno.env.get("GEMINI_API_KEY") ?? "";
-
+const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const GEMINI_VIDEO_MODEL =
-  Deno.env.get("GEMINI_VIDEO_MODEL") ??
-  "veo-3.1-lite-generate-preview";
-
-const SUPABASE_URL =
-  Deno.env.get("SUPABASE_URL") ?? "";
-
+  Deno.env.get("GEMINI_VIDEO_MODEL") ?? "gemini-omni-1.2-flash";
+const GEMINI_INTERACTIONS_URL =
+  "https://generativelanguage.googleapis.com/v1beta/interactions";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_SERVICE_ROLE_KEY =
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
   Deno.env.get("SUPABASE_SECRET_KEY") ??
   "";
-
-const VIDEO_BUCKET =
-  "videos";
+const VIDEO_BUCKET = "videos";
+const SIGNED_URL_SECONDS = 60 * 60;
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
-
-  "Access-Control-Allow-Methods":
-    "POST, OPTIONS",
-
-  "Content-Type":
-    "application/json",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
 };
 
-type JsonObject =
-  Record<string, unknown>;
+type JsonObject = Record<string, unknown>;
+type AspectRatio = "16:9" | "9:16";
 
-function json(
-  body: JsonObject,
-  status = 200,
-) {
-  return new Response(
-    JSON.stringify(body),
-    {
-      status,
-      headers:
-        CORS_HEADERS,
-    },
-  );
+function json(body: JsonObject, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: CORS_HEADERS,
+  });
 }
 
 function admin() {
-  if (
-    !SUPABASE_URL ||
-    !SUPABASE_SERVICE_ROLE_KEY
-  ) {
-    throw new Error(
-      "Supabase server configuration is missing.",
-    );
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase server configuration is missing.");
   }
 
-  return createClient(
-    SUPABASE_URL,
-    SUPABASE_SERVICE_ROLE_KEY,
-    {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-      },
+  return createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
     },
-  );
+  });
 }
 
-// ---- inlined from _shared/generation.ts (standalone - no cross-function import) ----
+async function requireUser(req: Request) {
+  const authorization = req.headers.get("Authorization");
+  if (!authorization?.startsWith("Bearer ")) return null;
 
-type SharedGenerationType =
-  | "chat" | "code" | "image" | "video" | "music" | "voice" | "vision";
+  const token = authorization.slice(7).trim();
+  if (!token) return null;
 
-type SharedGenerationStatus =
-  | "queued" | "processing" | "completed" | "failed" | "cancelled";
-
-async function sharedGetGeneration(
-  supabase: ReturnType<typeof createClient>,
-  userId: string,
-  generationId: string,
-  expectedType?: SharedGenerationType,
-) {
-  const { data, error } = await supabase
-    .from("generation_history")
-    .select("*")
-    .eq("id", generationId)
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (error) throw error;
-  if (!data) throw new Error("Generation not found");
-
-  if (expectedType && data.type !== expectedType) {
-    throw new Error(
-      `Generation type mismatch: expected ${expectedType}, got ${data.type}`,
-    );
-  }
-
-  return data;
-}
-
-function sharedAssertCanStart(generation: { status: string }) {
-  if (generation.status !== "queued") {
-    throw new Error(
-      `Generation cannot start from status "${generation.status}"`,
-    );
-  }
-}
-
-function sharedAssertCanUpdate(generation: { status: string }) {
-  if (
-    generation.status === "completed" ||
-    generation.status === "failed" ||
-    generation.status === "cancelled"
-  ) {
-    throw new Error(`Generation is already terminal: ${generation.status}`);
-  }
-}
-
-async function getGenerationForUser(
-  generationId: string,
-  userId: string,
-  expectedType?: SharedGenerationType,
-) {
-  return sharedGetGeneration(
-    admin(),
-    userId,
-    generationId,
-    expectedType,
-  );
-}
-
-async function updateGeneration(input: {
-  generationId: string;
-  userId: string;
-  status: SharedGenerationStatus;
-  expectedType?: SharedGenerationType;
-  provider?: string;
-  model?: string;
-  resultText?: string;
-  resultUrl?: string;
-  errorMessage?: string;
-  usage?: Record<string, unknown>;
-  metadata?: Record<string, unknown>;
-}) {
-  const supabase = admin();
-  const {
-    generationId, userId, status, expectedType,
-    provider, model, resultText, resultUrl, errorMessage, usage, metadata,
-  } = input;
-
-  const current = await sharedGetGeneration(
-    supabase, userId, generationId, expectedType,
-  );
-
-  if (status === "processing") {
-    sharedAssertCanStart(current);
-
-    const { data, error } = await supabase
-      .from("generation_history")
-      .update({ status: "processing", started_at: new Date().toISOString() })
-      .eq("id", generationId)
-      .eq("user_id", userId)
-      .eq("status", "queued")
-      .select("*")
-      .maybeSingle();
-
-    if (error) throw error;
-    if (!data) {
-      throw new Error("Generation was already claimed or is no longer available");
-    }
-    return data;
-  }
-
-  sharedAssertCanUpdate(current);
-
-  const mergedMetadata = {
-    ...((current.metadata as Record<string, unknown>) ?? {}),
-    ...(metadata ?? {}),
-    ...(usage ? { usage } : {}),
-  };
-
-  const update: Record<string, unknown> = {
-    status,
-    metadata: mergedMetadata,
-    updated_at: new Date().toISOString(),
-  };
-
-  if (provider !== undefined) update.provider = provider;
-  if (model !== undefined) update.model = model;
-  if (resultText !== undefined) update.result_text = resultText;
-  if (resultUrl !== undefined) update.result_url = resultUrl;
-  if (errorMessage !== undefined) update.error_message = errorMessage;
-
-  if (status === "completed" || status === "failed" || status === "cancelled") {
-    update.completed_at = new Date().toISOString();
-  }
-
-  const { data, error } = await supabase
-    .from("generation_history")
-    .update(update)
-    .eq("id", generationId)
-    .eq("user_id", userId)
-    .select("*")
-    .maybeSingle();
-
-  if (error) throw error;
-  if (!data) throw new Error("Generation not found while updating.");
-
-  return data;
-}
-
-// ---- end inlined ----
-
-async function getUser(
-  req: Request,
-) {
-  const authorization =
-    req.headers.get(
-      "Authorization",
-    );
-
-  if (
-    !authorization?.startsWith(
-      "Bearer ",
-    )
-  ) {
-    return null;
-  }
-
-  const token =
-    authorization
-      .slice(7)
-      .trim();
-
-  if (!token) {
-    return null;
-  }
-
-  const {
-    data,
-    error,
-  } =
-    await admin().auth.getUser(
-      token,
-    );
-
-  if (
-    error ||
-    !data.user
-  ) {
-    return null;
-  }
-
+  const { data, error } = await admin().auth.getUser(token);
+  if (error || !data.user) return null;
   return data.user;
 }
 
-async function ensureVideoBucket() {
-  const client =
-    admin();
+async function getGeneration(
+  generationId: string,
+  userId: string,
+) {
+  const { data, error } = await admin()
+    .from("generation_history")
+    .select("*")
+    .eq("id", generationId)
+    .eq("user_id", userId)
+    .eq("type", "video")
+    .maybeSingle();
 
-  const {
-    data,
-    error,
-  } =
-    await client.storage.listBuckets();
+  if (error) throw error;
+  if (!data) throw new Error("Video generation not found.");
+  return data;
+}
 
-  if (error) {
-    throw new Error(
-      error.message,
-    );
+async function updateGeneration(
+  generationId: string,
+  userId: string,
+  status: "processing" | "completed" | "failed",
+  fields: {
+    resultUrl?: string;
+    errorMessage?: string;
+    metadata?: JsonObject;
+  } = {},
+) {
+  const current = await getGeneration(generationId, userId);
+
+  if (current.status === "completed" || current.status === "failed") {
+    if (current.status === status) return current;
+    throw new Error("Video generation is already finished.");
   }
 
-  if (
-    data?.some(
-      (bucket) =>
-        bucket.name ===
-        VIDEO_BUCKET,
-    )
-  ) {
-    return;
+  const currentMetadata =
+    current.metadata && typeof current.metadata === "object"
+      ? current.metadata as JsonObject
+      : {};
+
+  const patch: JsonObject = {
+    status,
+    updated_at: new Date().toISOString(),
+    metadata: {
+      ...currentMetadata,
+      ...(fields.metadata ?? {}),
+    },
+  };
+
+  if (status === "processing" && !current.started_at) {
+    patch.started_at = new Date().toISOString();
   }
 
-  const {
-    error:
-      createError,
-  } =
-    await client.storage.createBucket(
-      VIDEO_BUCKET,
-      {
-        public: false,
-
-        allowedMimeTypes: [
-          "video/mp4",
-        ],
-      },
-    );
-
-  if (
-    createError &&
-    !createError.message
-      .toLowerCase()
-      .includes(
-        "already exists",
-      )
-  ) {
-    throw new Error(
-      createError.message,
-    );
+  if (status === "completed" || status === "failed") {
+    patch.completed_at = new Date().toISOString();
   }
+
+  if (fields.resultUrl !== undefined) {
+    patch.result_url = fields.resultUrl;
+  }
+
+  if (fields.errorMessage !== undefined) {
+    patch.error_message = fields.errorMessage;
+  }
+
+  const { data, error } = await admin()
+    .from("generation_history")
+    .update(patch)
+    .eq("id", generationId)
+    .eq("user_id", userId)
+    .eq("status", current.status)
+    .select("*")
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) {
+    const latest = await getGeneration(generationId, userId);
+    if (latest.status === status) return latest;
+    throw new Error("Video generation state changed. Please refresh.");
+  }
+
+  return data;
 }
 
 async function geminiRequest(
@@ -323,191 +146,117 @@ async function geminiRequest(
   init: RequestInit,
 ) {
   if (!GEMINI_API_KEY) {
-    throw new Error(
-      "GEMINI_API_KEY is not configured.",
-    );
+    throw new Error("GEMINI_API_KEY is not configured in Supabase secrets.");
   }
 
-  const headers =
-    new Headers(
-      init.headers,
-    );
+  const headers = new Headers(init.headers);
+  headers.set("x-goog-api-key", GEMINI_API_KEY);
+  headers.set("Content-Type", "application/json");
+  headers.set("Api-Revision", "2026-05-20");
 
-  headers.set(
-    "x-goog-api-key",
-    GEMINI_API_KEY,
-  );
-
-  headers.set(
-    "Content-Type",
-    "application/json",
-  );
-
-  return fetch(
-    url,
-    {
-      ...init,
-      headers,
-    },
-  );
+  return fetch(url, { ...init, headers });
 }
 
-async function parseJson(
-  response: Response,
-): Promise<JsonObject> {
-  const text =
-    await response.text();
-
-  if (!text) {
-    return {};
-  }
+async function readJson(response: Response): Promise<JsonObject> {
+  const raw = await response.text();
+  if (!raw) return {};
 
   try {
-    return JSON.parse(
-      text,
-    ) as JsonObject;
+    return JSON.parse(raw) as JsonObject;
   } catch {
-    return {
-      raw: text,
-    };
+    return { raw };
   }
 }
 
-function apiError(
-  data: JsonObject,
-  fallback: string,
-) {
-  if (
-    data.error &&
-    typeof data.error ===
-      "object"
-  ) {
-    const message =
-      (
-        data.error as {
-          message?: unknown;
-        }
-      ).message;
-
-    if (
-      typeof message ===
-      "string"
-    ) {
-      return message;
-    }
+function getErrorMessage(data: JsonObject, fallback: string) {
+  const error = data.error;
+  if (error && typeof error === "object") {
+    const message = (error as JsonObject).message;
+    if (typeof message === "string" && message.trim()) return message;
   }
 
-  if (
-    typeof data.raw ===
-    "string"
-  ) {
+  if (typeof data.message === "string" && data.message.trim()) {
+    return data.message;
+  }
+
+  if (typeof data.raw === "string" && data.raw.trim()) {
     return data.raw;
   }
 
   return fallback;
 }
 
-async function createVideo(
-  prompt: string,
-) {
-  const endpoint =
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      GEMINI_VIDEO_MODEL,
-    )}:predictLongRunning`;
+function isAspectRatio(value: unknown): value is AspectRatio {
+  return value === "16:9" || value === "9:16";
+}
 
-  const response =
-    await geminiRequest(
-      endpoint,
-      {
-        method:
-          "POST",
-
-        body: JSON.stringify({
-          instances: [
-            {
-              prompt,
-            },
-          ],
-
-          parameters: {
-            numberOfVideos:
-              1,
-
-            resolution:
-              "720p",
-
-            aspectRatio:
-              "16:9",
-          },
-        }),
-      },
-    );
-
-  const data =
-    await parseJson(
-      response,
-    );
-
-  if (
-    !response.ok
-  ) {
+function getDuration(value: unknown): number {
+  const duration = Number(value);
+  if (!Number.isInteger(duration) || duration < 3 || duration > 15) {
     throw new Error(
-      apiError(
+      "This video model supports clip lengths from 3 to 15 seconds per generation. A 30-minute export requires the separate multi-clip render worker.",
+    );
+  }
+  return duration;
+}
+
+async function createInteraction(
+  prompt: string,
+  durationSeconds: number,
+  aspectRatio: AspectRatio,
+) {
+  const response = await geminiRequest(GEMINI_INTERACTIONS_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      model: GEMINI_VIDEO_MODEL,
+      input: [{ type: "text", text: prompt }],
+      background: true,
+      response_format: {
+        type: "video",
+        duration: String(durationSeconds) + "s",
+        resolution: "720p",
+        aspect_ratio: aspectRatio,
+      },
+    }),
+  });
+
+  const data = await readJson(response);
+
+  if (!response.ok) {
+    throw new Error(
+      getErrorMessage(
         data,
-        `Gemini video generation failed (${response.status}).`,
+        "Gemini video request failed (" + response.status + ").",
       ),
     );
   }
 
-  const operationName =
-    typeof data.name ===
-    "string"
-      ? data.name
-      : "";
+  const interactionId =
+    typeof data.id === "string" ? data.id.trim() : "";
 
-  if (!operationName) {
-    throw new Error(
-      "Gemini did not return an operation name.",
-    );
+  if (!interactionId) {
+    throw new Error("Gemini did not return an interaction ID.");
   }
 
   return {
-    operationName,
-    data,
+    interactionId,
+    status: typeof data.status === "string" ? data.status : "in_progress",
   };
 }
 
-async function getOperation(
-  operationName: string,
-) {
-  const normalized =
-    operationName.startsWith(
-      "http",
-    )
-      ? operationName
-      : `https://generativelanguage.googleapis.com/v1beta/${operationName}`;
+async function getInteraction(interactionId: string) {
+  const response = await geminiRequest(
+    GEMINI_INTERACTIONS_URL + "/" + encodeURIComponent(interactionId),
+    { method: "GET" },
+  );
 
-  const response =
-    await geminiRequest(
-      normalized,
-      {
-        method:
-          "GET",
-      },
-    );
+  const data = await readJson(response);
 
-  const data =
-    await parseJson(
-      response,
-    );
-
-  if (
-    !response.ok
-  ) {
+  if (!response.ok) {
     throw new Error(
-      apiError(
+      getErrorMessage(
         data,
-        `Unable to retrieve Gemini video operation (${response.status}).`,
+        "Unable to check Gemini interaction (" + response.status + ").",
       ),
     );
   }
@@ -515,127 +264,34 @@ async function getOperation(
   return data;
 }
 
-function extractVideoUri(
-  data: JsonObject,
-): string | null {
-  const response =
-    data.response;
+function extractVideoContent(interaction: JsonObject) {
+  const steps = Array.isArray(interaction.steps) ? interaction.steps : [];
 
-  if (
-    !response ||
-    typeof response !==
-      "object"
-  ) {
-    return null;
-  }
+  for (const step of steps) {
+    if (!step || typeof step !== "object") continue;
+    const stepObject = step as JsonObject;
+    if (stepObject.type !== "model_output") continue;
 
-  const videoResponse =
-    (
-      response as {
-        generateVideoResponse?: unknown;
-      }
-    ).generateVideoResponse;
+    const contents = Array.isArray(stepObject.content)
+      ? stepObject.content
+      : [];
 
-  if (
-    videoResponse &&
-    typeof videoResponse ===
-      "object"
-  ) {
-    const samples =
-      (
-        videoResponse as {
-          generatedSamples?: unknown;
-        }
-      ).generatedSamples;
-
-    if (
-      Array.isArray(
-        samples,
-      )
-    ) {
-      const first =
-        samples[0];
+    for (const item of contents) {
+      if (!item || typeof item !== "object") continue;
+      const content = item as JsonObject;
 
       if (
-        first &&
-        typeof first ===
-          "object"
+        content.type === "video" &&
+        typeof content.data === "string" &&
+        content.data.length > 0
       ) {
-        const video =
-          (
-            first as {
-              video?: unknown;
-            }
-          ).video;
-
-        if (
-          video &&
-          typeof video ===
-            "object"
-        ) {
-          const uri =
-            (
-              video as {
-                uri?: unknown;
-              }
-            ).uri;
-
-          if (
-            typeof uri ===
-            "string"
-          ) {
-            return uri;
-          }
-        }
-      }
-    }
-  }
-
-  const generatedVideos =
-    (
-      response as {
-        generatedVideos?: unknown;
-      }
-    ).generatedVideos;
-
-  if (
-    Array.isArray(
-      generatedVideos,
-    )
-  ) {
-    const first =
-      generatedVideos[0];
-
-    if (
-      first &&
-      typeof first ===
-        "object"
-    ) {
-      const video =
-        (
-          first as {
-            video?: unknown;
-          }
-        ).video;
-
-      if (
-        video &&
-        typeof video ===
-          "object"
-      ) {
-        const uri =
-          (
-            video as {
-              uri?: unknown;
-            }
-          ).uri;
-
-        if (
-          typeof uri ===
-          "string"
-        ) {
-          return uri;
-        }
+        return {
+          base64: content.data,
+          mimeType:
+            typeof content.mime_type === "string"
+              ? content.mime_type
+              : "video/mp4",
+        };
       }
     }
   }
@@ -643,616 +299,380 @@ function extractVideoUri(
   return null;
 }
 
-async function downloadVideo(
-  uri: string,
-) {
-  const response =
-    await geminiRequest(
-      uri,
-      {
-        method:
-          "GET",
-      },
-    );
+function decodeBase64(value: string): Uint8Array {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
 
-  if (
-    !response.ok
-  ) {
-    const data =
-      await parseJson(
-        response,
-      );
-
-    throw new Error(
-      apiError(
-        data,
-        `Video download failed (${response.status}).`,
-      ),
-    );
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
   }
 
-  const buffer =
-    await response.arrayBuffer();
-
-  if (
-    buffer.byteLength ===
-    0
-  ) {
-    throw new Error(
-      "Downloaded video is empty.",
-    );
-  }
-
-  return buffer;
+  return bytes;
 }
 
-async function storeVideo(
-  videoId: string,
-  operation: JsonObject,
-) {
-  const uri =
-    extractVideoUri(
-      operation,
-    );
+async function ensureVideoBucket() {
+  const client = admin();
+  const { data, error } = await client.storage.listBuckets();
 
-  if (!uri) {
-    throw new Error(
-      "Gemini completed the operation but did not return a video URI.",
-    );
+  if (error) throw new Error(error.message);
+  if (data?.some((bucket) => bucket.name === VIDEO_BUCKET)) return;
+
+  const { error: createError } = await client.storage.createBucket(
+    VIDEO_BUCKET,
+    {
+      public: false,
+      allowedMimeTypes: ["video/mp4", "video/webm"],
+      fileSizeLimit: 100 * 1024 * 1024,
+    },
+  );
+
+  if (
+    createError &&
+    !createError.message.toLowerCase().includes("already exists")
+  ) {
+    throw new Error(createError.message);
+  }
+}
+
+async function saveVideo(
+  generationId: string,
+  interactionId: string,
+  videoBase64: string,
+  mimeType: string,
+) {
+  const bytes = decodeBase64(videoBase64);
+
+  if (bytes.length === 0) {
+    throw new Error("Gemini returned an empty video.");
   }
 
-  const buffer =
-    await downloadVideo(
-      uri,
-    );
+  const normalizedMime =
+    mimeType.toLowerCase().includes("webm")
+      ? "video/webm"
+      : "video/mp4";
 
   await ensureVideoBucket();
 
-  const path =
-    `${crypto.randomUUID()}.mp4`;
+  const extension = normalizedMime === "video/webm" ? "webm" : "mp4";
+  const storagePath = generationId + "." + extension;
 
-  const {
-    error:
-      uploadError,
-  } =
-    await admin()
-      .storage
-      .from(
-        VIDEO_BUCKET,
-      )
-      .upload(
-        path,
-        buffer,
-        {
-          contentType:
-            "video/mp4",
-
-          upsert:
-            false,
-        },
-      );
+  const { error: uploadError } = await admin()
+    .storage
+    .from(VIDEO_BUCKET)
+    .upload(storagePath, bytes, {
+      contentType: normalizedMime,
+      upsert: true,
+    });
 
   if (uploadError) {
-    throw new Error(
-      `Video upload failed: ${uploadError.message}`,
-    );
+    throw new Error("Video upload failed: " + uploadError.message);
   }
 
-  const {
-    data,
-    error:
-      signedError,
-  } =
-    await admin()
-      .storage
-      .from(
-        VIDEO_BUCKET,
-      )
-      .createSignedUrl(
-        path,
-        60 * 60,
-      );
+  const { data, error } = await admin()
+    .storage
+    .from(VIDEO_BUCKET)
+    .createSignedUrl(storagePath, SIGNED_URL_SECONDS);
 
-  if (
-    signedError ||
-    !data?.signedUrl
-  ) {
-    throw new Error(
-      signedError?.message ??
-        "Unable to create signed video URL.",
-    );
+  if (error || !data?.signedUrl) {
+    throw new Error(error?.message ?? "Unable to create video download URL.");
   }
 
   return {
-    url:
-      data.signedUrl,
-
-    path,
-
-    videoId,
+    storagePath,
+    videoUrl: data.signedUrl,
+    mimeType: normalizedMime,
+    interactionId,
   };
 }
 
-async function saveVideoMetadata(
-  generationId: string,
-  userId: string,
-  videoId: string,
-) {
-  const {
-    data,
-    error,
-  } =
-    await admin()
-      .from(
-        "generation_history",
-      )
-      .select(
-        "metadata",
-      )
-      .eq(
-        "id",
-        generationId,
-      )
-      .eq(
-        "user_id",
-        userId,
-      )
-      .single();
+async function createSignedVideoUrl(storagePath: string) {
+  const { data, error } = await admin()
+    .storage
+    .from(VIDEO_BUCKET)
+    .createSignedUrl(storagePath, SIGNED_URL_SECONDS);
 
-  if (error) {
-    throw new Error(
-      error.message,
-    );
+  if (error || !data?.signedUrl) {
+    throw new Error(error?.message ?? "Unable to refresh video URL.");
   }
 
-  const metadata =
-    data?.metadata &&
-    typeof data.metadata ===
-      "object" &&
-    !Array.isArray(
-      data.metadata,
-    )
-      ? data.metadata as Record<
-          string,
-          unknown
-        >
-      : {};
-
-  const {
-    error:
-      updateError,
-  } =
-    await admin()
-      .from(
-        "generation_history",
-      )
-      .update({
-        metadata: {
-          ...metadata,
-
-          videoId,
-
-          provider:
-            "gemini",
-
-          model:
-            GEMINI_VIDEO_MODEL,
-        },
-      })
-      .eq(
-        "id",
-        generationId,
-      )
-      .eq(
-        "user_id",
-        userId,
-      );
-
-  if (updateError) {
-    throw new Error(
-      updateError.message,
-    );
-  }
+  return data.signedUrl;
 }
 
-Deno.serve(
-  async (req) => {
-    if (
-      req.method ===
-      "OPTIONS"
-    ) {
-      return new Response(
-        "ok",
-        {
-          headers:
-            CORS_HEADERS,
-        },
-      );
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: CORS_HEADERS });
+  }
+
+  if (req.method !== "POST") {
+    return json({ success: false, error: "Method not allowed." }, 405);
+  }
+
+  let generationId = "";
+  let userId = "";
+
+  try {
+    if (!GEMINI_API_KEY) {
+      return json({
+        success: false,
+        error: "GEMINI_API_KEY is not configured in Supabase secrets.",
+      }, 500);
     }
 
-    if (
-      req.method !==
-      "POST"
-    ) {
-      return json(
-        {
-          success: false,
-          error:
-            "Method not allowed.",
-        },
-        405,
-      );
+    const user = await requireUser(req);
+    if (!user) {
+      return json({ success: false, error: "Authentication required." }, 401);
     }
 
-    let generationId =
-      "";
+    userId = user.id;
 
-    let userId =
-      "";
+    const body = await req.json() as JsonObject;
+    const action = typeof body.action === "string" ? body.action.trim() : "";
+    generationId =
+      typeof body.generationId === "string"
+        ? body.generationId.trim()
+        : "";
 
-    try {
-      if (!GEMINI_API_KEY) {
-        return json(
-          {
-            success: false,
-            error:
-              "GEMINI_API_KEY is not configured.",
-          },
-          500,
-        );
-      }
+    if (!generationId) {
+      return json({ success: false, error: "Generation ID is required." }, 400);
+    }
 
-      const currentUser =
-        await getUser(
-          req,
-        );
+    const generation = await getGeneration(generationId, userId);
+    const metadata =
+      generation.metadata && typeof generation.metadata === "object"
+        ? generation.metadata as JsonObject
+        : {};
 
-      if (!currentUser) {
-        return json(
-          {
-            success: false,
-            error:
-              "Authentication required.",
-          },
-          401,
-        );
-      }
-
-      userId =
-        currentUser.id;
-
-      const body =
-        (await req.json()) as JsonObject;
-
-      const action =
-        typeof body.action ===
-        "string"
-          ? body.action.trim()
-          : "";
-
-      generationId =
-        typeof body.generationId ===
-        "string"
-          ? body.generationId.trim()
-          : "";
-
-      if (!generationId) {
-        return json(
-          {
-            success: false,
-            error:
-              "Generation ID is required.",
-          },
-          400,
-        );
-      }
-
-      if (
-        action ===
-        "create"
-      ) {
-        const prompt =
-          typeof body.prompt ===
-          "string"
-            ? body.prompt.trim()
-            : "";
-
-        if (!prompt) {
-          return json(
-            {
-              success: false,
-              error:
-                "Video prompt is required.",
-            },
-            400,
-          );
-        }
-
-        if (
-          prompt.length >
-          10000
-        ) {
-          return json(
-            {
-              success: false,
-              error:
-                "Video prompt is too long.",
-            },
-            400,
-          );
-        }
-
-        await getGenerationForUser(
-          generationId,
-          userId,
-          "video",
-        );
-
-        await updateGeneration({
-          generationId,
-          userId,
-          status:
-            "processing",
-          expectedType:
-            "video",
-        });
-
-        const created =
-          await createVideo(
-            prompt,
-          );
-
-        const videoId =
-          created.operationName;
-
-        await saveVideoMetadata(
-          generationId,
-          userId,
-          videoId,
-        );
-
+    if (action === "create") {
+      if (generation.status !== "queued") {
         return json({
-          success: true,
+          success: false,
+          error: "This video generation has already been started.",
+          status: generation.status,
+        }, 409);
+      }
 
-          generationId,
+      const prompt =
+        typeof body.prompt === "string" ? body.prompt.trim() : "";
+      if (!prompt) {
+        return json({ success: false, error: "Video prompt is required." }, 400);
+      }
+      if (prompt.length > 10000) {
+        return json({ success: false, error: "Video prompt is too long." }, 400);
+      }
 
-          videoId,
+      const durationSeconds = getDuration(body.durationSeconds ?? 8);
+      const aspectRatioValue = body.aspectRatio ?? "16:9";
+      if (!isAspectRatio(aspectRatioValue)) {
+        return json({
+          success: false,
+          error: "Unsupported aspect ratio. Choose 16:9 or 9:16.",
+        }, 400);
+      }
 
-          status:
-            "processing",
+      await updateGeneration(generationId, userId, "processing", {
+        metadata: {
+          durationSeconds,
+          aspectRatio: aspectRatioValue,
+          provider: "gemini",
+          model: GEMINI_VIDEO_MODEL,
+        },
+      });
 
-          progress:
-            0,
+      const created = await createInteraction(
+        prompt,
+        durationSeconds,
+        aspectRatioValue,
+      );
 
-          model:
-            GEMINI_VIDEO_MODEL,
-        });
+      const current = await getGeneration(generationId, userId);
+      const currentMetadata =
+        current.metadata && typeof current.metadata === "object"
+          ? current.metadata as JsonObject
+          : {};
+
+      await admin()
+        .from("generation_history")
+        .update({
+          metadata: {
+            ...currentMetadata,
+            interactionId: created.interactionId,
+            provider: "gemini",
+            model: GEMINI_VIDEO_MODEL,
+          },
+        })
+        .eq("id", generationId)
+        .eq("user_id", userId);
+
+      return json({
+        success: true,
+        generationId,
+        videoId: created.interactionId,
+        status: "processing",
+        progress: 0,
+        durationSeconds,
+        aspectRatio: aspectRatioValue,
+        model: GEMINI_VIDEO_MODEL,
+      });
+    }
+
+    if (action === "status") {
+      const interactionId =
+        typeof metadata.interactionId === "string"
+          ? metadata.interactionId
+          : "";
+
+      if (!interactionId) {
+        return json({
+          success: false,
+          error: "Gemini interaction ID is missing from this generation.",
+        }, 409);
       }
 
       if (
-        action ===
-        "status"
+        typeof body.videoId === "string" &&
+        body.videoId.trim() !== interactionId
       ) {
-        const videoId =
-          typeof body.videoId ===
-          "string"
-            ? body.videoId.trim()
+        return json({ success: false, error: "Video ID does not match this generation." }, 403);
+      }
+
+      if (generation.status === "completed") {
+        const storagePath =
+          typeof metadata.storagePath === "string"
+            ? metadata.storagePath
             : "";
 
-        if (!videoId) {
-          return json(
-            {
-              success: false,
-              error:
-                "Video ID is required.",
-            },
-            400,
-          );
-        }
-
-        await getGenerationForUser(
-          generationId,
-          userId,
-          "video",
-        );
-
-        const operation =
-          await getOperation(
-            videoId,
-          );
-
-        if (
-          operation.error
-        ) {
-          throw new Error(
-            apiError(
-              operation,
-              "Gemini video operation failed.",
-            ),
-          );
-        }
-
-        if (
-          operation.done ===
-          true
-        ) {
-          const error =
-            operation.error;
-
-          if (error) {
-            const message =
-              apiError(
-                operation,
-                "Gemini video generation failed.",
-              );
-
-            await updateGeneration({
-              generationId,
-              userId,
-              status:
-                "failed",
-              provider:
-                "gemini",
-              model:
-                GEMINI_VIDEO_MODEL,
-              errorMessage:
-                message,
-              expectedType:
-                "video",
-            });
-
-            return json(
-              {
-                success: false,
-
-                generationId,
-
-                videoId,
-
-                status:
-                  "failed",
-
-                progress:
-                  0,
-
-                error:
-                  message,
-              },
-              200,
-            );
-          }
-
-          const stored =
-            await storeVideo(
-              videoId,
-              operation,
-            );
-
-          await updateGeneration({
-            generationId,
-            userId,
-            status:
-              "completed",
-            provider:
-              "gemini",
-            model:
-              GEMINI_VIDEO_MODEL,
-            resultUrl:
-              stored.url,
-            metadata: {
-              videoId,
-
-              storageBucket:
-                VIDEO_BUCKET,
-
-              storagePath:
-                stored.path,
-
-              provider:
-                "gemini",
-            },
-            expectedType:
-              "video",
-          });
-
+        if (!storagePath) {
           return json({
-            success: true,
-
-            generationId,
-
-            videoId,
-
-            videoUrl:
-              stored.url,
-
-            status:
-              "completed",
-
-            progress:
-              100,
-
-            model:
-              GEMINI_VIDEO_MODEL,
-          });
+            success: false,
+            error: "Completed video is missing its storage path.",
+          }, 500);
         }
 
+        const videoUrl = await createSignedVideoUrl(storagePath);
         return json({
           success: true,
-
           generationId,
-
-          videoId,
-
-          status:
-            "processing",
-
-          progress:
-            50,
+          videoId: interactionId,
+          videoUrl,
+          status: "completed",
+          progress: 100,
         });
       }
 
-      return json(
-        {
+      if (generation.status === "failed") {
+        return json({
           success: false,
-
-          error:
-            "Unknown action. Use 'create' or 'status'.",
-        },
-        400,
-      );
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Video generation failed.";
-
-      if (
-        generationId &&
-        userId
-      ) {
-        try {
-          await updateGeneration({
-            generationId,
-            userId,
-            status:
-              "failed",
-            provider:
-              "gemini",
-            model:
-              GEMINI_VIDEO_MODEL,
-            errorMessage:
-              message,
-            expectedType:
-              "video",
-          });
-        } catch (
-          updateError
-        ) {
-          console.error(
-            "Failed to mark video generation as failed:",
-            updateError,
-          );
-        }
+          generationId,
+          videoId: interactionId,
+          status: "failed",
+          progress: 0,
+          error: generation.error_message ?? "Video generation failed.",
+        });
       }
 
-      console.error(
-        "video-generate Gemini error:",
-        error,
-      );
+      const interaction = await getInteraction(interactionId);
+      const interactionStatus =
+        typeof interaction.status === "string"
+          ? interaction.status
+          : "in_progress";
 
-      return json(
-        {
+      if (interactionStatus === "failed" || interactionStatus === "cancelled") {
+        const message = getErrorMessage(
+          interaction,
+          "Gemini video generation failed.",
+        );
+
+        await updateGeneration(generationId, userId, "failed", {
+          errorMessage: message,
+          metadata: {
+            interactionId,
+            provider: "gemini",
+            model: GEMINI_VIDEO_MODEL,
+          },
+        });
+
+        return json({
           success: false,
+          generationId,
+          videoId: interactionId,
+          status: "failed",
+          progress: 0,
+          error: message,
+        });
+      }
 
-          generationId:
-            generationId ||
-            undefined,
+      if (interactionStatus !== "completed") {
+        return json({
+          success: true,
+          generationId,
+          videoId: interactionId,
+          status: "processing",
+          progress: 50,
+        });
+      }
 
-          error:
-            message,
-        },
-        500,
+      const videoContent = extractVideoContent(interaction);
+      if (!videoContent) {
+        throw new Error(
+          "Gemini interaction completed but returned no video data.",
+        );
+      }
+
+      const saved = await saveVideo(
+        generationId,
+        interactionId,
+        videoContent.base64,
+        videoContent.mimeType,
       );
+
+      await updateGeneration(generationId, userId, "completed", {
+        resultUrl: saved.videoUrl,
+        metadata: {
+          interactionId,
+          storageBucket: VIDEO_BUCKET,
+          storagePath: saved.storagePath,
+          mimeType: saved.mimeType,
+          provider: "gemini",
+          model: GEMINI_VIDEO_MODEL,
+        },
+      });
+
+      return json({
+        success: true,
+        generationId,
+        videoId: interactionId,
+        videoUrl: saved.videoUrl,
+        status: "completed",
+        progress: 100,
+      });
     }
-  },
-);
+
+    return json({
+      success: false,
+      error: "Unknown action. Use 'create' or 'status'.",
+    }, 400);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Video generation failed.";
+
+    if (generationId && userId) {
+      try {
+        const latest = await getGeneration(generationId, userId);
+        if (latest.status !== "completed" && latest.status !== "failed") {
+          await updateGeneration(generationId, userId, "failed", {
+            errorMessage: message,
+          });
+        }
+      } catch (updateError) {
+        console.error("Failed to record video error:", updateError);
+      }
+    }
+
+    console.error("video-generate error:", error);
+    return json({
+      success: false,
+      generationId: generationId || undefined,
+      error: message,
+    }, 500);
+  }
+});
