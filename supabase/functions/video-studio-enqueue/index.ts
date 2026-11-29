@@ -91,12 +91,16 @@ Deno.serve(async (req) => {
     }
 
     const oldMetadata = generation.metadata && typeof generation.metadata === "object" ? generation.metadata : {};
-    const { error: updateError } = await client.from("generation_history").update({
+    const { data: updatedGeneration, error: updateError } = await client.from("generation_history").update({
       status: "processing",
       started_at: new Date().toISOString(),
       metadata: { ...oldMetadata, videoStudioJobId: job.id, targetDurationSeconds: duration, plannedClipCount: clipCount, aspectRatio: aspect, orchestration: "queued" },
-    }).eq("id", generationId).eq("user_id", auth.user.id).eq("status", "queued");
-    if (updateError) throw updateError;
+    }).eq("id", generationId).eq("user_id", auth.user.id).eq("status", "queued").select("id").maybeSingle();
+    if (updateError || !updatedGeneration) {
+      await client.from("video_studio_jobs").delete().eq("id", job.id);
+      if (updateError) throw updateError;
+      return json({ success: false, error: "Generation state changed while the job was being queued. Please refresh and retry." }, 409);
+    }
 
     return json({ success: true, jobId: job.id, generationId, status: "queued", plannedClipCount: clipCount, targetDurationSeconds: duration, paidGenerationStarted: false });
   } catch (error) {
