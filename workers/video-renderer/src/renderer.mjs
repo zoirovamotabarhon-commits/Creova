@@ -286,7 +286,7 @@ export async function renderVideo(manifestInput, workDir, outputPath) {
         "fps=30,setsar=1",
       "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
       "-pix_fmt", "yuv420p",
-      "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+      "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
       "-shortest", normalized,
     );
 
