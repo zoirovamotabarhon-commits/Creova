@@ -143,9 +143,10 @@ async function authenticate(request: Request): Promise<string> {
   return data.user.id;
 }
 
-async function releaseQuota(userId: string): Promise<void> {
+async function releaseQuota(userId: string, periodKey: string): Promise<void> {
   const { error } = await supabaseAdmin.rpc("release_vision_analysis", {
     p_user_id: userId,
+    p_period_key: periodKey,
   });
   if (error) console.error("Could not release vision quota reservation:", error.message);
 }
@@ -154,7 +155,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ success: false, error: "Method not allowed." }, 405);
 
-  let reservedUserId: string | null = null;
+  let reservation: { userId: string; periodKey: string } | null = null;
   try {
     const userId = await authenticate(req);
     const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
@@ -184,14 +185,14 @@ Deno.serve(async (req) => {
         `Image-analysis limit reached (${quota?.limit ?? 0} per ${quota?.period ?? "period"}). Try again after the quota resets.`,
       );
     }
-    reservedUserId = userId;
+    reservation = { userId, periodKey: String(quota.period_key) };
 
     const genAI = new GoogleGenerativeAI(apiKey);
     const userPrompt = prompt || "Describe this image in detail.";
     const description = await generateWithRetry(genAI, [userPrompt, imagePart]);
 
     // Keep this successful reservation as one used analysis.
-    reservedUserId = null;
+    reservation = null;
     return json({
       success: true,
       text: description,
@@ -204,7 +205,7 @@ Deno.serve(async (req) => {
       },
     });
   } catch (error) {
-    if (reservedUserId) await releaseQuota(reservedUserId);
+    if (reservation) await releaseQuota(reservation.userId, reservation.periodKey);
     if (error instanceof HttpError) {
       if (error.status >= 500) console.error("vision-analyze failed:", error.status, error.message);
       return json({ success: false, error: error.message }, error.status);
