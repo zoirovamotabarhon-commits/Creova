@@ -242,10 +242,51 @@ Deno.serve(
         );
       }
 
+      const admin =
+        getAdminClient();
+
+      // A client may request a refund only for its own generation
+      // after the server has marked that generation as failed.
+      // The database RPC separately verifies the original debit,
+      // exact refund amount, and refund idempotency.
+      if (operation === "refund") {
+        const {
+          data: generation,
+          error: generationError,
+        } = await admin
+          .from("generation_history")
+          .select("id, status")
+          .eq("id", referenceId)
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (generationError) {
+          return json(
+            {
+              success: false,
+              error: "Unable to verify the generation before refund.",
+            },
+            500,
+          );
+        }
+
+        if (!generation || generation.status !== "failed") {
+          return json(
+            {
+              success: false,
+              error: "Only failed generations can be refunded.",
+            },
+            409,
+          );
+        }
+      }
+
+      // Never accept a transaction reason from the client. Otherwise a
+      // caller could request a credit using a non-refund reason and bypass
+      // the database's original-generation-debit refund validation.
       const reason =
-        typeof body.reason ===
-        "string"
-          ? body.reason.trim()
+        operation === "refund"
+          ? "refund"
           : "generation";
 
       const description =
@@ -268,9 +309,6 @@ Deno.serve(
         operation === "charge"
           ? "debit"
           : "credit";
-
-      const admin =
-        getAdminClient();
 
       const {
         data,
@@ -325,6 +363,9 @@ Deno.serve(
         transactionId:
           result.transaction_id ??
           result.id ??
+          null,
+        walletId:
+          result.wallet_id ??
           null,
         previousBalance:
           Number(
