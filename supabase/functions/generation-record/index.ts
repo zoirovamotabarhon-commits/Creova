@@ -61,8 +61,7 @@ type GenerationType =
   | "image"
   | "video"
   | "music"
-  | "voice"
-  | "vision";
+  | "voice";
 
 interface RequestBody {
   generationId: string;
@@ -117,8 +116,7 @@ function isValidType(
     value === "image" ||
     value === "video" ||
     value === "music" ||
-    value === "voice" ||
-    value === "vision"
+    value === "voice"
   );
 }
 
@@ -267,7 +265,9 @@ Deno.serve(
       /*
        * Validate generation type.
        *
-       * Vision is explicitly supported.
+       * Vision analysis is handled by vision-analyze, which applies
+       * the free plan-specific quota. It must not enter the coin-charging
+       * generation-record path.
        */
       if (
         !isValidType(
