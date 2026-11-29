@@ -1,0 +1,37 @@
+name: Video Renderer Validation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "workers/video-renderer/**"
+      - ".github/workflows/video-renderer.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "workers/video-renderer/**"
+      - ".github/workflows/video-renderer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-renderer:
+    name: FFmpeg renderer validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+
+      - name: Check renderer syntax and unit tests
+        working-directory: workers/video-renderer
+        run: npm test
