@@ -32,3 +32,6 @@ verify_jwt = true
 
 [functions.chat-file]
 verify_jwt = true
+
+[functions.video-studio-translate]
+verify_jwt = true
