@@ -1050,11 +1050,46 @@ Deno.serve(
           );
         }
 
-        await getGenerationForUser(
+        const generation = await getGenerationForUser(
           generationId,
           userId,
           "video",
         );
+
+        // Completed generations should not re-download and re-upload the provider video.
+        // Refresh the private-storage signed URL instead; the original URL expires.
+        if (generation.status === "completed") {
+          const metadata =
+            generation.metadata &&
+            typeof generation.metadata === "object" &&
+            !Array.isArray(generation.metadata)
+              ? generation.metadata as Record<string, unknown>
+              : {};
+          const storagePath =
+            typeof metadata.storagePath === "string"
+              ? metadata.storagePath
+              : "";
+
+          if (storagePath) {
+            const { data: signed, error: signedError } = await admin()
+              .storage.from(VIDEO_BUCKET)
+              .createSignedUrl(storagePath, 60 * 60);
+
+            if (signedError || !signed?.signedUrl) {
+              throw new Error(signedError?.message ?? "Unable to refresh video URL.");
+            }
+
+            return json({
+              success: true,
+              generationId,
+              videoId,
+              videoUrl: signed.signedUrl,
+              status: "completed",
+              progress: 100,
+              model: GEMINI_VIDEO_MODEL,
+            });
+          }
+        }
 
         const operation =
           await getOperation(
