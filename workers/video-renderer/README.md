@@ -33,3 +33,20 @@ docker build -t creova-video-renderer .
 \`\`\`
 
 The container includes FFmpeg and DejaVu fonts. It is a rendering component only; it does not yet create the 120 Gemini source clips or transcribe/translate their audio. Those are separate orchestration and speech-to-text steps and must be wired to the durable Video Studio job queue before production deployment. Do not expose the worker publicly without an authenticated job dispatcher.
+
+
+## Required environment for the HTTP worker
+
+The container's authenticated /render endpoint expects:
+- SUPABASE_URL
+- SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY)
+- VIDEO_RENDERER_SECRET (long random secret shared only with a trusted server-side dispatcher)
+- Optional PORT (defaults to 8080)
+
+The request body contains generationId, userId, and a manifest. Each clip is supplied as a short-lived signed URL from this same Supabase project's private Storage bucket. The worker rejects URLs from other hosts, checks that the generation belongs to the supplied user before downloading, validates the 30-minute limit, downloads clips, renders the MP4, uploads it with resumable TUS chunks, and stores the final signed URL in that user's generation record.
+
+Deploy the container with a request timeout of up to 60 minutes and CPU allocated during request processing. Keep the service private. Do not place the worker secret or Supabase service-role key in the mobile app. The current repository does not yet contain the durable job dispatcher/queue that invokes this long-running endpoint; a Supabase Edge Function should enqueue a job and a trusted server-side dispatcher should call the worker without holding a mobile client request open.
+
+## Translation endpoint
+
+Deploy supabase/functions/video-studio-translate and set GOOGLE_TRANSLATE_API_KEY as a Supabase Edge Function secret. The function authenticates the user, checks ownership of the video generation, rate-limits requests, validates the 48 supported language codes, and translates subtitle cues in batches of 100 while preserving their timestamps. It accepts transcript cues; it does not transcribe audio itself. A speech-to-text stage must supply those cues before translation.
