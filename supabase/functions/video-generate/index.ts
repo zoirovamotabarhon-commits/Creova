@@ -3,8 +3,15 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
-const GEMINI_VIDEO_MODEL =
-  Deno.env.get("GEMINI_VIDEO_MODEL") ?? "gemini-omni-1.2-flash";
+const CONFIGURED_VIDEO_MODEL = Deno.env.get("GEMINI_VIDEO_MODEL") ?? "";
+const SUPPORTED_VIDEO_MODELS = [
+  "gemini-omni-1.2-flash",
+  "gemini-omni-1.1-flash",
+  "gemini-omni-flash-preview",
+];
+const GEMINI_VIDEO_MODEL = SUPPORTED_VIDEO_MODELS.includes(CONFIGURED_VIDEO_MODEL)
+  ? CONFIGURED_VIDEO_MODEL
+  : "gemini-omni-1.2-flash";
 const GEMINI_INTERACTIONS_URL =
   "https://generativelanguage.googleapis.com/v1beta/interactions";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
