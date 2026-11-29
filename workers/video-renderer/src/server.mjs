@@ -4,7 +4,7 @@ import { mkdtemp, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
-import { renderVideo } from "./renderer.mjs";
+import { renderVideo, validateRenderManifest } from "./renderer.mjs";
 
 const PORT = Number(process.env.PORT ?? 8080);
 const SUPABASE_URL = process.env.SUPABASE_URL ?? "";
@@ -249,6 +249,26 @@ async function handleRender(body) {
     throw new Error("A render manifest with clip URLs is required.");
   }
 
+  // Validate ownership and render limits before downloading large source files.
+  const rows = await supabaseRequest(
+    "/rest/v1/generation_history?id=eq." + encodeURIComponent(generationId) +
+      "&user_id=eq." + encodeURIComponent(userId) + "&type=eq.video&select=id,status",
+  );
+  const generation = Array.isArray(rows) ? rows[0] : null;
+  if (!generation) throw new Error("Video generation record was not found for this user.");
+  if (!["queued", "processing"].includes(generation.status)) {
+    throw new Error("Video generation is not in a renderable state.");
+  }
+
+  const checkedManifest = validateRenderManifest({
+    ...manifest,
+    clips: manifest.clips.map((clip) => ({
+      ...clip,
+      path: "pending-source-file",
+    })),
+  });
+  for (const clip of manifest.clips) assertClipUrl(clip.url);
+
   const tempDir = await mkdtemp(path.join(os.tmpdir(), "creova-render-"));
   try {
     const localClips = [];
@@ -259,7 +279,7 @@ async function handleRender(body) {
       localClips.push({ path: localPath, durationSeconds: clip.durationSeconds });
     }
 
-    const renderManifest = { ...manifest, clips: localClips };
+    const renderManifest = { ...checkedManifest, clips: localClips };
     const outputPath = path.join(tempDir, "creova-final.mp4");
     const rendered = await (await import("./renderer.mjs")).renderVideo(
       renderManifest,
