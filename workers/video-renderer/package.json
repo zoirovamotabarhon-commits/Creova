@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --check src/server.mjs && node --check src/renderer.mjs && node --test"
   },
   "engines": {
     "node": ">=22"
