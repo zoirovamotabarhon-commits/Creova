@@ -96,13 +96,15 @@ begin
     'limit', v_limit,
     'used', v_used,
     'remaining', greatest(v_limit - v_used, 0),
-    'period', v_period_label
+    'period', v_period_label,
+    'period_key', v_period_key
   );
 end;
 $$;
 
 create or replace function public.release_vision_analysis(
-  p_user_id uuid
+  p_user_id uuid,
+  p_period_key text
 )
 returns void
 language plpgsql
@@ -110,40 +112,20 @@ security definer
 set search_path = public
 as $$
 declare
-  v_plan text;
-  v_period_key text;
 begin
-  if p_user_id is null then
-    raise exception 'User ID is required.';
+  if p_user_id is null or p_period_key is null then
+    raise exception 'User ID and period key are required.';
   end if;
 
   if coalesce(auth.role(), '') <> 'service_role' then
     raise exception 'Only trusted server-side operations may release vision quota.';
   end if;
 
-  select s.plan
-    into v_plan
-  from public.subscriptions s
-  where s.user_id = p_user_id
-    and s.status in ('active', 'trialing')
-  order by s.updated_at desc
-  limit 1;
-
-  v_plan := coalesce(v_plan, 'free');
-
-  if v_plan = 'pro' then
-    v_period_key := 'pro:' || to_char(now() at time zone 'UTC', 'YYYY-MM');
-  elsif v_plan = 'premium' then
-    v_period_key := 'premium:' || to_char(now() at time zone 'UTC', 'YYYY-MM');
-  else
-    v_period_key := 'free:' || to_char(now() at time zone 'UTC', 'YYYY-MM-DD');
-  end if;
-
   update public.vision_analysis_usage
     set used_count = greatest(used_count - 1, 0),
         updated_at = now()
   where user_id = p_user_id
-    and period_key = v_period_key;
+    and period_key = p_period_key;
 end;
 $$;
 
