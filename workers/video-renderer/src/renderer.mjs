@@ -175,7 +175,7 @@ export function buildAssDocument(cues, inputStyle = {}, resolution = { width: 19
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
     [
       "Style: Default",
-      style.fontName.replace(/[,\\r\\n]/g, ""),
+      style.fontName.replace(/[,\r\n]/g, ""),
       style.fontSize,
       assColor(style.textColor),
       assColor(style.textColor),
