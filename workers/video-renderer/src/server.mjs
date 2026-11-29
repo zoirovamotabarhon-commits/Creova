@@ -1,10 +1,11 @@
 import { createServer } from "node:http";
+import { Buffer } from "node:buffer";
 import { createWriteStream } from "node:fs";
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
-import { renderVideo, validateRenderManifest } from "./renderer.mjs";
+import { validateRenderManifest } from "./renderer.mjs";
 
 const PORT = Number(process.env.PORT ?? 8080);
 const SUPABASE_URL = process.env.SUPABASE_URL ?? "";
