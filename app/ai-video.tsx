@@ -467,7 +467,7 @@ export default function AIVideoScreen() {
           )}
 
           <Text style={styles.videoId} numberOfLines={2}>
-            ID: {videoId}
+            Generation ID: {generationId ?? videoId}
           </Text>
         </View>
       )}
