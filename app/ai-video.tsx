@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Alert,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -23,93 +24,73 @@ import {
 import {
   generateVideo,
   getVideoStatus,
+  type VideoAspectRatio,
 } from "../services/video";
 
 const POLL_INTERVAL_MS = 5000;
-const MAX_POLL_ATTEMPTS = 60;
+const MAX_POLL_ATTEMPTS = 180;
+const DURATIONS = [3, 6, 10, 15] as const;
+const ASPECT_RATIOS: {
+  label: string;
+  value: VideoAspectRatio;
+}[] = [
+  { label: "16:9 · Gorizontal", value: "16:9" },
+  { label: "9:16 · Vertikal", value: "9:16" },
+];
 
-function normalizeProgress(
-  value: unknown
-): number {
-  if (
-    typeof value !== "number" ||
-    !Number.isFinite(value)
-  ) {
+function normalizeProgress(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
     return 0;
   }
 
-  return Math.max(
-    0,
-    Math.min(100, value)
-  );
+  return Math.max(0, Math.min(100, value));
+}
+
+function readableStatus(status: string) {
+  if (status === "queued") return "Navbatda";
+  if (status === "processing") return "Yaratilmoqda";
+  if (status === "completed") return "Tayyor";
+  if (status === "failed") return "Xatolik";
+  if (status === "cancelled") return "Bekor qilindi";
+  return status;
 }
 
 export default function AIVideoScreen() {
-  const [prompt, setPrompt] =
-    useState("");
+  const [prompt, setPrompt] = useState("");
+  const [durationSeconds, setDurationSeconds] = useState<number>(8);
+  const [aspectRatio, setAspectRatio] = useState<VideoAspectRatio>("16:9");
+  const [videoId, setVideoId] = useState<string | null>(null);
+  const [generationId, setGenerationId] = useState<string | null>(null);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [status, setStatus] = useState("idle");
+  const [progress, setProgress] = useState(0);
+  const [loading, setLoading] = useState(false);
 
-  const [videoId, setVideoId] =
-    useState<string | null>(null);
-
-  const [videoUrl, setVideoUrl] =
-    useState<string | null>(null);
-
-  const [status, setStatus] =
-    useState("idle");
-
-  const [progress, setProgress] =
-    useState(0);
-
-  const [loading, setLoading] =
-    useState(false);
-
-  const mountedRef =
-    useRef(true);
-
+  const mountedRef = useRef(true);
   const pollingTimerRef =
-    useRef<ReturnType<
-      typeof setTimeout
-    > | null>(null);
-
-  const pollCountRef =
-    useRef(0);
-
-  const checkingRef =
-    useRef(false);
-
+    useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pollCountRef = useRef(0);
+  const checkingRef = useRef(false);
   const checkVideoStatusRef =
-    useRef<
-      ((generationId: string, videoId?: string) => Promise<boolean>) | null
-    >(null);
-
-  const player =
-    useVideoPlayer(
-      videoUrl,
-      (videoPlayer) => {
-        videoPlayer.loop = false;
-      }
+    useRef<((generationId: string, videoId: string) => Promise<boolean>) | null>(
+      null,
     );
 
-  const clearPollingTimer =
-    useCallback(() => {
-      if (
-        pollingTimerRef.current
-      ) {
-        clearTimeout(
-          pollingTimerRef.current
-        );
+  const player = useVideoPlayer(videoUrl, (videoPlayer) => {
+    videoPlayer.loop = false;
+  });
 
-        pollingTimerRef.current =
-          null;
-      }
-    }, []);
+  const clearPollingTimer = useCallback(() => {
+    if (pollingTimerRef.current) {
+      clearTimeout(pollingTimerRef.current);
+      pollingTimerRef.current = null;
+    }
+  }, []);
 
-  const stopPolling =
-    useCallback(() => {
-      clearPollingTimer();
-      checkingRef.current =
-        false;
-    }, [clearPollingTimer]);
+  const stopPolling = useCallback(() => {
+    clearPollingTimer();
+    checkingRef.current = false;
+  }, [clearPollingTimer]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -117,554 +98,610 @@ export default function AIVideoScreen() {
     return () => {
       mountedRef.current = false;
       clearPollingTimer();
-      checkVideoStatusRef.current =
-        null;
+      checkVideoStatusRef.current = null;
     };
   }, [clearPollingTimer]);
 
-  const scheduleNextCheck =
-    useCallback(
-      (generationId: string, videoId?: string) => {
-        clearPollingTimer();
+  const scheduleNextCheck = useCallback(
+    (currentGenerationId: string, currentVideoId: string) => {
+      clearPollingTimer();
 
-        if (
-          !mountedRef.current
-        ) {
-          return;
-        }
+      if (!mountedRef.current) return;
 
-        pollingTimerRef.current =
-          setTimeout(() => {
-            pollingTimerRef.current =
-              null;
+      pollingTimerRef.current = setTimeout(() => {
+        pollingTimerRef.current = null;
+        void checkVideoStatusRef.current?.(
+          currentGenerationId,
+          currentVideoId,
+        );
+      }, POLL_INTERVAL_MS);
+    },
+    [clearPollingTimer],
+  );
 
-            void checkVideoStatusRef.current?.(
-              generationId,
-              videoId
-            );
-          }, POLL_INTERVAL_MS);
-      },
-      [clearPollingTimer]
-    );
+  const checkVideoStatus = useCallback(
+    async (
+      currentGenerationId: string,
+      currentVideoId: string,
+    ): Promise<boolean> => {
+      if (!mountedRef.current || checkingRef.current) return false;
 
-  const checkVideoStatus =
-    useCallback(
-      async (
-        generationId: string,
-        videoId?: string
-      ): Promise<boolean> => {
-        if (
-          !mountedRef.current ||
-          checkingRef.current
-        ) {
-          return false;
-        }
+      checkingRef.current = true;
 
-        checkingRef.current =
-          true;
+      try {
+        const result = await getVideoStatus(
+          currentGenerationId,
+          currentVideoId,
+        );
 
-        try {
-          const result =
-            await getVideoStatus(
-              generationId,
-              videoId
-            );
+        if (!mountedRef.current) return true;
 
-          if (
-            !mountedRef.current
-          ) {
-            return true;
-          }
-
-          if (!result.success) {
-            stopPolling();
-            setLoading(false);
-
-            Alert.alert(
-              "Video xatosi",
-              result.error ??
-                "Video holatini olishda xatolik yuz berdi."
-            );
-
-            return true;
-          }
-
-          const nextStatus =
-            result.status ??
-            "unknown";
-
-          const nextProgress =
-            normalizeProgress(
-              result.progress
-            );
-
-          setStatus(
-            nextStatus
-          );
-
-          setProgress(
-            nextProgress
-          );
-
-          if (
-            result.videoUrl
-          ) {
-            setVideoUrl(
-              result.videoUrl
-            );
-          }
-
-          if (
-            nextStatus ===
-            "completed"
-          ) {
-            stopPolling();
-            setLoading(false);
-
-            if (
-              result.videoUrl
-            ) {
-              Alert.alert(
-                "CREOVA",
-                "Video tayyor bo'ldi."
-              );
-            } else {
-              Alert.alert(
-                "CREOVA",
-                "Video tayyor, lekin MP4 URL olinmadi."
-              );
-            }
-
-            return true;
-          }
-
-          if (
-            nextStatus ===
-              "failed" ||
-            nextStatus ===
-              "cancelled"
-          ) {
-            stopPolling();
-            setLoading(false);
-
-            Alert.alert(
-              "Video yaratilmadi",
-              result.error ??
-                `Video holati: ${nextStatus}`
-            );
-
-            return true;
-          }
-
-          pollCountRef.current +=
-            1;
-
-          if (
-            pollCountRef.current >=
-            MAX_POLL_ATTEMPTS
-          ) {
-            stopPolling();
-            setLoading(false);
-
-            Alert.alert(
-              "CREOVA",
-              "Video yaratish juda uzoq davom etdi. Keyinroq statusni qayta tekshiring."
-            );
-
-            return true;
-          }
-
-          scheduleNextCheck(generationId, videoId);
-
-          return false;
-        } catch (error) {
-          if (
-            !mountedRef.current
-          ) {
-            return true;
-          }
-
+        if (!result.success) {
           stopPolling();
           setLoading(false);
+          setStatus(result.status ?? "failed");
 
           Alert.alert(
             "Video xatosi",
-            error instanceof Error
-              ? error.message
-              : "Video holatini tekshirishda xatolik."
+            result.error ?? "Video holatini tekshirib bo‘lmadi.",
           );
-
           return true;
-        } finally {
-          checkingRef.current =
-            false;
-        }
-      },
-      [
-        scheduleNextCheck,
-        stopPolling,
-      ]
-    );
-
-  useEffect(() => {
-    checkVideoStatusRef.current =
-      checkVideoStatus;
-
-    return () => {
-      checkVideoStatusRef.current =
-        null;
-    };
-  }, [checkVideoStatus]);
-
-  const handleGenerate =
-    async () => {
-      const cleanPrompt =
-        prompt.trim();
-
-      if (!cleanPrompt) {
-        Alert.alert(
-          "CREOVA",
-          "Video uchun prompt kiriting."
-        );
-        return;
-      }
-
-      if (loading) {
-        return;
-      }
-
-      stopPolling();
-
-      pollCountRef.current = 0;
-
-      setLoading(true);
-      setVideoId(null);
-      setVideoUrl(null);
-      setStatus("queued");
-      setProgress(0);
-
-      try {
-        const result =
-          await generateVideo(
-            cleanPrompt
-          );
-
-        if (
-          !mountedRef.current
-        ) {
-          return;
         }
 
-        if (
-          !result.success ||
-          !result.generationId ||
-          !result.videoId
-        ) {
+        const nextStatus = result.status ?? "processing";
+        setStatus(nextStatus);
+        setProgress(normalizeProgress(result.progress));
+
+        if (result.videoUrl) {
+          setVideoUrl(result.videoUrl);
+        }
+
+        if (nextStatus === "completed") {
+          stopPolling();
           setLoading(false);
 
+          if (result.videoUrl) {
+            Alert.alert("CREOVA", "Video tayyor bo‘ldi.");
+          } else {
+            Alert.alert(
+              "CREOVA",
+              "Video tayyor, lekin MP4 manzili qaytmadi.",
+            );
+          }
+          return true;
+        }
+
+        if (nextStatus === "failed" || nextStatus === "cancelled") {
+          stopPolling();
+          setLoading(false);
           Alert.alert(
             "Video yaratilmadi",
-            result.error ??
-              "Video generation failed."
+            result.error ?? "Video yaratish muvaffaqiyatsiz tugadi.",
           );
-
-          return;
+          return true;
         }
 
-        const id =
-          result.videoId;
-        const generationId =
-          result.generationId;
+        pollCountRef.current += 1;
 
-        setVideoId(id);
-
-        setStatus(
-          result.status ??
-            "queued"
-        );
-
-        setProgress(
-          normalizeProgress(
-            result.progress
-          )
-        );
-
-        if (
-          result.videoUrl
-        ) {
-          setVideoUrl(
-            result.videoUrl
+        if (pollCountRef.current >= MAX_POLL_ATTEMPTS) {
+          stopPolling();
+          setLoading(false);
+          Alert.alert(
+            "Tekshiruv to‘xtatildi",
+            "Video hali tayyor emas. Keyinroq qayta tekshiring.",
           );
+          return true;
         }
 
-        const finished =
-          await checkVideoStatus(
-            generationId,
-            id
-          );
-
-        if (
-          finished ||
-          !mountedRef.current
-        ) {
-          return;
-        }
-
-        scheduleNextCheck(generationId, id);
+        scheduleNextCheck(currentGenerationId, currentVideoId);
+        return false;
       } catch (error) {
-        if (
-          !mountedRef.current
-        ) {
-          return;
-        }
+        if (!mountedRef.current) return true;
 
         stopPolling();
         setLoading(false);
-
         Alert.alert(
-          "Xatolik",
+          "Video xatosi",
           error instanceof Error
             ? error.message
-            : "Video yaratishda kutilmagan xatolik yuz berdi."
+            : "Video holatini tekshirishda xatolik yuz berdi.",
         );
+        return true;
+      } finally {
+        checkingRef.current = false;
       }
+    },
+    [scheduleNextCheck, stopPolling],
+  );
+
+  useEffect(() => {
+    checkVideoStatusRef.current = checkVideoStatus;
+
+    return () => {
+      checkVideoStatusRef.current = null;
     };
+  }, [checkVideoStatus]);
+
+  const handleGenerate = async () => {
+    const cleanPrompt = prompt.trim();
+
+    if (!cleanPrompt) {
+      Alert.alert("CREOVA", "Video uchun prompt kiriting.");
+      return;
+    }
+
+    if (loading) return;
+
+    stopPolling();
+    pollCountRef.current = 0;
+
+    setLoading(true);
+    setVideoId(null);
+    setGenerationId(null);
+    setVideoUrl(null);
+    setStatus("queued");
+    setProgress(0);
+
+    try {
+      const result = await generateVideo(cleanPrompt, {
+        durationSeconds,
+        aspectRatio,
+      });
+
+      if (!mountedRef.current) return;
+
+      if (!result.success || !result.generationId || !result.videoId) {
+        setLoading(false);
+        setStatus("failed");
+        Alert.alert(
+          "Video yaratilmadi",
+          result.error ?? "Video generation failed.",
+        );
+        return;
+      }
+
+      setGenerationId(result.generationId);
+      setVideoId(result.videoId);
+      setStatus(result.status ?? "processing");
+      setProgress(normalizeProgress(result.progress));
+
+      const finished = await checkVideoStatus(
+        result.generationId,
+        result.videoId,
+      );
+
+      if (!finished && mountedRef.current) {
+        scheduleNextCheck(result.generationId, result.videoId);
+      }
+    } catch (error) {
+      if (!mountedRef.current) return;
+
+      stopPolling();
+      setLoading(false);
+      setStatus("failed");
+      Alert.alert(
+        "Xatolik",
+        error instanceof Error
+          ? error.message
+          : "Video yaratishda kutilmagan xatolik yuz berdi.",
+      );
+    }
+  };
+
+  const handleReset = () => {
+    stopPolling();
+    setPrompt("");
+    setVideoId(null);
+    setGenerationId(null);
+    setVideoUrl(null);
+    setStatus("idle");
+    setProgress(0);
+    setLoading(false);
+  };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>
-        🎬 AI Video
-      </Text>
-
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Text style={styles.eyebrow}>CREOVA STUDIO</Text>
+      <Text style={styles.title}>AI Video</Text>
       <Text style={styles.subtitle}>
-        CREOVA AI orqali video yarating
+        Matnli tavsifdan AI video yarating
       </Text>
 
-      <TextInput
-        style={styles.input}
-        placeholder="Masalan: A futuristic city at sunset"
-        placeholderTextColor="#64748B"
-        value={prompt}
-        onChangeText={setPrompt}
-        multiline
-        editable={!loading}
-        textAlignVertical="top"
-      />
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>1. Video tavsifi</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Masalan: Quyosh botishida futuristik shahar, kamera sekin oldinga harakatlanadi..."
+          placeholderTextColor="#8290A5"
+          value={prompt}
+          onChangeText={setPrompt}
+          multiline
+          editable={!loading}
+          textAlignVertical="top"
+          maxLength={10000}
+        />
+        <Text style={styles.helper}>
+          {prompt.length}/10000 belgi
+        </Text>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>2. Video davomiyligi</Text>
+        <View style={styles.optionRow}>
+          {DURATIONS.map((seconds) => {
+            const selected = durationSeconds === seconds;
+
+            return (
+              <Pressable
+                key={seconds}
+                accessibilityRole="button"
+                accessibilityState={{ selected, disabled: loading }}
+                disabled={loading}
+                onPress={() => setDurationSeconds(seconds)}
+                style={[
+                  styles.durationOption,
+                  selected && styles.optionSelected,
+                  loading && styles.optionDisabled,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.optionText,
+                    selected && styles.optionTextSelected,
+                  ]}
+                >
+                  {seconds} soniya
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text style={styles.helper}>
+          Hozir ulangan Gemini video modeli bitta klipni 3–15 soniya oralig‘ida yaratadi.
+        </Text>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>3. Kadr formati</Text>
+        {ASPECT_RATIOS.map((ratio) => {
+          const selected = aspectRatio === ratio.value;
+
+          return (
+            <Pressable
+              key={ratio.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected, disabled: loading }}
+              disabled={loading}
+              onPress={() => setAspectRatio(ratio.value)}
+              style={[
+                styles.ratioOption,
+                selected && styles.optionSelected,
+                loading && styles.optionDisabled,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.optionText,
+                  selected && styles.optionTextSelected,
+                ]}
+              >
+                {ratio.label}
+              </Text>
+              <Text style={styles.ratioValue}>{ratio.value}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
 
       <Pressable
-        style={[
-          styles.button,
-          loading &&
-            styles.buttonDisabled,
-        ]}
-        onPress={() => {
-          void handleGenerate();
-        }}
+        accessibilityRole="button"
+        style={[styles.generateButton, loading && styles.buttonDisabled]}
+        onPress={() => void handleGenerate()}
         disabled={loading}
       >
         {loading ? (
-          <ActivityIndicator
-            color="#FFFFFF"
-          />
+          <ActivityIndicator color="#FFFFFF" />
         ) : (
-          <Text
-            style={styles.buttonText}
-          >
-            Video yaratish
-          </Text>
+          <Text style={styles.generateButtonText}>✦ Video yaratish</Text>
         )}
       </Pressable>
 
       {videoId && (
-        <View
-          style={styles.statusCard}
-        >
-          <Text
-            style={styles.statusTitle}
-          >
-            Video holati
-          </Text>
+        <View style={styles.statusCard}>
+          <View style={styles.statusHeader}>
+            <Text style={styles.sectionTitle}>Video holati</Text>
+            <Text style={styles.statusPill}>
+              {readableStatus(status)}
+            </Text>
+          </View>
 
-          <Text
-            style={styles.statusText}
-          >
-            {status}
-          </Text>
-
-          <Text
-            style={styles.progressText}
-          >
-            Progress:{" "}
-            {Math.round(progress)}%
+          <View style={styles.progressTrack}>
+            <View
+              style={[
+                styles.progressFill,
+                { width: String(progress) + "%" },
+              ]}
+            />
+          </View>
+          <Text style={styles.helper}>
+            {Math.round(progress)}% · {durationSeconds} soniya · {aspectRatio}
           </Text>
 
           {loading && (
             <ActivityIndicator
-              color="#60A5FA"
+              color="#7C9CFF"
               style={styles.loader}
             />
           )}
 
-          {status ===
-            "completed" &&
-            videoUrl && (
-              <View
-                style={
-                  styles.videoContainer
-                }
-              >
-                <VideoView
-                  player={player}
-                  style={
-                    styles.video
-                  }
-                  nativeControls
-                  contentFit="contain"
-                />
-              </View>
-            )}
+          {status === "completed" && videoUrl && (
+            <View style={styles.videoContainer}>
+              <VideoView
+                player={player}
+                style={styles.video}
+                nativeControls
+                contentFit="contain"
+              />
+            </View>
+          )}
 
-          {status ===
-            "completed" &&
-            !videoUrl && (
-              <Text
-                style={
-                  styles.errorText
-                }
-              >
-                MP4 URL olinmadi.
+          {status === "completed" && videoUrl && (
+            <Pressable
+              accessibilityRole="link"
+              style={styles.downloadButton}
+              onPress={() => {
+                Alert.alert(
+                  "Video tayyor",
+                  "Video xavfsiz CREOVA xotirasida saqlandi. Yuklab olish uchun video pleer boshqaruvlaridan foydalaning.",
+                );
+              }}
+            >
+              <Text style={styles.downloadButtonText}>
+                Video tayyor · MP4
               </Text>
-            )}
+            </Pressable>
+          )}
 
-          <Text
-            style={styles.videoId}
-            numberOfLines={1}
-          >
+          <Text style={styles.videoId} numberOfLines={2}>
             ID: {videoId}
           </Text>
         </View>
       )}
-    </View>
+
+      <View style={styles.notice}>
+        <Text style={styles.noticeTitle}>Hozirgi integratsiya chegarasi</Text>
+        <Text style={styles.noticeText}>
+          30 daqiqalik film, 48 tilli subtitrlarni videoga doimiy joylash,
+          ovozning jinsi/yoshini aniq tanlash va CREOVA logotipini eksport
+          fayliga kuydirish uchun alohida montaj/render xizmati kerak.
+          Bu versiya hozircha ishlaydigan qisqa klip yaratish va saqlashni
+          ta’minlaydi; ushbu qo‘shimcha funksiyalar tayyor deb ko‘rsatilmaydi.
+        </Text>
+      </View>
+
+      {(videoId || prompt.length > 0) && !loading && (
+        <Pressable
+          accessibilityRole="button"
+          style={styles.resetButton}
+          onPress={handleReset}
+        >
+          <Text style={styles.resetButtonText}>Yangi video boshlash</Text>
+        </Pressable>
+      )}
+    </ScrollView>
   );
 }
 
-const styles =
-  StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor:
-        "#0F172A",
-      padding: 20,
-      paddingTop: 60,
-    },
-
-    title: {
-      color: "#FFFFFF",
-      fontSize: 30,
-      fontWeight: "800",
-      textAlign: "center",
-    },
-
-    subtitle: {
-      color: "#94A3B8",
-      marginTop: 8,
-      marginBottom: 24,
-      fontSize: 16,
-      textAlign: "center",
-    },
-
-    input: {
-      minHeight: 120,
-      borderWidth: 1,
-      borderColor:
-        "#334155",
-      borderRadius: 14,
-      backgroundColor:
-        "#1E293B",
-      color: "#FFFFFF",
-      padding: 14,
-      fontSize: 16,
-      textAlignVertical:
-        "top",
-    },
-
-    button: {
-      height: 52,
-      marginTop: 14,
-      borderRadius: 12,
-      backgroundColor:
-        "#2563EB",
-      alignItems: "center",
-      justifyContent:
-        "center",
-    },
-
-    buttonDisabled: {
-      opacity: 0.6,
-    },
-
-    buttonText: {
-      color: "#FFFFFF",
-      fontSize: 16,
-      fontWeight: "700",
-    },
-
-    statusCard: {
-      marginTop: 24,
-      padding: 18,
-      borderRadius: 14,
-      backgroundColor:
-        "#1E293B",
-      borderWidth: 1,
-      borderColor:
-        "#334155",
-    },
-
-    statusTitle: {
-      color: "#CBD5E1",
-      fontSize: 14,
-      fontWeight: "700",
-    },
-
-    statusText: {
-      color: "#FFFFFF",
-      fontSize: 20,
-      fontWeight: "700",
-      marginTop: 8,
-    },
-
-    progressText: {
-      color: "#94A3B8",
-      fontSize: 14,
-      marginTop: 8,
-    },
-
-    loader: {
-      marginTop: 14,
-    },
-
-    videoContainer: {
-      marginTop: 16,
-      borderRadius: 12,
-      overflow: "hidden",
-      backgroundColor:
-        "#000000",
-    },
-
-    video: {
-      width: "100%",
-      height: 240,
-    },
-
-    videoId: {
-      color: "#64748B",
-      fontSize: 12,
-      marginTop: 10,
-    },
-
-    errorText: {
-      color: "#F87171",
-      fontSize: 14,
-      marginTop: 14,
-    },
-  });
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: "#0B1020",
+  },
+  container: {
+    padding: 20,
+    paddingTop: 58,
+    paddingBottom: 48,
+  },
+  eyebrow: {
+    color: "#8FA8FF",
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 2.2,
+    textAlign: "center",
+  },
+  title: {
+    color: "#FFFFFF",
+    fontSize: 32,
+    fontWeight: "900",
+    textAlign: "center",
+    marginTop: 8,
+  },
+  subtitle: {
+    color: "#9BA8BD",
+    fontSize: 15,
+    textAlign: "center",
+    marginTop: 8,
+    marginBottom: 28,
+  },
+  section: {
+    marginBottom: 24,
+  },
+  sectionTitle: {
+    color: "#F2F5FC",
+    fontSize: 16,
+    fontWeight: "800",
+    marginBottom: 12,
+  },
+  input: {
+    minHeight: 132,
+    borderWidth: 1,
+    borderColor: "#2A3650",
+    borderRadius: 16,
+    backgroundColor: "#141D31",
+    color: "#FFFFFF",
+    padding: 15,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  helper: {
+    color: "#8997AE",
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 8,
+  },
+  optionRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  durationOption: {
+    borderWidth: 1,
+    borderColor: "#2A3650",
+    backgroundColor: "#141D31",
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  ratioOption: {
+    borderWidth: 1,
+    borderColor: "#2A3650",
+    backgroundColor: "#141D31",
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  optionSelected: {
+    borderColor: "#7894FF",
+    backgroundColor: "#1A2A4A",
+  },
+  optionDisabled: {
+    opacity: 0.55,
+  },
+  optionText: {
+    color: "#B9C5D8",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  optionTextSelected: {
+    color: "#FFFFFF",
+  },
+  ratioValue: {
+    color: "#92A7D8",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  generateButton: {
+    minHeight: 54,
+    borderRadius: 15,
+    backgroundColor: "#4169E1",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 2,
+  },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
+  generateButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  statusCard: {
+    marginTop: 24,
+    padding: 18,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#2A3650",
+    backgroundColor: "#141D31",
+  },
+  statusHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  statusPill: {
+    color: "#C8D5FF",
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  progressTrack: {
+    height: 8,
+    borderRadius: 8,
+    backgroundColor: "#29354D",
+    overflow: "hidden",
+    marginTop: 12,
+  },
+  progressFill: {
+    height: 8,
+    borderRadius: 8,
+    backgroundColor: "#7894FF",
+  },
+  loader: {
+    marginTop: 16,
+  },
+  videoContainer: {
+    marginTop: 16,
+    borderRadius: 12,
+    overflow: "hidden",
+    backgroundColor: "#000000",
+  },
+  video: {
+    width: "100%",
+    height: 240,
+  },
+  downloadButton: {
+    marginTop: 12,
+    minHeight: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#4566B5",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  downloadButtonText: {
+    color: "#D6E0FF",
+    fontWeight: "800",
+  },
+  videoId: {
+    color: "#71809A",
+    fontSize: 11,
+    marginTop: 12,
+  },
+  notice: {
+    marginTop: 28,
+    padding: 15,
+    borderRadius: 14,
+    backgroundColor: "#191F2E",
+    borderWidth: 1,
+    borderColor: "#3C4559",
+  },
+  noticeTitle: {
+    color: "#E8D49B",
+    fontSize: 13,
+    fontWeight: "800",
+    marginBottom: 7,
+  },
+  noticeText: {
+    color: "#AAB5C8",
+    fontSize: 12,
+    lineHeight: 19,
+  },
+  resetButton: {
+    alignItems: "center",
+    padding: 15,
+    marginTop: 8,
+  },
+  resetButtonText: {
+    color: "#A9BFFF",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+});
