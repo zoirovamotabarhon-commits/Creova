@@ -88,7 +88,8 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         items: [{ price_id: selected.price_id, quantity: 1 }],
         collection_mode: "automatic",
-        checkout: { url: null },
+        enable_checkout: true,
+        checkout: { url: Deno.env.get("PADDLE_CHECKOUT_URL") || null },
         custom_data: {
           creova_user_id: user.id,
           creova_package_key: packageKey,
