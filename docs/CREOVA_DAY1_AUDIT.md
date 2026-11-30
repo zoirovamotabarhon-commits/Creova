@@ -46,22 +46,29 @@ The project has a working baseline and automated checks, but it is **not product
 
 ## Test evidence available at audit time
 
-Latest recorded PR head: `84b11fd75b01a0be9f425b8413ce6bbf65c78007`.
+Latest checked PR head: `a762f1688ebfc445f81423c32c3bdb97ab2ae777`.
 
-- i18n Validation Check: passed.
-- Video Renderer Validation: passed.
-- CI / Android Release: in progress; no success is claimed.
+- i18n Validation Check: passed (run 46403668853).
+- Video Renderer Validation: passed (run 46403668825).
+- CI / Android Release: passed (run 46403668635).
 
-These checks do not substitute for a full app typecheck/lint/test result if the aggregate workflow has not completed, nor for a physical-device acceptance test.
+The GitHub Actions checks above passed for this commit. They do not substitute for a physical-device acceptance test, a live 30-minute render, or a production Storage upload.
 
-## Day 1 exit criteria
+## Day 1 execution status
+
+The inventory/audit work is recorded, but **Day 1 implementation and acceptance are still in progress**. The user explicitly requires the identified non-chat blockers to be fixed and verified rather than merely documented.
 
 - [x] Identify app framework, runtime, and package scripts.
 - [x] Inspect app/EAS/TypeScript configuration.
-- [x] Inspect CI workflow and current recorded check states.
-- [x] Review Supabase function configuration and known live backend checks.
-- [x] Record known security, storage, hosting, video, subtitle, and payment blockers.
-- [x] Remove obsolete Replit-specific setup guidance from the README.
-- [x] Publish the audit report and update PR #2 with the audit record.
+- [x] Inspect CI workflow and recorded check states.
+- [x] Review known Supabase function configuration and backend checks.
+- [x] Record security, storage, hosting, video, subtitle, and payment blockers.
+- [x] Remove obsolete Replit setup guidance from the README.
+- [x] Publish the audit report.
+- [x] Verify i18n, renderer, and Android Release GitHub Actions checks on the latest recorded PR head.
+- [ ] Complete and verify the non-chat fixes required for Day 1; do not close Day 1 based on documentation alone.
+- [ ] Run full secret scanning and review production secret configuration.
+- [ ] Verify the relevant non-chat flows on a physical Android device.
+- [ ] Demonstrate the actual 30-minute render, subtitle timing, Storage upload, and final MP4 retrieval.
 
-**Conclusion:** Day 1's audit and baseline-inventory scope is complete. The outstanding Android build, full secret scan, production secret confirmation, physical-device tests, cloud deployment, and long-form video acceptance are tracked as later implementation/release gates; they are not represented as completed here.
+**Conclusion:** Day 1 is **not complete**. The repository audit and CI checks are recorded, but the implementation/acceptance criteria remain open. No production deployment or end-to-end 30-minute video success is claimed.
