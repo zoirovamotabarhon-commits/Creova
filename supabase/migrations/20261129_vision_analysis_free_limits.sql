@@ -130,6 +130,6 @@ end;
 $$;
 
 revoke all on function public.reserve_vision_analysis(uuid) from public, anon, authenticated;
-revoke all on function public.release_vision_analysis(uuid) from public, anon, authenticated;
+revoke all on function public.release_vision_analysis(uuid, text) from public, anon, authenticated;
 grant execute on function public.reserve_vision_analysis(uuid) to service_role;
-grant execute on function public.release_vision_analysis(uuid) to service_role;
+grant execute on function public.release_vision_analysis(uuid, text) to service_role;
