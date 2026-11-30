@@ -85,3 +85,15 @@ The inventory/audit work is recorded, but **Day 1 implementation and acceptance 
 - [ ] Demonstrate the actual 30-minute render, subtitle timing, Storage upload, and final MP4 retrieval.
 
 **Conclusion:** Day 1 is **not complete**. The repository audit and CI checks are recorded, but the implementation/acceptance criteria remain open. No production deployment or end-to-end 30-minute video success is claimed.
+
+## Paddle Sandbox coin payments — prepared 2026-11-30
+
+- Added `paddle-checkout` Edge Function (JWT required). It creates a transaction only against the Paddle Sandbox API and rejects live mode.
+- Added `paddle-webhook` Edge Function (JWT disabled only for the provider callback). It verifies the raw request body using Paddle's `Paddle-Signature`, checks the five-second timestamp tolerance, accepts only `transaction.completed`, and validates the configured price/package before crediting.
+- Added `paddle_payment_events` and `credit_paddle_coin_purchase`. The event/transaction deduplication record and wallet credit are atomic; the table and RPC are not available to anon/authenticated clients.
+- Applied migration `paddle_coin_payments` to the live Supabase project and verified the table, RLS, and service-role-only RPC grant.
+- Deployed both functions to Supabase as ACTIVE version 1; `paddle-checkout` has JWT verification enabled and `paddle-webhook` is public only because it verifies Paddle's signature itself.
+- Added a client service wrapper at `services/payments/paddle.ts` and a Sandbox setup guide at `docs/PADDLE_SANDBOX_SETUP.md`.
+- **Not yet end-to-end tested:** Paddle Sandbox API key, webhook destination secret, Sandbox price IDs, and package mapping must be entered in Supabase Edge Function Secrets. The mobile wallet UI is not yet wired to launch the checkout. No payment was taken and no coins were credited.
+- The planned first package remains 100 coins for USD $20, but the actual Paddle Sandbox price ID must be created in the user's Paddle account and entered in the server-side package map.
+- Keep `PADDLE_ENVIRONMENT=sandbox`; do not enable live payments until the account is approved, live products/prices are configured, and the user explicitly approves activation.
