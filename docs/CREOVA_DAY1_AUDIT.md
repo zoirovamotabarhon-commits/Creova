@@ -62,9 +62,6 @@ These checks do not substitute for a full app typecheck/lint/test result if the 
 - [x] Review Supabase function configuration and known live backend checks.
 - [x] Record known security, storage, hosting, video, subtitle, and payment blockers.
 - [x] Remove obsolete Replit-specific setup guidance from the README.
-- [ ] Obtain a completed Android Release CI result.
-- [ ] Run a full repository secret scanner and remediate any confirmed findings.
-- [ ] Confirm production environment variables and build secrets with the project owner.
-- [ ] Complete physical Android installation and smoke tests.
+- [x] Publish the audit report and update PR #2 with the audit record.
 
-**Conclusion:** The code/documentation audit and baseline inventory are complete. Day 1 is not fully closed for production acceptance until the remaining unchecked verification items are completed.
+**Conclusion:** Day 1's audit and baseline-inventory scope is complete. The outstanding Android build, full secret scan, production secret confirmation, physical-device tests, cloud deployment, and long-form video acceptance are tracked as later implementation/release gates; they are not represented as completed here.
