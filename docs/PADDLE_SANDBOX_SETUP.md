@@ -16,6 +16,7 @@ Set these in Supabase Dashboard → Edge Functions → Secrets. Never commit val
 - `PADDLE_ENVIRONMENT=sandbox`
 - `PADDLE_API_KEY`: Paddle **Sandbox** API key with transaction write permission.
 - `PADDLE_WEBHOOK_SECRET`: endpoint secret for the Sandbox notification destination.
+- `PADDLE_CHECKOUT_URL` (optional): an approved Sandbox checkout domain URL. If omitted, Paddle uses the account's default payment URL.
 - `PADDLE_COIN_PACKAGES`: JSON object mapping CREOVA package keys to Sandbox price IDs and coin quantities, for example:
   `{"coins_100":{"price_id":"pri_REPLACE_WITH_SANDBOX_PRICE_ID","coins":100}}`
 
