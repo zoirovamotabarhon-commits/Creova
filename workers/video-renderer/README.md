@@ -50,3 +50,32 @@ Deploy the container with a request timeout of up to 60 minutes and CPU allocate
 ## Translation endpoint
 
 Deploy supabase/functions/video-studio-translate and set GOOGLE_TRANSLATE_API_KEY as a Supabase Edge Function secret. The function authenticates the user, checks ownership of the video generation, rate-limits requests, validates the 48 supported language codes, and translates subtitle cues in batches of 100 while preserving their timestamps. It accepts transcript cues; it does not transcribe audio itself. A speech-to-text stage must supply those cues before translation.
+
+
+## Deploy to Google Cloud Run
+
+The deployment helper in this directory builds the Dockerfile with Cloud Build and deploys the renderer to Cloud Run in `northamerica-northeast1` (Montreal), close to the Supabase project's Canada region.
+
+Prerequisites:
+- A Google Cloud project with billing enabled.
+- The Google Cloud CLI installed and authenticated (`gcloud auth login`).
+- Permissions to enable APIs, deploy Cloud Run, create Secret Manager secrets, and use the Cloud Build service account.
+- The Supabase project URL and service-role key, plus a unique renderer bearer secret.
+
+From this directory, run:
+
+```sh
+export GOOGLE_CLOUD_PROJECT="YOUR_GCP_PROJECT_ID"
+export SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
+export SUPABASE_SERVICE_ROLE_KEY="YOUR_SUPABASE_SERVICE_ROLE_KEY"
+export VIDEO_RENDERER_SECRET="$(openssl rand -hex 32)"
+./deploy-cloud-run.sh
+```
+
+The script stores the service-role key and renderer secret in Google Secret Manager, then deploys with 8 vCPU, 32 GiB memory, a 60-minute request timeout, concurrency 1, zero minimum instances and a maximum of two instances. These are upper-bound resource settings for long 1080p renders; Cloud Run usage is billable. Review the Google Cloud pricing and set project budgets/alerts before running production workloads.
+
+The Cloud Run service is internet reachable so the Supabase-side dispatcher can call it. The `/render` route requires the high-entropy `VIDEO_RENDERER_SECRET` bearer token and validates the supplied generation/user ownership before processing. The health endpoint returns only service health. Do not put either secret in the app or GitHub. Rotate the renderer secret in Secret Manager and redeploy if it is exposed.
+
+The helper deploys the rendering HTTP service only. It does not create the 120 source clips, schedule/lease queue jobs, or call the renderer from the enqueue function. The dispatcher and speech-to-timed-captions integration remain prerequisites for end-to-end Video Studio. Do not claim a complete production pipeline until those integrations and a real 30-minute render/upload test have passed.
+
+Optional overrides: `CLOUD_RUN_REGION` and `CLOUD_RUN_SERVICE`.
