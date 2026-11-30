@@ -4,7 +4,7 @@ import {
   getGeneration,
 } from "./generation";
 
-export type VideoAspectRatio = "16:9" | "9:16";
+export type VideoAspectRatio = "16:9" | "9:16" | "1:1";
 
 export interface VideoOptions {
   durationSeconds?: number;
