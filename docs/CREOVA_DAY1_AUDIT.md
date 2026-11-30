@@ -35,6 +35,7 @@ The project has a working baseline and automated checks, but it is **not product
 | Video pipeline | The queue lease/recovery RPCs exist, but a complete provider dispatcher, timed polling, automatic renderer handoff, and 30-minute MP4 export have not been demonstrated. | Open |
 | Subtitles | 48-language translation support exists; timestamped speech-to-subtitle alignment is not complete. | Open |
 | Payments | International payment provider integration and production verification remain outstanding. | Open |
+| Paid AI usage | Short-video generation and subtitle translation now require explicit server-side enable flags (`VIDEO_GENERATION_ENABLED=true`, `VIDEO_STUDIO_TRANSLATION_ENABLED=true`). Both remain off unless separately approved and cost-limited. | Safe default added |
 
 ## Security notes
 
@@ -44,9 +45,16 @@ The project has a working baseline and automated checks, but it is **not product
 - Auth leaked-password protection was previously reported disabled; availability depends on the Supabase plan and dashboard settings.
 - Do not change Chat modules as part of this audit; they are explicitly out of scope.
 
+## Paid usage safety
+
+- `video-generate` refuses new paid video creation unless `VIDEO_GENERATION_ENABLED=true` is explicitly configured as a Supabase Edge Function secret.
+- `video-studio-translate` refuses paid translation unless `VIDEO_STUDIO_TRANSLATION_ENABLED=true` is explicitly configured.
+- Speech-to-text and long-form enqueue retain their existing disabled-by-default guards.
+- These flags are intentionally not enabled. No provider call was made as part of this code change.
+
 ## Test evidence available at audit time
 
-Latest checked PR head: `a762f1688ebfc445f81423c32c3bdb97ab2ae777`.
+Previously verified PR head: `a762f1688ebfc445f81423c32c3bdb97ab2ae777`. Subsequent paid-usage guard changes have been committed to the audit branch and are awaiting their own CI results.
 
 - i18n Validation Check: passed (run 46403668853).
 - Video Renderer Validation: passed (run 46403668825).
@@ -66,6 +74,7 @@ The inventory/audit work is recorded, but **Day 1 implementation and acceptance 
 - [x] Remove obsolete Replit setup guidance from the README.
 - [x] Publish the audit report.
 - [x] Verify i18n, renderer, and Android Release GitHub Actions checks on the latest recorded PR head.
+- [x] Add explicit server-side opt-in guards for paid short-video generation and paid subtitle translation.
 - [ ] Complete and verify the non-chat fixes required for Day 1; do not close Day 1 based on documentation alone.
 - [ ] Run full secret scanning and review production secret configuration.
 - [ ] Verify the relevant non-chat flows on a physical Android device.
