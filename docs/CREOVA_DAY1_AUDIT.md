@@ -29,7 +29,7 @@ The project has a working baseline and automated checks, but it is **not product
 | Secret handling | Targeted GitHub code searches found references to secret environment-variable names, not evidence of a literal API key. This is not a full secret scan. | Limited check only |
 | CI | i18n and Video Renderer checks passed on the latest recorded PR head. Android Release was still in progress at audit time. | Partially verified |
 | Build | An APK build result and installation on a physical Android device were not confirmed in this audit. | Open |
-| Supabase | Live project functions and queue recovery permissions were checked in the prior backend work. | Verified for those checks only |
+| Supabase | Live project functions and queue recovery permissions were checked in the prior backend work. Two server-only usage tables had unnecessary direct grants to `anon` and `authenticated`; those grants were revoked and verified, while `service_role` retains access. | Hardened and verified |
 | Storage | The private `videos` bucket still has a 200 MiB per-object limit; a 5 GiB limit was not applied. | Open |
 | Hosting | No Google Cloud project exists yet; Cloud Run is not deployed. Railway connection/deployment is not confirmed. | Open |
 | Video pipeline | The queue lease/recovery RPCs exist, but a complete provider dispatcher, timed polling, automatic renderer handoff, and 30-minute MP4 export have not been demonstrated. | Open |
@@ -49,8 +49,10 @@ The project has a working baseline and automated checks, but it is **not product
 
 - `video-generate` refuses new paid video creation unless `VIDEO_GENERATION_ENABLED=true` is explicitly configured as a Supabase Edge Function secret.
 - `video-studio-translate` refuses paid translation unless `VIDEO_STUDIO_TRANSLATION_ENABLED=true` is explicitly configured.
+- Both guarded functions were deployed to the live Supabase project as version 2 with JWT verification still enabled.
 - Speech-to-text and long-form enqueue retain their existing disabled-by-default guards.
 - These flags are intentionally not enabled. No provider call was made as part of this code change.
+- Revoked `PUBLIC`, `anon`, and `authenticated` table privileges on `rate_limit_counters` and `vision_analysis_usage`; verified that only `service_role` retains direct table privileges.
 
 ## Test evidence available at audit time
 
@@ -75,6 +77,8 @@ The inventory/audit work is recorded, but **Day 1 implementation and acceptance 
 - [x] Publish the audit report.
 - [x] Verify i18n, renderer, and Android Release GitHub Actions checks on the latest recorded PR head.
 - [x] Add explicit server-side opt-in guards for paid short-video generation and paid subtitle translation.
+- [x] Deploy both guarded Edge Functions to Supabase and verify ACTIVE version 2 with JWT verification.
+- [x] Revoke and verify removal of client-role grants on the two server-only usage tables.
 - [ ] Complete and verify the non-chat fixes required for Day 1; do not close Day 1 based on documentation alone.
 - [ ] Run full secret scanning and review production secret configuration.
 - [ ] Verify the relevant non-chat flows on a physical Android device.
