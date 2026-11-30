@@ -69,7 +69,7 @@ export GOOGLE_CLOUD_PROJECT="YOUR_GCP_PROJECT_ID"
 export SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
 export SUPABASE_SERVICE_ROLE_KEY="YOUR_SUPABASE_SERVICE_ROLE_KEY"
 export VIDEO_RENDERER_SECRET="$(openssl rand -hex 32)"
-./deploy-cloud-run.sh
+bash deploy-cloud-run.sh
 ```
 
 The script stores the service-role key and renderer secret in Google Secret Manager, then deploys with 8 vCPU, 32 GiB memory, a 60-minute request timeout, concurrency 1, zero minimum instances and a maximum of two instances. These are upper-bound resource settings for long 1080p renders; Cloud Run usage is billable. Review the Google Cloud pricing and set project budgets/alerts before running production workloads.
