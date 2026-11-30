@@ -47,3 +47,9 @@ verify_jwt = true
 
 [functions.delete-account]
 verify_jwt = true
+
+[functions.paddle-checkout]
+verify_jwt = true
+
+[functions.paddle-webhook]
+verify_jwt = false
