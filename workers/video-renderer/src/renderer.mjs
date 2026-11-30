@@ -74,8 +74,8 @@ export function validateRenderManifest(manifest) {
   }
 
   const aspectRatio = manifest.aspectRatio ?? "16:9";
-  if (aspectRatio !== "16:9" && aspectRatio !== "9:16") {
-    throw new Error("Aspect ratio must be 16:9 or 9:16.");
+  if (!["16:9", "9:16", "1:1"].includes(aspectRatio)) {
+    throw new Error("Aspect ratio must be 16:9, 9:16 or 1:1.");
   }
 
   const subtitles = manifest.subtitles ?? {};
@@ -257,7 +257,8 @@ export async function renderVideo(manifestInput, workDir, outputPath) {
   await mkdir(path.dirname(outputPath), { recursive: true });
 
   const portrait = manifest.aspectRatio === "9:16";
-  const width = portrait ? 1080 : 1920;
+  const square = manifest.aspectRatio === "1:1";
+  const width = portrait || square ? 1080 : 1920;
   const height = portrait ? 1920 : 1080;
   const normalizedPaths = [];
 
