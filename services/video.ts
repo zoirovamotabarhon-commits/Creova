@@ -44,8 +44,8 @@ function validateOptions(options: VideoOptions) {
     );
   }
 
-  if (aspectRatio !== "16:9" && aspectRatio !== "9:16" && aspectRatio !== "1:1") {
-    throw new Error("Video formati 16:9, 9:16 yoki 1:1 bo‘lishi kerak.");
+  if (aspectRatio !== "16:9" && aspectRatio !== "9:16") {
+    throw new Error("Qisqa video formati 16:9 yoki 9:16 bo‘lishi kerak.");
   }
 
   return { durationSeconds, aspectRatio };
