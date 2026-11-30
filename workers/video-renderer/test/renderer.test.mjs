@@ -44,11 +44,15 @@ test("rejects when source clips do not cover the requested duration", () => {
   }), /less than the requested/);
 });
 
-test("rejects unsupported aspect ratios and malformed cues", () => {
+test("accepts square output and rejects unsupported aspect ratios", () => {
+  assert.equal(validateRenderManifest({ ...base, aspectRatio: "1:1" }).aspectRatio, "1:1");
   assert.throws(() => validateRenderManifest({
     ...base,
-    aspectRatio: "1:1",
+    aspectRatio: "4:3",
   }), /Aspect ratio/);
+});
+
+test("rejects malformed subtitle cues", () => {
   assert.throws(() => validateRenderManifest({
     ...base,
     subtitles: {
