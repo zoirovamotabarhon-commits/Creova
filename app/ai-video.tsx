@@ -8,6 +8,7 @@ import {
 import {
   ActivityIndicator,
   Alert,
+  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -454,14 +455,18 @@ export default function AIVideoScreen() {
               accessibilityRole="link"
               style={styles.downloadButton}
               onPress={() => {
-                Alert.alert(
-                  "Video tayyor",
-                  "Video xavfsiz CREOVA xotirasida saqlandi. Yuklab olish uchun video pleer boshqaruvlaridan foydalaning.",
-                );
+                void Linking.openURL(videoUrl).catch((error) => {
+                  Alert.alert(
+                    "Video ochilmadi",
+                    error instanceof Error
+                      ? error.message
+                      : "Video havolasini ochib bo‘lmadi.",
+                  );
+                });
               }}
             >
               <Text style={styles.downloadButtonText}>
-                Video tayyor · MP4
+                Videoni ochish · MP4
               </Text>
             </Pressable>
           )}
