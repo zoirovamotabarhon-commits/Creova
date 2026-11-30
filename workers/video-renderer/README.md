@@ -46,7 +46,7 @@ Never put the service-role key or renderer secret in the mobile app, source code
 
 ## Supabase prerequisites and current limitation
 
-The durable queue schema is in `supabase/migrations/20261129_video_studio_jobs.sql`. It defines parent jobs, per-clip state, owner-scoped client reads, atomic job leasing and worker heartbeats.
+The durable queue schema is in `supabase/migrations/20261129_video_studio_jobs.sql`. It defines parent jobs, per-clip state, owner-scoped client reads, atomic job leasing and worker heartbeats. The additive `supabase/migrations/20261130_video_studio_queue_recovery.sql` adds per-clip leases, a service-role-only clip claim RPC, and a service-role-only reaper that marks exhausted jobs and generation records failed. The live database migration was applied and its schema/privileges were verified.
 
 The `videos` bucket is private and allows MP4 only. The live project was checked on 2026-11-30: its bucket-level upload limit is currently **200 MiB**, not 5 GiB. The attempted SQL change to 5 GiB was rejected by Supabase because the database role does not own `storage.buckets`. The migration `20261129_video_studio_storage_limit.sql` is therefore not proof that the live limit changed. The project-wide Storage upload cap may also be lower. Increase both limits in the Supabase Dashboard, if the plan permits, before relying on exports larger than 200 MiB. Until then, large exports can fail during upload.
 
