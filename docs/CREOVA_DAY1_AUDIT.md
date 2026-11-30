@@ -1,0 +1,70 @@
+# CREOVA — Day 1 Project Audit
+
+**Audit date:** 2026-11-30  
+**Repository:** `zoirovamotabarhon-commits/Creova`  
+**Audit branch:** `audit/fix-non-chat-modules`  
+**Scope:** repository structure, app/build configuration, CI, Supabase configuration, secret-handling indicators, and previously verified backend state.
+
+## Executive result
+
+The project has a working baseline and automated checks, but it is **not production-ready yet**. This audit records verified facts and outstanding blockers; it does not claim that a complete device or production test has passed.
+
+## Verified baseline
+
+- React Native + Expo SDK 57 + Expo Router + TypeScript.
+- Package scripts include typecheck, lint, Jest tests, and 48-locale validation.
+- Lockfile exists and matches the dependency manifest at the root package declaration.
+- EAS configuration defines development, preview APK, and production profiles.
+- Android and iOS application identifiers are set to `com.creova.app`.
+- GitHub Actions CI includes dependency installation, i18n validation, TypeScript, lint, unit tests, renderer tests, and an Android Release APK job.
+- Supabase config on the audit branch enables JWT verification for the listed Edge Functions, including Video Studio and speech-to-text functions.
+- Prior live Supabase verification recorded 16 active Edge Functions and service-role-only access to the video queue lease/recovery RPCs.
+- Prior live verification confirmed that the video aspect-ratio constraint allows `16:9`, `9:16`, and `1:1`.
+
+## Findings and actions
+
+| Area | Finding | Status |
+|---|---|---|
+| Documentation | Root README contained obsolete Replit Secrets instructions although the current workflow is GitHub/Supabase/EAS based. | Corrected in this audit branch |
+| Secret handling | Targeted GitHub code searches found references to secret environment-variable names, not evidence of a literal API key. This is not a full secret scan. | Limited check only |
+| CI | i18n and Video Renderer checks passed on the latest recorded PR head. Android Release was still in progress at audit time. | Partially verified |
+| Build | An APK build result and installation on a physical Android device were not confirmed in this audit. | Open |
+| Supabase | Live project functions and queue recovery permissions were checked in the prior backend work. | Verified for those checks only |
+| Storage | The private `videos` bucket still has a 200 MiB per-object limit; a 5 GiB limit was not applied. | Open |
+| Hosting | No Google Cloud project exists yet; Cloud Run is not deployed. Railway connection/deployment is not confirmed. | Open |
+| Video pipeline | The queue lease/recovery RPCs exist, but a complete provider dispatcher, timed polling, automatic renderer handoff, and 30-minute MP4 export have not been demonstrated. | Open |
+| Subtitles | 48-language translation support exists; timestamped speech-to-subtitle alignment is not complete. | Open |
+| Payments | International payment provider integration and production verification remain outstanding. | Open |
+
+## Security notes
+
+- Keep Supabase service-role keys, provider API keys, renderer secrets, payment secrets, and database passwords server-side.
+- Mobile builds may contain only public client configuration such as the Supabase URL and publishable key.
+- Keep JWT verification enabled for protected Edge Functions and continue enforcing authorization inside the function.
+- Auth leaked-password protection was previously reported disabled; availability depends on the Supabase plan and dashboard settings.
+- Do not change Chat modules as part of this audit; they are explicitly out of scope.
+
+## Test evidence available at audit time
+
+Latest recorded PR head: `84b11fd75b01a0be9f425b8413ce6bbf65c78007`.
+
+- i18n Validation Check: passed.
+- Video Renderer Validation: passed.
+- CI / Android Release: in progress; no success is claimed.
+
+These checks do not substitute for a full app typecheck/lint/test result if the aggregate workflow has not completed, nor for a physical-device acceptance test.
+
+## Day 1 exit criteria
+
+- [x] Identify app framework, runtime, and package scripts.
+- [x] Inspect app/EAS/TypeScript configuration.
+- [x] Inspect CI workflow and current recorded check states.
+- [x] Review Supabase function configuration and known live backend checks.
+- [x] Record known security, storage, hosting, video, subtitle, and payment blockers.
+- [x] Remove obsolete Replit-specific setup guidance from the README.
+- [ ] Obtain a completed Android Release CI result.
+- [ ] Run a full repository secret scanner and remediate any confirmed findings.
+- [ ] Confirm production environment variables and build secrets with the project owner.
+- [ ] Complete physical Android installation and smoke tests.
+
+**Conclusion:** The code/documentation audit and baseline inventory are complete. Day 1 is not fully closed for production acceptance until the remaining unchecked verification items are completed.
