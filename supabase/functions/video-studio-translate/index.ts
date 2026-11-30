@@ -13,6 +13,8 @@ const SUPABASE_SERVICE_ROLE_KEY =
   "";
 const GOOGLE_TRANSLATE_API_KEY =
   Deno.env.get("GOOGLE_TRANSLATE_API_KEY") ?? "";
+const TRANSLATION_ENABLED =
+  Deno.env.get("VIDEO_STUDIO_TRANSLATION_ENABLED") === "true";
 
 const LANGUAGES = new Set([
   "ar", "az", "bg", "bn", "cs", "da", "de", "el", "en", "es",
@@ -130,6 +132,14 @@ Deno.serve(async (req) => {
   }
 
   try {
+    if (!TRANSLATION_ENABLED) {
+      return json({
+        success: false,
+        error: "Paid subtitle translation is disabled until its usage and billing limits are approved and configured.",
+        paidTranslationStarted: false,
+      }, 503);
+    }
+
     if (!GOOGLE_TRANSLATE_API_KEY) {
       return json({
         success: false,
