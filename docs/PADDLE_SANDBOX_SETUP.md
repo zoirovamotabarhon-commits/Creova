@@ -42,6 +42,6 @@ Open the returned `checkoutUrl` in the app/browser. The wallet is credited only 
 
 - The Sandbox product/price IDs, API key, notification secret and approved checkout domain must be supplied from the Paddle account.
 - No real checkout has been created or paid in this code preparation.
-- The existing mobile wallet UI is not yet wired to launch this checkout function.
+- The Profile screen now shows the wallet balance, launches the `coins_100` Sandbox checkout, and refreshes the balance when the app returns to the foreground. The `coins_100` package must exist in `PADDLE_COIN_PACKAGES`.
 - Subscriptions are not included in this coin top-up flow.
 - Live mode requires a separate review, production credentials, live products/prices, end-to-end test, and explicit approval. Do not change `PADDLE_ENVIRONMENT` to `live` in this Sandbox-only release.
