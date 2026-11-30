@@ -1,4 +1,4 @@
-project_id = "krlvzkfevvgorhwa"
+project_id = "krlvzkfevvgorhwaplcb"
 
 [functions.gemini-chat]
 verify_jwt = true
@@ -32,3 +32,6 @@ verify_jwt = true
 
 [functions.chat-file]
 verify_jwt = true
+
+[functions.paddle-webhook]
+verify_jwt = false
