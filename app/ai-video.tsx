@@ -35,7 +35,8 @@ const ASPECT_RATIOS: {
   value: VideoAspectRatio;
 }[] = [
   { label: "16:9 · Gorizontal", value: "16:9" },
-  { label: "9:16 · Vertikal", value: "9:16" },\n];
+  { label: "9:16 · Vertikal", value: "9:16" },
+];
 
 function normalizeProgress(value: unknown): number {
   if (typeof value !== "number" || !Number.isFinite(value)) {
