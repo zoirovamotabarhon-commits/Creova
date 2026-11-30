@@ -6,6 +6,8 @@ import React, {
 import {
   ActivityIndicator,
   Alert,
+  AppState,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,6 +20,8 @@ import {
   getProfile,
   updateProfile,
 } from "../services/profile";
+import { useWallet } from "../hooks/useWallet";
+import { createPaddleCoinCheckout } from "../services/payments/paddle";
 
 export default function ProfileScreen() {
   const [name, setName] =
@@ -31,6 +35,18 @@ export default function ProfileScreen() {
 
   const [saving, setSaving] =
     useState(false);
+
+  const [checkoutLoading, setCheckoutLoading] =
+    useState(false);
+
+  const { balance, loading: walletLoading, refresh: refreshWallet } = useWallet();
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void refreshWallet();
+    });
+    return () => subscription.remove();
+  }, [refreshWallet]);
 
   useEffect(() => {
     let active = true;
@@ -95,6 +111,27 @@ export default function ProfileScreen() {
       active = false;
     };
   }, []);
+
+  const startCoinCheckout = async () => {
+    if (checkoutLoading) return;
+    setCheckoutLoading(true);
+    try {
+      const result = await createPaddleCoinCheckout("coins_100");
+      if (!result.success || !result.checkoutUrl) {
+        Alert.alert("To‘lovni boshlash imkoni bo‘lmadi", result.error ?? "Paddle Sandbox sozlamalari kiritilmagan.");
+        return;
+      }
+      const checkoutUrl = new URL(result.checkoutUrl);
+      if (checkoutUrl.protocol !== "https:") {
+        throw new Error("Paddle checkout manzili xavfsiz HTTPS bo‘lishi kerak.");
+      }
+      await Linking.openURL(checkoutUrl.toString());
+    } catch (error) {
+      Alert.alert("To‘lov xatosi", error instanceof Error ? error.message : "Checkout ochilmadi.");
+    } finally {
+      setCheckoutLoading(false);
+    }
+  };
 
   const saveProfile =
     async () => {
@@ -179,6 +216,22 @@ export default function ProfileScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <View style={styles.card}>
+        <View style={styles.walletCard}>
+          <Text style={styles.walletTitle}>CREOVA coin hamyoni</Text>
+          <Text style={styles.walletBalance}>{walletLoading ? "…" : balance.toLocaleString()} coin</Text>
+          <Text style={styles.walletDescription}>100 coin — $20.00. Hozircha faqat Paddle Sandbox sinovi.</Text>
+          <TouchableOpacity
+            style={[styles.walletButton, checkoutLoading && styles.disabledButton]}
+            onPress={() => { void startCoinCheckout(); }}
+            disabled={checkoutLoading || walletLoading}
+          >
+            {checkoutLoading ? <ActivityIndicator color="#ffffff" /> : <Text style={styles.buttonText}>100 coin sotib olish · $20</Text>}
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.refreshButton} onPress={() => { void refreshWallet(); }} disabled={walletLoading}>
+            <Text style={styles.refreshText}>Balansni yangilash</Text>
+          </TouchableOpacity>
+        </View>
+
         <Text style={styles.title}>
           Profile
         </Text>
@@ -262,6 +315,46 @@ const styles =
       alignSelf: "center",
     },
 
+    walletCard: {
+      backgroundColor: "#111827",
+      borderRadius: 14,
+      padding: 18,
+      marginBottom: 28,
+    },
+    walletTitle: {
+      color: "#9CA3AF",
+      fontSize: 14,
+      fontWeight: "600",
+    },
+    walletBalance: {
+      color: "#FFFFFF",
+      fontSize: 30,
+      fontWeight: "800",
+      marginTop: 8,
+    },
+    walletDescription: {
+      color: "#D1D5DB",
+      fontSize: 13,
+      marginTop: 6,
+    },
+    walletButton: {
+      minHeight: 48,
+      marginTop: 16,
+      borderRadius: 10,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#2563EB",
+    },
+    refreshButton: {
+      alignSelf: "center",
+      padding: 10,
+      marginTop: 4,
+    },
+    refreshText: {
+      color: "#93C5FD",
+      fontSize: 13,
+      fontWeight: "600",
+    },
     title: {
       fontSize: 28,
       fontWeight: "700",
