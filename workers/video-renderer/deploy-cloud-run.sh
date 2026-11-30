@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 
 # Deploy the CREOVA FFmpeg renderer to Cloud Run.
-# Required: gcloud CLI authenticated, billing enabled, and the caller allowed
-# to enable APIs, create Secret Manager secrets, and deploy Cloud Run services.
+# Required: gcloud CLI authenticated, billing enabled, and permissions to
+# enable APIs, create secrets/service accounts, grant secret access, and deploy.
 
 : "${GOOGLE_CLOUD_PROJECT:?Set GOOGLE_CLOUD_PROJECT to your Google Cloud project ID}"
 : "${SUPABASE_URL:?Set SUPABASE_URL to the CREOVA Supabase project URL}"
@@ -12,6 +12,8 @@ set -Eeuo pipefail
 
 REGION="${CLOUD_RUN_REGION:-northamerica-northeast1}"
 SERVICE="${CLOUD_RUN_SERVICE:-creova-video-renderer}"
+RUNTIME_SA_NAME="${CLOUD_RUN_SERVICE_ACCOUNT:-creova-video-renderer}"
+RUNTIME_SA="${RUNTIME_SA_NAME}@${GOOGLE_CLOUD_PROJECT}.iam.gserviceaccount.com"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 gcloud config set project "$GOOGLE_CLOUD_PROJECT" >/dev/null
@@ -24,6 +26,12 @@ ensure_secret() {
   fi
 }
 
+if ! gcloud iam service-accounts describe "$RUNTIME_SA" --project "$GOOGLE_CLOUD_PROJECT" >/dev/null 2>&1; then
+  gcloud iam service-accounts create "$RUNTIME_SA_NAME" \
+    --display-name="CREOVA Video Renderer" \
+    --project "$GOOGLE_CLOUD_PROJECT"
+fi
+
 ensure_secret "creova-supabase-service-role-key"
 ensure_secret "creova-video-renderer-secret"
 
@@ -32,20 +40,28 @@ printf '%s' "$SUPABASE_SERVICE_ROLE_KEY" |
 printf '%s' "$VIDEO_RENDERER_SECRET" |
   gcloud secrets versions add creova-video-renderer-secret --data-file=- --project "$GOOGLE_CLOUD_PROJECT" >/dev/null
 
+# Grant the dedicated runtime identity access only to the two secrets it needs.
+for secret in creova-supabase-service-role-key creova-video-renderer-secret; do
+  gcloud secrets add-iam-policy-binding "$secret" \
+    --member="serviceAccount:$RUNTIME_SA" \
+    --role="roles/secretmanager.secretAccessor" \
+    --project "$GOOGLE_CLOUD_PROJECT" >/dev/null
+done
+
 # The HTTP endpoint is internet-reachable so Supabase can call it. The /render
 # route still requires the high-entropy VIDEO_RENDERER_SECRET bearer token.
-# Never put that token or the service-role key in the mobile application.
+# Never put either secret in the mobile app or GitHub.
 gcloud run deploy "$SERVICE" \
   --source "$ROOT_DIR" \
   --region "$REGION" \
   --platform managed \
+  --service-account "$RUNTIME_SA" \
   --cpu 8 \
   --memory 32Gi \
   --timeout 3600 \
   --concurrency 1 \
   --min 0 \
   --max 2 \
-  --no-cpu-throttling \
   --set-env-vars "SUPABASE_URL=$SUPABASE_URL,NODE_ENV=production" \
   --set-secrets "SUPABASE_SERVICE_ROLE_KEY=creova-supabase-service-role-key:latest,VIDEO_RENDERER_SECRET=creova-video-renderer-secret:latest" \
   --allow-unauthenticated \
