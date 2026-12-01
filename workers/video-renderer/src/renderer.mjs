@@ -51,8 +51,8 @@ export function validateRenderManifest(manifest) {
   }
 
   if (!Array.isArray(manifest.clips) || manifest.clips.length === 0 ||
-      manifest.clips.length > 1200) {
-    throw new Error("Provide between 1 and 1200 video clips.");
+      manifest.clips.length > 120) {
+    throw new Error("Provide between 1 and 120 video clips.");
   }
 
   const clipDuration = manifest.clips.reduce((total, clip) => {
