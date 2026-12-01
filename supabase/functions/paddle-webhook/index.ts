@@ -47,9 +47,9 @@ async function verifyPaddleSignature(rawBody: string, header: string): Promise<b
   const signatures = parts.filter((part) => part.startsWith("h1=")).map((part) => part.slice(3));
   if (!timestamp || !/^\d+$/.test(timestamp) || signatures.length === 0) return false;
 
-  // Paddle's official verifier uses a five-second timestamp tolerance by default.
+  // Accept a five-minute timestamp tolerance to accommodate webhook delivery and retries.
   const ageSeconds = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
-  if (!Number.isSafeInteger(ageSeconds) || ageSeconds > 5) return false;
+  if (!Number.isSafeInteger(ageSeconds) || ageSeconds > 300) return false;
 
   const key = await crypto.subtle.importKey(
     "raw",
