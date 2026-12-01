@@ -174,6 +174,10 @@ function AppNavigator() {
       />
 
       <Stack.Screen
+        name="coin-shop"
+      />
+
+      <Stack.Screen
         name="ai-chat"
       />
 
