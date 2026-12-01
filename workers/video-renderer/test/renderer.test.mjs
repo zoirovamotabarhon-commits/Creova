@@ -78,3 +78,15 @@ test("creates positioned subtitle events in ASS format", () => {
 test("formats subtitle timestamps to centiseconds", () => {
   assert.equal(formatAssTimestamp(1500), "0:00:01.50");
 });
+
+test("rejects manifests with more than 120 source clips", () => {
+  const clips = Array.from({ length: 121 }, (_, index) => ({
+    path: "/tmp/clip-" + index + ".mp4",
+    durationSeconds: 1,
+  }));
+  assert.throws(() => validateRenderManifest({
+    targetDurationSeconds: 120,
+    clips,
+    aspectRatio: "16:9",
+  }), /between 1 and 120 video clips/);
+});
