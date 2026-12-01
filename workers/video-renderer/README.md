@@ -1,0 +1,85 @@
+# CREOVA long-form video renderer
+
+This worker is the post-production component for long-form Video Studio jobs. It uses FFmpeg to normalize and concatenate generated clips, burn styled ASS subtitles into the image, add the CREOVA watermark, and export MP4.
+
+## Renderer contract
+
+- `targetDurationSeconds`: 1–1800 (maximum 30 minutes).
+- `aspectRatio`: `16:9`, `9:16`, or `1:1`.
+- `clips`: local MP4 paths and actual durations; each source clip is at most 15 seconds.
+- `subtitles`: optional language, timestamped cues and style.
+
+A 30-minute timeline made from 15-second clips needs 120 source clips. The renderer verifies that supplied clip durations cover the requested timeline. It normalizes clips to the selected canvas, frame rate, H.264 and AAC before concatenation.
+
+Subtitle styles support bottom, top, center and custom normalized coordinates, font size, text/background colors, background opacity, outline and shadow. Subtitles and the CREOVA watermark are burned into the exported picture.
+
+## Tests
+
+Run from this directory:
+
+```sh
+npm test
+```
+
+The unit tests cover the 30-minute/120-clip manifest, maximum duration, clip coverage, all three aspect ratios, subtitle cue validation, ASS positioning and timestamp formatting. They do not call Gemini, Google Translate, Supabase Storage or run a real FFmpeg render.
+
+## Container
+
+```sh
+docker build -t creova-video-renderer .
+```
+
+The container includes Node 22, FFmpeg and DejaVu fonts. It renders supplied clips; it does not itself generate the 120 source clips or transcribe audio.
+
+## HTTP worker contract
+
+The authenticated `POST /render` endpoint expects:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEY`)
+- `VIDEO_RENDERER_SECRET` (high-entropy bearer secret)
+- optional `PORT` (default 8080)
+
+The request body contains `generationId`, `userId`, and a manifest. Each clip is supplied as a short-lived signed URL from this same Supabase project's private Storage bucket. The worker validates the generation/user ownership before downloading, restricts clip URLs to the configured Supabase host, renders the MP4, uploads via resumable TUS chunks, and saves a signed result URL in the user's generation record.
+
+Never put the service-role key or renderer secret in the mobile app, source code, or GitHub.
+
+## Supabase prerequisites and current limitation
+
+The durable queue schema is in `supabase/migrations/20261129_video_studio_jobs.sql`. It defines parent jobs, per-clip state, owner-scoped client reads, atomic job leasing and worker heartbeats. The additive `supabase/migrations/20261130_video_studio_queue_recovery.sql` adds per-clip leases, a service-role-only clip claim RPC, and a service-role-only reaper that marks exhausted jobs and generation records failed. The live database migration was applied and its schema/privileges were verified.
+
+The `videos` bucket is private and allows MP4 only. The live project was checked on 2026-11-30: its bucket-level upload limit is currently **200 MiB**, not 5 GiB. The attempted SQL change to 5 GiB was rejected by Supabase because the database role does not own `storage.buckets`. The migration `20261129_video_studio_storage_limit.sql` is therefore not proof that the live limit changed. The project-wide Storage upload cap may also be lower. Increase both limits in the Supabase Dashboard, if the plan permits, before relying on exports larger than 200 MiB. Until then, large exports can fail during upload.
+
+## Translation and transcription
+
+Deploy `supabase/functions/video-studio-translate` and configure `GOOGLE_TRANSLATE_API_KEY` as a Supabase Edge Function secret. It authenticates the user, checks generation ownership, rate-limits requests, validates the 48 supported language codes and translates timestamped subtitle cues in batches of 100 while preserving their timings.
+
+The `speech-to-text` Edge Function currently returns transcript text, not timestamped cue objects. It is disabled unless `SPEECH_TO_TEXT_ENABLED=true` and its provider secret is configured. A timestamp-alignment stage is still required before translated subtitles can be burned into the final render.
+
+## Cloud Run deployment
+
+The helper `deploy-cloud-run.sh` deploys the renderer to `northamerica-northeast1` (Montreal).
+
+Prerequisites:
+
+- Google Cloud project with billing enabled.
+- Google Cloud CLI installed and authenticated.
+- Permissions to enable APIs, deploy Cloud Run, create service accounts and Secret Manager secrets, grant secret access, and act as the runtime service account.
+- Supabase project URL and service-role key.
+
+From this directory in Google Cloud Shell:
+
+```sh
+export GOOGLE_CLOUD_PROJECT="YOUR_GCP_PROJECT_ID"
+export SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
+read -rsp "Supabase service-role key: " SUPABASE_SERVICE_ROLE_KEY; echo
+export SUPABASE_SERVICE_ROLE_KEY
+export VIDEO_RENDERER_SECRET="$(openssl rand -hex 32)"
+bash deploy-cloud-run.sh
+```
+
+The script creates a dedicated runtime service account and grants it access only to the two required Secret Manager secrets. It deploys with 8 vCPU, 32 GiB RAM, a 60-minute request timeout, concurrency 1, zero minimum instances and a maximum of two instances. Cloud Run usage is billable; configure a project budget and billing alerts before production workloads. The service URL is internet reachable so a trusted server-side dispatcher can call it; `/render` still requires the bearer secret.
+
+## Remaining production work
+
+The queue and renderer are components, not a completed end-to-end Video Studio. The enqueue function currently plans and stores per-clip prompts, but a server-side clip-generation dispatcher, durable retries/reaper, speech-to-timed-captions stage and automatic queue-to-renderer handoff are still required. The app UI still exposes short clips. The Cloud Run service has not yet been deployed, and no live 30-minute render, real Storage upload or Android device test has passed. Paid generation remains disabled until a per-video cost cap is explicitly approved.
