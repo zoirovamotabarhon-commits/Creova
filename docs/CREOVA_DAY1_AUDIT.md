@@ -1,56 +1,77 @@
-# CREOVA — Main Branch Integration Audit
+# CREOVA — Main Branch Integration and Day 1 Audit
 
 **Date:** 2026-12-03  
 **Repository:** `zoirovamotabarhon-commits/Creova`  
-**Target branch:** `main`  
-**Source branch reviewed:** `audit/fix-non-chat-modules` (PR #2)
+**Main branch baseline:** `c390ca95c09aff89e021c139d21c760e7c3d3eda`  
+**RLS hardening PR:** [#6](https://github.com/zoirovamotabarhon-commits/Creova/pull/6)
 
-## Result
+## Integrated work on main
 
-The 50-file PR change set was compared with the current main branch. Existing main implementations were retained where they already contained the same work or safer follow-up fixes. Conflicting files were not blindly overwritten. The reviewed non-chat changes below were ported to main.
-
-## Integrated changes
-
-- Music generation keeps the Lyria Interactions API response parsing and server-side paid-generation gate.
-- Video generation now uses the Gemini Omni Interactions API, with the model allowlist, generation ownership/status checks, output-size guard, and `VIDEO_GENERATION_ENABLED` disabled-by-default gate.
-- Coin refunds are restricted to the authenticated owner's failed generation; client-supplied transaction reasons are not trusted.
-- Image, music, and voice service wrappers validate that a successful response contains a non-empty media URL.
-- Vision analysis quota reservation/release is server-side; image analysis is free of coin charges with Free 10/day, Premium 50/month, Pro 200/month limits.
-- Profile has wallet balance refresh and a Paddle Sandbox checkout entry point. The displayed copy does not promise a fixed price; the configured Paddle price remains authoritative.
-- Code Studio and Vision Studio routes reuse their implemented screens rather than legacy placeholder panels.
-- Supabase function JWT settings, server-only environment variable examples, internal RPC/table privilege migrations, and Paddle/vision migrations are represented in the repository.
-- Renderer, subtitle helpers, renderer tests, queue schema/recovery, and the 48-language catalogue were already present on main and were retained.
-- Root README no longer directs developers to Replit Secrets.
-- CI runs typecheck, lint, unit tests, locale validation, renderer tests, and an npm audit report artifact.
-
-## Safety boundaries
-
+- The 50-file PR #2 change set was reviewed against main; relevant safe functionality was ported manually. PR #2 was closed as superseded, not merged.
+- Music generation retains Lyria Interactions API response parsing and the server-side paid-generation gate.
+- Video generation uses the Gemini Omni Interactions API, with model allowlist, ownership/status checks, output-size guard, and `VIDEO_GENERATION_ENABLED` disabled by default.
+- Coin refund safeguards remain server-side; client-supplied transaction reasons are not trusted.
+- Image, music, and voice service wrappers validate non-empty media URLs.
+- Vision quota reservation/release is server-side; image analysis uses Free 10/day, Premium 50/month, Pro 200/month limits.
+- Profile has wallet refresh and Paddle Sandbox checkout; live payment mode is not enabled.
+- Code Studio and Vision Studio routes reuse implemented screens.
+- Supabase JWT settings, server-only environment examples, RPC/table privilege migrations, and Paddle/Vision migrations are in the repository.
+- Renderer, subtitle helpers, queue schema/recovery, renderer tests, and the 48-language catalogue are present.
+- README no longer directs developers to Replit Secrets.
 - AI Chat screen and Chat service files were not changed.
-- Paid Music and Video generation remain disabled unless their server-side feature flags are explicitly enabled.
-- Subtitle translation and speech-to-text remain disabled by default until their usage/cost limits are approved.
-- Paddle checkout is restricted to Sandbox in the current Edge Function code. No live payment mode is enabled.
-- No paid provider generation was run as part of these repository edits.
 
-## Validation
+## Latest CI and Android build
 
-At the latest previously completed CI run for commit `0908fa512e8573f010482aecb2ec7345ebe23840`:
+Workflow run: [#703 / 47121040105](https://github.com/zoirovamotabarhon-commits/Creova/actions/runs/47121040105)
+
 - TypeScript typecheck: passed.
 - ESLint: passed.
 - Jest unit tests: passed.
 - i18n validation: passed.
-- Video renderer syntax/unit tests: passed.
-- npm audit JSON report: generated and uploaded as an artifact.
+- Long-form renderer test: passed.
+- Android Release APK build: passed; artifact `creova-release-apk` was uploaded.
 
-Android Release APK build was still running at that check. Subsequent main commits trigger fresh CI runs; this report must not be read as proof that the latest commit's Android APK has completed.
+## Dependency audit after non-breaking update attempt
 
-## Remaining production blockers — not claimed complete
+The CI job ran `npm audit fix --no-fund` without forcing major upgrades, then generated an audit report and an updated-manifests artifact.
 
-1. The 30-minute pipeline is not end-to-end: the renderer supports up to 1,800 seconds, but provider clip dispatcher, polling/retry scheduler, and automatic queue-to-renderer handoff still need implementation and deployment.
-2. Timestamp-aligned speech-to-subtitle generation is not complete; current speech-to-text produces transcript text only.
-3. The renderer has not been deployed to Cloud Run or another approved host.
-4. The live private `videos` bucket remains capped at 200 MiB per object; no 5 GiB setting is claimed.
-5. No real 30-minute MP4 render, production Storage upload, full subtitle burn-in acceptance test, or physical Android device acceptance test has been completed.
-6. Paddle Sandbox end-to-end checkout/webhook/coin-credit test still requires confirming Sandbox price IDs and secrets in Supabase.
-7. A full manual line-by-line security review of every repository file and an independent complete secret scan remain outstanding. This is a targeted integration audit, not a certification that every file is vulnerability-free.
+- Critical: 0.
+- High: 4.
+- Moderate: 5.
+- Total: 9.
 
-**Conclusion:** The reviewed non-chat code changes are integrated into `main` where safe, and the latest completed checks passed. CREOVA is not yet production-ready; the blockers above remain open and paid generation remains disabled.
+The updated `package-lock.json` is currently an Actions artifact, not committed to main. The remaining high findings include Expo Router / transitive dependency paths whose available automatic fix requires a major Expo Router 58 upgrade. Do not force that upgrade without an Expo SDK compatibility plan. `@expo/ngrok` and `uuid` still have no direct non-breaking fix in the report.
+
+## Supabase RLS hardening applied and recorded in PR #6
+
+A targeted migration was applied successfully to the connected Supabase project and committed on branch `security/rls-policy-hardening-20261203`.
+
+- Project and project-file ownership policies now apply to `authenticated`, not `PUBLIC`.
+- Duplicate legacy PUBLIC policies on profiles were removed; equivalent authenticated policies remain.
+- Non-chat policies use `(SELECT auth.uid())` to avoid per-row re-evaluation.
+- Chat tables and Storage policies were intentionally left unchanged.
+- Supabase performance advisor findings decreased from 29 to 7; the remaining 7 are all on Chat tables and were not modified.
+- Supabase security advisor still reports anonymous-policy warnings (13 affected resources) and leaked-password protection disabled; these need separate follow-up and review.
+
+## Remaining blockers — not claimed complete
+
+1. A full manual line-by-line review of every repository file and an independent complete secret scan remain outstanding. This is a targeted code and configuration audit, not a certification that every file is vulnerability-free.
+2. Several Edge Functions still need a deeper endpoint-by-endpoint rate-limit, payload-size, ownership, and failure-path review. No blanket claim that all functions are fully hardened is made.
+3. The 30-minute video pipeline is not end-to-end: renderer supports up to 1,800 seconds, but provider clip dispatcher, polling/retry scheduler, and automatic queue-to-renderer handoff are not complete/deployed.
+4. Speech-to-text currently returns transcript text, not word-level timestamped subtitle cues.
+5. Renderer has not been deployed to Cloud Run or another approved host.
+6. The live private `videos` bucket remains capped at 200 MiB per object; a larger limit was not applied.
+7. No real 30-minute MP4 render, production Storage upload, subtitle burn-in acceptance test, or physical Android device acceptance test has been completed.
+8. Paddle Sandbox end-to-end checkout/webhook/coin-credit test remains pending confirmation of Sandbox price IDs and secrets.
+9. Leaked Password Protection remains disabled in Supabase Auth.
+10. The updated dependency lockfile and remaining npm advisories require follow-up.
+
+## Safety boundaries
+
+- `app/ai-chat.tsx` and Chat service files remain untouched.
+- Chat table policies and Storage policies were not changed by the RLS hardening migration.
+- Paid Music, Video, translation, and speech-to-text generation remain disabled unless their server-side flags are explicitly enabled.
+- No paid provider generation was run.
+- No live payment mode was enabled.
+
+**Conclusion:** The latest CI and Android Release build passed. A non-chat RLS hardening migration was applied and recorded in PR #6. CREOVA is not yet production-ready; the remaining blockers above are still open.
