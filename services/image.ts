@@ -85,12 +85,19 @@ export async function generateImage(
     };
   }
 
+  const returnedUrl = data.imageUrl ?? data.image_url;
+
+  if (typeof returnedUrl !== "string" || !returnedUrl.trim()) {
+    return {
+      success: false,
+      generationId: generation.generationId,
+      error: "Image generation completed without returning a image URL.",
+    };
+  }
+
   return {
     success: true,
-    generationId:
-      generation.generationId,
-    imageUrl:
-      data.imageUrl ??
-      data.image_url,
+    generationId: generation.generationId,
+    imageUrl: returnedUrl,
   };
     }
