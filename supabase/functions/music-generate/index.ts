@@ -3,7 +3,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
 const KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const MUSIC_MODEL =
-  Deno.env.get("GEMINI_MUSIC_MODEL") ?? "lyria-3.5";
+  Deno.env.get("GEMINI_MUSIC_MODEL") ?? "lyria-3-pro-preview";
+const MUSIC_GENERATION_ENABLED =
+  Deno.env.get("MUSIC_GENERATION_ENABLED") === "true";
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE =
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
@@ -227,42 +229,27 @@ async function user(req: Request) {
   return data.user ?? null;
 }
 
-function extractAudioBase64(
-  result: unknown,
-): string | null {
-  if (!result || typeof result !== "object") {
-    return null;
-  }
+function extractAudio(result: unknown): { data: string; mimeType: string } | null {
+  if (!result || typeof result !== "object") return null;
+  const steps = (result as { steps?: unknown }).steps;
+  if (!Array.isArray(steps)) return null;
 
-  const candidates = (result as { candidates?: unknown }).candidates;
+  for (const step of steps) {
+    if (!step || typeof step !== "object") continue;
+    const item = step as { type?: unknown; content?: unknown };
+    if (item.type !== "model_output" || !Array.isArray(item.content)) continue;
 
-  if (!Array.isArray(candidates)) {
-    return null;
-  }
-
-  for (const candidate of candidates) {
-    if (!candidate || typeof candidate !== "object") continue;
-
-    const content = (candidate as { content?: unknown }).content;
-    if (!content || typeof content !== "object") continue;
-
-    const parts = (content as { parts?: unknown }).parts;
-    if (!Array.isArray(parts)) continue;
-
-    for (const part of parts) {
-      if (!part || typeof part !== "object") continue;
-
-      const inlineData = (part as { inlineData?: unknown }).inlineData;
-      if (!inlineData || typeof inlineData !== "object") continue;
-
-      const data = (inlineData as { data?: unknown }).data;
-
-      if (typeof data === "string" && data.length > 0) {
-        return data;
+    for (const block of item.content) {
+      if (!block || typeof block !== "object") continue;
+      const audio = block as { type?: unknown; data?: unknown; mime_type?: unknown };
+      if (audio.type === "audio" && typeof audio.data === "string" && audio.data.length > 0) {
+        return {
+          data: audio.data,
+          mimeType: typeof audio.mime_type === "string" ? audio.mime_type : "audio/mpeg",
+        };
       }
     }
   }
-
   return null;
 }
 
@@ -358,6 +345,14 @@ Deno.serve(async (req) => {
       );
     }
 
+    if (!MUSIC_GENERATION_ENABLED) {
+      return json({
+        success: false,
+        error: "Paid music generation is disabled until its per-song cost limit is approved and configured.",
+        paidGenerationStarted: false,
+      }, 503);
+    }
+
     await getGenerationForUser(
       generationId,
       userId,
@@ -372,7 +367,7 @@ Deno.serve(async (req) => {
     });
 
     const endpoint =
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MUSIC_MODEL)}:generateContent`;
+      "https://generativelanguage.googleapis.com/v1beta/interactions";
 
     const response = await fetch(endpoint, {
       method: "POST",
@@ -380,17 +375,11 @@ Deno.serve(async (req) => {
         "Content-Type": "application/json",
         "x-goog-api-key": KEY,
       },
+      signal: AbortSignal.timeout(180_000),
       body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-            ],
-          },
-        ],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-        },
+        model: MUSIC_MODEL,
+        input: prompt,
+        response_format: { type: "audio" },
       }),
     });
 
@@ -418,14 +407,14 @@ Deno.serve(async (req) => {
       );
     }
 
-    const base64 = extractAudioBase64(result);
+    const generatedAudio = extractAudio(result);
 
-    if (!base64) {
-      throw new Error("Gemini did not return music audio data.");
+    if (!generatedAudio) {
+      throw new Error("Lyria did not return an audio block in the interaction response.");
     }
 
     const buffer = Uint8Array.from(
-      atob(base64),
+      atob(generatedAudio.data),
       (character) => character.charCodeAt(0),
     );
 
@@ -439,7 +428,7 @@ Deno.serve(async (req) => {
       bucket: BUCKET,
       path: `${userId}/${generationId}.mp3`,
       data: buffer,
-      contentType: "audio/mpeg",
+      contentType: generatedAudio.mimeType.toLowerCase().includes("mpeg") ? "audio/mpeg" : generatedAudio.mimeType,
     });
 
     await updateGeneration({
@@ -453,6 +442,7 @@ Deno.serve(async (req) => {
       metadata: {
         storageBucket: BUCKET,
         storagePath: stored.path,
+        audioMimeType: generatedAudio.mimeType,
       },
     });
 
