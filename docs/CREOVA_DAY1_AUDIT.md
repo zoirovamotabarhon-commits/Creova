@@ -58,7 +58,7 @@ Workflow run #703 on the previous main baseline completed successfully:
 - Long-form renderer tests passed.
 - Android Release APK build passed and produced the `creova-release-apk` artifact.
 
-After the two security PRs were merged, fresh CI runs were started for main. Typecheck/lint/unit tests and renderer validation passed on the PR heads. Android Release builds on those PR runs encountered Gradle/Maven dependency-resolution failures (missing remote plugin artifacts); this was not a TypeScript or application-code failure. The new main CI run is the final verification for commit `14e18f3a6cd09ba4bcfa0ca7185be61414d47c70`.
+After the two security PRs were merged, fresh CI runs were started for main. Typecheck/lint/unit tests and renderer validation passed on the PR heads. PR #6's Android Release build failed during Gradle/Maven dependency resolution because remote plugin artifacts could not be found; this was not a TypeScript or application-code failure. PR #7's Android Release job was still running at the time of this report. A fresh main CI run is the final verification for the latest code.
 
 A non-breaking `npm audit fix --no-fund` was run in CI and its report artifact showed:
 - Critical: 0.
