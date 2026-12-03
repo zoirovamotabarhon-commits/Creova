@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
     if (typeof transactionId !== "string" || !transactionId.startsWith("txn_")) {
       return json({ success: false, error: "Paddle transaction ID was not returned." }, 502);
     }
-    return json({ success: true, checkoutUrl, transactionId, environment: "sandbox" });
+    return json({ success: true, checkout_url: checkoutUrl, checkoutUrl, transactionId, environment: "sandbox" });
   } catch (error) {
     console.error("paddle-checkout error", error);
     return json({ success: false, error: "Checkout request failed." }, 500);
