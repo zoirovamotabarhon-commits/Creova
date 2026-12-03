@@ -11,7 +11,8 @@ export const FEATURE_COSTS: Readonly<
   video: 15,
   music: 10,
   voice: 5,
-  vision: 5,
+  // Image analysis is free; plan quotas are enforced by vision-analyze.
+  vision: 0,
 });
 
 export function getFeatureCost(
