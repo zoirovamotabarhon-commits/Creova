@@ -46,6 +46,7 @@ export interface SubscriptionFeatureLimits {
   image: FeatureLimit;
   music: FeatureLimit;
   video: FeatureLimit;
+  vision: FeatureLimit;
 }
 
 export interface SubscriptionPlan {
@@ -135,6 +136,7 @@ export const PLANS: Readonly<
         count: 1,
         period: "month",
       },
+      vision: { count: 10, period: "day" },
     },
 
     ads: true,
@@ -188,6 +190,7 @@ export const PLANS: Readonly<
         count: 3,
         period: "month",
       },
+      vision: { count: 50, period: "month" },
     },
 
     ads: false,
@@ -241,6 +244,7 @@ export const PLANS: Readonly<
         count: 10,
         period: "month",
       },
+      vision: { count: 200, period: "month" },
     },
 
     ads: false,
