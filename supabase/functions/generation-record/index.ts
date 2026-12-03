@@ -345,6 +345,21 @@ Deno.serve(
           ? body.metadata
           : {};
 
+      // Do not debit coins for music while paid Lyria usage is disabled.
+      // The paid model is deliberately kept off until its per-song limit is approved.
+      if (
+        body.type === "music" &&
+        Deno.env.get("MUSIC_GENERATION_ENABLED") !== "true"
+      ) {
+        return jsonResponse(
+          {
+            success: false,
+            error: "Paid music generation is disabled until its per-song cost limit is approved and configured.",
+          },
+          503,
+        );
+      }
+
       /*
        * Atomically:
        *
