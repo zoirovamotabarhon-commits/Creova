@@ -37,6 +37,9 @@ jobs:
       - name: Install dependencies from lockfile
         run: npm ci
 
+      - name: Apply non-breaking npm security updates
+        run: npm audit fix --no-fund || true
+
       - name: Validate i18n locale files
         run: npm run validate:i18n
 
@@ -48,6 +51,17 @@ jobs:
 
       - name: Run unit tests
         run: npm test -- --runInBand
+
+      - name: Upload dependency manifests after security updates
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-security-updated-manifests
+          path: |
+            package.json
+            package-lock.json
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Collect npm security audit report
         if: always()
