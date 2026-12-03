@@ -85,12 +85,19 @@ export async function generateMusic(
     };
   }
 
+  const returnedUrl = data.audioUrl ?? data.audio_url;
+
+  if (typeof returnedUrl !== "string" || !returnedUrl.trim()) {
+    return {
+      success: false,
+      generationId: generation.generationId,
+      error: "Audio generation completed without returning a audio URL.",
+    };
+  }
+
   return {
     success: true,
-    generationId:
-      generation.generationId,
-    audioUrl:
-      data.audioUrl ??
-      data.audio_url,
+    generationId: generation.generationId,
+    audioUrl: returnedUrl,
   };
     }
