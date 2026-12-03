@@ -6,6 +6,8 @@ import {
 
 const GEMINI_API_KEY =
   Deno.env.get("GEMINI_API_KEY") ?? "";
+const VIDEO_GENERATION_ENABLED =
+  Deno.env.get("VIDEO_GENERATION_ENABLED") === "true";
 
 const GEMINI_VIDEO_MODEL =
   Deno.env.get("GEMINI_VIDEO_MODEL") ??
@@ -951,6 +953,16 @@ Deno.serve(
         action ===
         "create"
       ) {
+        if (!VIDEO_GENERATION_ENABLED) {
+          return json(
+            {
+              success: false,
+              error: "Paid video generation is disabled until its per-video cost limit is approved and configured.",
+              paidGenerationStarted: false,
+            },
+            503,
+          );
+        }
         const prompt =
           typeof body.prompt ===
           "string"
