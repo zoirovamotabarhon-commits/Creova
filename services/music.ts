@@ -91,7 +91,7 @@ export async function generateMusic(
     return {
       success: false,
       generationId: generation.generationId,
-      error: "Audio generation completed without returning a audio URL.",
+      error: "Audio generation completed without returning an audio URL.",
     };
   }
 
@@ -100,4 +100,4 @@ export async function generateMusic(
     generationId: generation.generationId,
     audioUrl: returnedUrl,
   };
-    }
+}
