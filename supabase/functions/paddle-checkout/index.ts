@@ -21,8 +21,9 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 });
 
 Deno.serve(async (req) => {
-  if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
-  if (!PADDLE_API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY) return json({ error: "Checkout is not configured." }, 503);
+  if (req.method !== "POST") return json({ success: false, error: "Method not allowed." }, 405);
+  if (PADDLE_ENVIRONMENT !== "sandbox") return json({ success: false, error: "Paddle live mode is disabled in this release." }, 503);
+  if (!PADDLE_API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY) return json({ success: false, error: "Checkout is not configured." }, 503);
   try {
     const auth = req.headers.get("Authorization") ?? "";
     const client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -30,17 +31,14 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { data: { user }, error: authError } = await client.auth.getUser();
-    if (authError || !user) return json({ error: "Authentication required." }, 401);
+    if (authError || !user) return json({ success: false, error: "Authentication required." }, 401);
 
     const body = await req.json();
-    const packageKey = typeof body?.package_key === "string" ? body.package_key : "";
+    const packageKey = typeof body?.packageKey === "string" ? body.packageKey : (typeof body?.package_key === "string" ? body.package_key : "");
     const pkg = PACKAGES[packageKey];
-    if (!pkg) return json({ error: "Invalid package." }, 400);
+    if (!pkg) return json({ success: false, error: "Invalid package." }, 400);
 
-    const apiBase = PADDLE_ENVIRONMENT === "production"
-      ? "https://api.paddle.com"
-      : "https://sandbox-api.paddle.com";
-    const response = await fetch(apiBase + "/transactions", {
+    const response = await fetch("https://sandbox-api.paddle.com/transactions", {
       method: "POST",
       headers: { Authorization: "Bearer " + PADDLE_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -51,15 +49,19 @@ Deno.serve(async (req) => {
     const payload = await response.json();
     if (!response.ok) {
       console.error("Paddle transaction creation failed", response.status);
-      return json({ error: "Unable to start checkout." }, 502);
+      return json({ success: false, error: "Unable to start checkout." }, 502);
     }
     const checkoutUrl = payload?.data?.checkout?.url;
     if (typeof checkoutUrl !== "string" || !checkoutUrl.startsWith("https://")) {
-      return json({ error: "Paddle checkout URL was not returned." }, 502);
+      return json({ success: false, error: "Paddle checkout URL was not returned." }, 502);
     }
-    return json({ checkout_url: checkoutUrl });
+    const transactionId = payload?.data?.id;
+    if (typeof transactionId !== "string" || !transactionId.startsWith("txn_")) {
+      return json({ success: false, error: "Paddle transaction ID was not returned." }, 502);
+    }
+    return json({ success: true, checkoutUrl, transactionId, environment: "sandbox" });
   } catch (error) {
     console.error("paddle-checkout error", error);
-    return json({ error: "Checkout request failed." }, 500);
+    return json({ success: false, error: "Checkout request failed." }, 500);
   }
 });
