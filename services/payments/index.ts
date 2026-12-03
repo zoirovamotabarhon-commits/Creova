@@ -23,3 +23,11 @@ export type {
   BillingPeriod,
   SubscriptionProduct,
 } from "./products";
+
+export {
+  createPaddleCoinCheckout,
+} from "./paddle";
+
+export type {
+  PaddleCheckoutResponse,
+} from "./paddle";
