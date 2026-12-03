@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+import { validatePaddleCoinPackages } from "../../../constants/coinPackages.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("PADDLE_WEBHOOK_SECRET") ?? "";
@@ -96,7 +97,13 @@ Deno.serve(async (req) => {
       return json({ success: false, error: "Invalid completed transaction payload." }, 400);
     }
 
-    const packages = JSON.parse(Deno.env.get("PADDLE_COIN_PACKAGES") ?? "{}") as Record<string, CoinPackage>;
+    let packages: Record<string, CoinPackage>;
+    try {
+      packages = validatePaddleCoinPackages(Deno.env.get("PADDLE_COIN_PACKAGES") ?? "");
+    } catch (configurationError) {
+      console.error("PADDLE_COIN_PACKAGES is missing or does not match the checkout package catalogue.", configurationError);
+      return json({ success: false, error: "Coin purchase configuration is unavailable." }, 503);
+    }
     const selected = packages[packageKey];
     const items = data?.items ?? [];
     if (!selected || items.length !== 1) {

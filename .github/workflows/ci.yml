@@ -52,6 +52,14 @@ jobs:
       - name: Run unit tests
         run: npm test -- --runInBand
 
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check payment Edge Functions
+        run: deno check supabase/functions/paddle-checkout/index.ts supabase/functions/paddle-webhook/index.ts supabase/functions/coin-operation/index.ts
+
       - name: Upload dependency manifests after security updates
         if: always()
         uses: actions/upload-artifact@v4

@@ -3,16 +3,8 @@ import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StyleSheet, Text, T
 import { useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 import { supabase } from "../services/supabase";
+import { COIN_PACKAGE_OPTIONS } from "../constants/coinPackages";
 
-const PACKAGES = [
-  { key: "coins_100", coins: 100, price: "$2.99" },
-  { key: "coins_300", coins: 300, price: "$7.99" },
-  { key: "coins_700", coins: 700, price: "$16.99" },
-  { key: "coins_1500", coins: 1500, price: "$34.99" },
-  { key: "coins_3500", coins: 3500, price: "$69.99" },
-  { key: "coins_8000", coins: 8000, price: "$149.99" },
-  { key: "coins_20000", coins: 20000, price: "$349.99" },
-];
 
 export default function CoinShopScreen() {
   const router = useRouter();
@@ -39,7 +31,7 @@ export default function CoinShopScreen() {
         <TouchableOpacity onPress={() => router.back()}><Text style={styles.back}>‹ Back</Text></TouchableOpacity>
         <Text style={styles.title}>CREOVA Coins</Text>
         <Text style={styles.subtitle}>Choose a coin pack. Payment is securely handled by Paddle.</Text>
-        {PACKAGES.map((pkg) => (
+        {COIN_PACKAGE_OPTIONS.map((pkg) => (
           <TouchableOpacity key={pkg.key} style={styles.pack} disabled={!!busy} onPress={() => buy(pkg.key)}>
             <View><Text style={styles.coins}>{pkg.coins.toLocaleString()} Coins</Text><Text style={styles.caption}>CREOVA AI balance</Text></View>
             <View style={styles.priceBox}>{busy === pkg.key ? <ActivityIndicator color="#fff" /> : <Text style={styles.price}>{pkg.price}</Text>}</View>

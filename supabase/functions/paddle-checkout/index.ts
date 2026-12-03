@@ -1,20 +1,13 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+import { PADDLE_COIN_PACKAGES } from "../../../constants/coinPackages.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const PADDLE_API_KEY = Deno.env.get("PADDLE_API_KEY") ?? "";
 const PADDLE_ENVIRONMENT = (Deno.env.get("PADDLE_ENVIRONMENT") ?? "sandbox").toLowerCase();
 
-const PACKAGES: Record<string, { price_id: string; coins: number }> = {
-  coins_100: { price_id: "pri_01m8pg8d4btmvr6jk8aq95hcm9", coins: 100 },
-  coins_300: { price_id: "pri_01m8pgdzh80tz978j6dqe90wqx", coins: 300 },
-  coins_700: { price_id: "pri_01m8pgh46dphp84qffajkw991n", coins: 700 },
-  coins_1500: { price_id: "pri_01m8pgpt4nqx6n2wx5awfdnhdp", coins: 1500 },
-  coins_3500: { price_id: "pri_01m8pgs6k83xpxybjsyt7c88b2", coins: 3500 },
-  coins_8000: { price_id: "pri_01m8pgvvk336kg3cz4rrzj334z", coins: 8000 },
-  coins_20000: { price_id: "pri_01m8pgzxssr8gk4t9gg80hwe6e", coins: 20000 },
-};
+const PACKAGES = PADDLE_COIN_PACKAGES;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json" },
