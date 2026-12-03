@@ -267,7 +267,8 @@ Deno.serve(
       /*
        * Validate generation type.
        *
-       * Vision is explicitly supported.
+       * Vision is supported as a zero-coin generation record; actual
+       * image analysis and plan quotas are enforced by vision-analyze.
        */
       if (
         !isValidType(
@@ -344,6 +345,34 @@ Deno.serve(
         )
           ? body.metadata
           : {};
+
+      // Do not debit coins while a paid provider feature is disabled.
+      // These gates stay off until the relevant per-use cost limits are approved.
+      if (
+        body.type === "music" &&
+        Deno.env.get("MUSIC_GENERATION_ENABLED") !== "true"
+      ) {
+        return jsonResponse(
+          {
+            success: false,
+            error: "Paid music generation is disabled until its per-song cost limit is approved and configured.",
+          },
+          503,
+        );
+      }
+
+      if (
+        body.type === "video" &&
+        Deno.env.get("VIDEO_GENERATION_ENABLED") !== "true"
+      ) {
+        return jsonResponse(
+          {
+            success: false,
+            error: "Paid video generation is disabled until its per-video cost limit is approved and configured.",
+          },
+          503,
+        );
+      }
 
       /*
        * Atomically:
