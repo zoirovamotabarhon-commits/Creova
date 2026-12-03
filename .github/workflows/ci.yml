@@ -49,13 +49,31 @@ jobs:
       - name: Run unit tests
         run: npm test -- --runInBand
 
+      - name: Collect npm security audit report
+        if: always()
+        run: npm audit --json > npm-audit.json || true
+
+      - name: Upload npm security audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-security-audit
+          path: npm-audit.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Test long-form video renderer
+        working-directory: workers/video-renderer
+        run: npm test
+
   build-android:
     name: Build Android Release APK
     needs: test-and-lint
 
     if: >
       github.event_name == 'push' ||
-      github.event_name == 'workflow_dispatch'
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
 
     runs-on: ubuntu-latest
     timeout-minutes: 60
