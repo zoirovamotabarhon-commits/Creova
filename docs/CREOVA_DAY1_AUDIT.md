@@ -97,3 +97,47 @@ The inventory/audit work is recorded, but **Day 1 implementation and acceptance 
 - **Not yet end-to-end tested:** Paddle Sandbox API key, webhook destination secret, Sandbox price IDs, package mapping, and (if no default is configured) the approved checkout URL must be entered in Supabase Edge Function Secrets. The mobile wallet UI is not yet wired to launch the checkout. No payment was taken and no coins were credited.
 - The planned first package remains 100 coins for USD $20, but the actual Paddle Sandbox price ID must be created in the user's Paddle account and entered in the server-side package map.
 - Keep `PADDLE_ENVIRONMENT=sandbox`; do not enable live payments until the account is approved, live products/prices are configured, and the user explicitly approves activation.
+
+
+## Repository-wide recheck — 2026-12-03
+
+**Default branch baseline:** `main` at `dcba7e4c4253bc56feba241bafc20a0b5390e484`. Repository is public, default branch is `main`, and the connected GitHub integration currently has push/admin permissions.
+
+### Structure inventory checked
+
+- Root configuration/build files: package manifest and lockfile, Expo/EAS config, TypeScript, Babel, ESLint, Jest, README and GitHub workflows.
+- App routes: auth, tabs, dashboard/profile/settings, AI Chat, Code, Image, Music, Video, Vision, Voice and Coin Shop.
+- Shared code areas: components, constants, core, features, hooks, i18n, providers, screens, services, store, types and utilities.
+- Backend: Supabase config, shared helpers, 19 Edge Function folders and 24 migration files.
+- Worker: Node 22 / FFmpeg renderer, Dockerfile, deploy helper, source, tests and README.
+- Locale directory contains 48 JSON locale files.
+
+This is a structure and targeted critical-file audit, not a claim that every source line has had a manual security review.
+
+### Findings from the main-branch recheck
+
+| Severity | Path / area | Verified finding | Required action |
+|---|---|---|---|
+| Critical | `supabase/functions/music-generate/index.ts` | Main still defaults to `lyria-3.5`, calls Gemini `generateContent`, and parses candidate inlineData. This does not match the Lyria Interactions response contract. | Port reviewed Interactions API implementation; keep paid music disabled until cost approval and tests. |
+| Critical | `supabase/functions/generation-record/index.ts` | Main proceeds to `create_generation_with_charge` for video/music without the newer paid-feature pre-charge gates. | Add disabled-by-default server gates before atomic coin debit; test blocked requests do not charge. |
+| High | `README.md` | Main still documents Replit Secrets, contrary to current GitHub Actions/EAS/Supabase workflow. | Replace obsolete secret-location instructions. |
+| High | `docs/` | Main contains only `.gitkeep`; Day 1 audit and Paddle setup docs are on the draft audit branch, not main. | Merge reviewed docs with implementation PR after CI. |
+| Medium | Root directory | An Android folder begins with a zero-width Unicode character (`​android`), not normal `android`. | Check references; rename/remove only after confirming it is not required. |
+| High | Video renderer | Renderer and unit tests exist, but README says no live 30-minute render, actual Storage upload, dispatcher/handoff or Android device test has passed. | Implement/deploy dispatcher and handoff; configure storage limits; run acceptance tests. |
+| Medium | CI | Main commit `dcba7e4` has successful CI / Android Release run `46745430823` and i18n run `46745428902`. | Require fresh checks for each PR head. |
+| Medium | PR state | Paddle checkout PR #3 and Coin Shop/webhook route PR #4 are merged. Non-chat/video PR #2 remains draft and unmerged. | Review PR #2 latest changes and obtain fresh CI before merge. |
+
+### Configuration observations
+
+- `package.json` defines typecheck, lint, Jest and locale validation; Node engine >=22.13.0.
+- `tsconfig.json` is strict but excludes Supabase Edge Function TypeScript; those functions need separate Deno validation.
+- Android CI build runs on main pushes/workflow dispatch after test/lint; this is not physical-device acceptance.
+- Main `supabase/config.toml` lists JWT verification for the original function set; newer Paddle, Vision Studio translation, speech-to-text and Video Studio enqueue functions need explicit config review against deployed JWT settings.
+- Client environment helper exposes only Supabase URL and publishable key, appropriate for client-side config. Full secret scanning remains unverified.
+- `app.json` sets Expo identifiers and EAS project ID; confirm EAS ownership/credentials before store release.
+
+### Day 1 status
+
+Repository identity, branch/PR state, root and major directory inventory, locales, core build config, CI workflow, Supabase function/migration inventory, renderer contract and key non-chat backend paths have been checked. Latest main CI and locale checks passed.
+
+**Day 1 is still NOT complete.** Outstanding: full nested-file/line-by-line review, automated secret scanning, independent Edge Function validation, rebasing/merging audit fixes, full tests on final PR head, and production/device acceptance. No audit recheck changes were pushed to `main`; no production deployment or paid provider call was made.
