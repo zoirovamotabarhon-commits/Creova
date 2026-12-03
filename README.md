@@ -137,14 +137,17 @@ Environment Variables
 
 CREOVA uses environment variables for external services and sensitive configuration.
 
-Expected variables may include:
+Mobile application public configuration:
 
 EXPO_PUBLIC_SUPABASE_URL
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-SESSION_SECRET
-SLACK_API
 
-Additional variables may be added when required by future integrations.
+Server-only secrets (for example, SUPABASE_SERVICE_ROLE_KEY, provider API keys,
+and VIDEO_RENDERER_SECRET) must be configured only in the relevant server-side
+secret manager. Never add server-only secrets to EXPO_PUBLIC_* variables or
+mobile application bundles.
+
+The exact required variables are documented alongside each service and workflow.
 
 Important Security Rule
 
@@ -162,14 +165,14 @@ This is NOT acceptable:
 EXPO_PUBLIC_SUPABASE_URL=https://real-project.supabase.co
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=real-secret-value
 
-Actual secret values must be stored securely using:
+Actual values must be stored in the secret manager used by the deployment target:
 
-- Replit Secrets
-- EAS Secrets
-- Secure environment variables
-- Server-side secret storage
+- GitHub Actions Secrets for repository workflows
+- EAS Secrets for EAS builds, when required
+- Supabase Edge Function Secrets for Supabase functions
+- The hosting provider's secret manager for backend workers
 
-depending on the service.
+Do not store server-only credentials in the mobile app.
 
 ---
 
@@ -478,23 +481,6 @@ Never commit:
 - Database passwords
 - Payment provider secret keys
 - Private credentials
-
----
-
-Replit
-
-CREOVA can be developed and configured in Replit.
-
-Project secrets should be stored using Replit Secrets / Environment Variables.
-
-The following names may be configured there:
-
-EXPO_PUBLIC_SUPABASE_URL
-EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-SESSION_SECRET
-SLACK_API
-
-The actual values must remain private.
 
 ---
 
