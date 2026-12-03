@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { Buffer } from "node:buffer";
 import { createWriteStream } from "node:fs";
+import { Transform } from "node:stream";
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -15,6 +16,7 @@ const WORKER_SECRET = process.env.VIDEO_RENDERER_SECRET ?? "";
 const VIDEO_BUCKET = "videos";
 const MAX_REQUEST_BYTES = 25 * 1024 * 1024;
 const MAX_OUTPUT_BYTES = 5 * 1024 * 1024 * 1024;
+const MAX_SOURCE_BYTES = 5 * 1024 * 1024 * 1024;
 
 function send(res, status, payload) {
   res.writeHead(status, { "content-type": "application/json" });
@@ -81,7 +83,11 @@ function assertClipUrl(value) {
   return url;
 }
 
-async function downloadClip(url, outputPath) {
+async function downloadClip(url, outputPath, remainingBytes = MAX_SOURCE_BYTES) {
+  if (!Number.isSafeInteger(remainingBytes) || remainingBytes <= 0) {
+    throw new Error("The combined source clips exceed the 5 GB input limit.");
+  }
+
   const response = await fetch(assertClipUrl(url));
   if (!response.ok || !response.body) {
     throw new Error("Could not download a source clip (" + response.status + ").");
@@ -90,7 +96,31 @@ async function downloadClip(url, outputPath) {
   if (!mime.includes("video/")) {
     throw new Error("A source clip URL did not return a video file.");
   }
-  await pipeline(response.body, createWriteStream(outputPath));
+
+  const contentLengthHeader = response.headers.get("content-length");
+  const contentLength = contentLengthHeader ? Number(contentLengthHeader) : null;
+  if (contentLength !== null &&
+      (!Number.isSafeInteger(contentLength) || contentLength <= 0 || contentLength > remainingBytes)) {
+    throw new Error("A source clip exceeds the remaining 5 GB combined input limit.");
+  }
+
+  let downloadedBytes = 0;
+  const byteLimit = new Transform({
+    transform(chunk, _encoding, callback) {
+      downloadedBytes += chunk.length;
+      if (downloadedBytes > remainingBytes) {
+        callback(new Error("The combined source clips exceed the 5 GB input limit."));
+        return;
+      }
+      callback(null, chunk);
+    },
+  });
+
+  await pipeline(response.body, byteLimit, createWriteStream(outputPath, { flags: "wx" }));
+  if (downloadedBytes <= 0) {
+    throw new Error("A source clip was empty.");
+  }
+  return downloadedBytes;
 }
 
 function base64(value) {
@@ -273,10 +303,16 @@ async function handleRender(body) {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), "creova-render-"));
   try {
     const localClips = [];
+    let totalSourceBytes = 0;
     for (let index = 0; index < manifest.clips.length; index += 1) {
       const clip = manifest.clips[index];
       const localPath = path.join(tempDir, "source-" + String(index).padStart(4, "0") + ".mp4");
-      await downloadClip(clip.url, localPath);
+      const downloadedBytes = await downloadClip(
+        clip.url,
+        localPath,
+        MAX_SOURCE_BYTES - totalSourceBytes,
+      );
+      totalSourceBytes += downloadedBytes;
       localClips.push({ path: localPath, durationSeconds: clip.durationSeconds });
     }
 
