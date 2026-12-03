@@ -61,8 +61,7 @@ type GenerationType =
   | "image"
   | "video"
   | "music"
-  | "voice"
-  | "vision";
+  | "voice";
 
 interface RequestBody {
   generationId: string;
@@ -117,8 +116,7 @@ function isValidType(
     value === "image" ||
     value === "video" ||
     value === "music" ||
-    value === "voice" ||
-    value === "vision"
+    value === "voice"
   );
 }
 
@@ -267,7 +265,9 @@ Deno.serve(
       /*
        * Validate generation type.
        *
-       * Vision is explicitly supported.
+       * Vision analysis is handled by vision-analyze, which applies
+       * the free plan-specific quota. It must not enter the coin-charging
+       * generation-record path.
        */
       if (
         !isValidType(
@@ -344,6 +344,34 @@ Deno.serve(
         )
           ? body.metadata
           : {};
+
+      // Do not debit coins while a paid provider feature is disabled.
+      // These gates stay off until the relevant per-use cost limits are approved.
+      if (
+        body.type === "music" &&
+        Deno.env.get("MUSIC_GENERATION_ENABLED") !== "true"
+      ) {
+        return jsonResponse(
+          {
+            success: false,
+            error: "Paid music generation is disabled until its per-song cost limit is approved and configured.",
+          },
+          503,
+        );
+      }
+
+      if (
+        body.type === "video" &&
+        Deno.env.get("VIDEO_GENERATION_ENABLED") !== "true"
+      ) {
+        return jsonResponse(
+          {
+            success: false,
+            error: "Paid video generation is disabled until its per-video cost limit is approved and configured.",
+          },
+          503,
+        );
+      }
 
       /*
        * Atomically:
