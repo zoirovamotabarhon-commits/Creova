@@ -40,7 +40,7 @@ function json(
   );
 }
 
-function getAdminClient() {
+function getAdminClient(): any {
   if (
     !SUPABASE_URL ||
     !SERVICE_ROLE_KEY
