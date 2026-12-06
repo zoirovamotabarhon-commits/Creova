@@ -29,18 +29,17 @@ jobs:
       - name: Resolve dependencies
         run: npm install --no-audit --no-fund
       - name: Align native packages with Expo SDK
-        continue-on-error: true
         run: |
-          npx expo install --fix > expo-install.log 2>&1
-          result=$?
-          cat expo-install.log
-          echo "expo_install_exit_code=$result"
+          npx expo install --fix 2>&1 | tee expo-install.log
       - name: Regenerate clean lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Clean install from regenerated lockfile
         run: npm ci
+      - name: Apply non-breaking security updates
+        run: npm audit fix --no-fund || true
+      - name: Verify clean install after security updates
+        run: npm ci
       - name: Validate Expo dependency alignment
-        continue-on-error: true
         run: npx expo install --check
       - name: Type check
         run: npm run typecheck
