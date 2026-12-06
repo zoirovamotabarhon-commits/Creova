@@ -12,6 +12,7 @@ const SERVICE =
   Deno.env.get("SUPABASE_SECRET_KEY") ??
   "";
 const BUCKET = "generation-assets";
+const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
 
 const HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -243,9 +244,16 @@ function extractAudio(result: unknown): { data: string; mimeType: string } | nul
       if (!block || typeof block !== "object") continue;
       const audio = block as { type?: unknown; data?: unknown; mime_type?: unknown };
       if (audio.type === "audio" && typeof audio.data === "string" && audio.data.length > 0) {
+        const rawMimeType = typeof audio.mime_type === "string"
+          ? audio.mime_type.split(";")[0].trim().toLowerCase()
+          : "audio/mpeg";
+        const mimeType = rawMimeType === "audio/mp3" ? "audio/mpeg" : rawMimeType;
+        if (!["audio/mpeg", "audio/wav", "audio/x-wav"].includes(mimeType)) {
+          return null;
+        }
         return {
           data: audio.data,
-          mimeType: typeof audio.mime_type === "string" ? audio.mime_type : "audio/mpeg",
+          mimeType,
         };
       }
     }
@@ -345,6 +353,10 @@ Deno.serve(async (req) => {
       );
     }
 
+    if (prompt.length > 12000) {
+      return json({ success: false, error: "Music prompt must not exceed 12000 characters." }, 400);
+    }
+
     if (!MUSIC_GENERATION_ENABLED) {
       return json({
         success: false,
@@ -413,22 +425,34 @@ Deno.serve(async (req) => {
       throw new Error("Lyria did not return an audio block in the interaction response.");
     }
 
+    const encodedAudio = generatedAudio.data.replace(/\s/g, "");
+    if (
+      encodedAudio.length > Math.ceil(MAX_AUDIO_BYTES * 4 / 3) + 8 ||
+      !/^[A-Za-z0-9+/]*={0,2}$/.test(encodedAudio)
+    ) {
+      throw new Error("Generated audio is invalid or exceeds the 50 MB storage limit.");
+    }
+
     const buffer = Uint8Array.from(
-      atob(generatedAudio.data),
+      atob(encodedAudio),
       (character) => character.charCodeAt(0),
     );
 
     if (!buffer.byteLength) {
       throw new Error("Generated music is empty.");
     }
+    if (buffer.byteLength > MAX_AUDIO_BYTES) {
+      throw new Error("Generated audio exceeds the 50 MB storage limit.");
+    }
 
     await ensureBucket();
 
+    const extension = generatedAudio.mimeType === "audio/mpeg" ? "mp3" : "wav";
     const stored = await storeAssetAndGetSignedUrl({
       bucket: BUCKET,
-      path: `${userId}/${generationId}.mp3`,
+      path: `${userId}/${generationId}.${extension}`,
       data: buffer,
-      contentType: generatedAudio.mimeType.toLowerCase().includes("mpeg") ? "audio/mpeg" : generatedAudio.mimeType,
+      contentType: generatedAudio.mimeType,
     });
 
     await updateGeneration({
