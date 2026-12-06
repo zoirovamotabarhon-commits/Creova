@@ -14,7 +14,8 @@
     "format": "prettier --write .",
     "test": "jest --config jest/config.js",
     "test:watch": "jest --config jest/config.js --watch",
-    "test:coverage": "jest --config jest/config.js --coverage"
+    "test:coverage": "jest --config jest/config.js --coverage",
+    "postinstall": "node scripts/patch-rn-foojay.js"
   },
   "engines": {
     "node": ">=22.13.0"
