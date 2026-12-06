@@ -480,7 +480,7 @@ export default function AIVideoScreen() {
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>Hozirgi integratsiya chegarasi</Text>
         <Text style={styles.noticeText}>
-          30 daqiqalik film, 48 tilli subtitrlarni videoga doimiy joylash,
+          15 daqiqalik film, 48 tilli subtitrlarni videoga doimiy joylash,
           ovozning jinsi/yoshini aniq tanlash va CREOVA logotipini eksport
           fayliga kuydirish uchun alohida montaj/render xizmati kerak.
           Bu versiya hozircha ishlaydigan qisqa klip yaratish va saqlashni
