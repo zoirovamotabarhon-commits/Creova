@@ -45,7 +45,7 @@ function response(
   );
 }
 
-function getAdminClient() {
+function getAdminClient(): any {
   if (
     !SUPABASE_URL ||
     !SUPABASE_SERVICE_ROLE_KEY
