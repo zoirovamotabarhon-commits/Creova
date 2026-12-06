@@ -80,6 +80,7 @@ export async function generateVoice(
   }
 
   if (!data?.success) {
+    await recoverGeneration(generation.generationId);
     return {
       success: false,
       generationId:
