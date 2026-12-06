@@ -441,6 +441,37 @@ export async function getGeneration(
   };
 }
 
+export async function recoverGeneration(
+  generationId: string,
+): Promise<GenerationResult<GenerationRecord>> {
+  const cleanId = generationId.trim();
+  if (!cleanId) {
+    return { success: false, error: "Generation ID is required." };
+  }
+
+  const { data, error } = await invokeEdgeFunction<{
+    success: boolean;
+    status?: GenerationStatus;
+    refunded?: boolean;
+    error?: string;
+  }>("generation-update", {
+    body: { generationId: cleanId, action: "recover" },
+  });
+
+  if (error) {
+    return { success: false, generationId: cleanId, error: error.message };
+  }
+  if (!data?.success) {
+    return {
+      success: false,
+      generationId: cleanId,
+      error: data?.error ?? "Generation recovery could not be completed.",
+    };
+  }
+
+  return getGeneration(cleanId);
+}
+
 export async function updateGeneration(
   generationId: string,
   updates: Partial<
