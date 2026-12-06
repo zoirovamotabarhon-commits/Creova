@@ -414,7 +414,7 @@ Deno.serve(
       if (
         !canTransition(
           currentStatus,
-          requestedStatus,
+          requestedStatus as GenerationStatus,
         )
       ) {
         return response(
