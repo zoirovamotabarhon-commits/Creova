@@ -328,7 +328,7 @@ async function failAndRefundMusicGeneration(
     throw new Error("Original music generation charge is invalid; refund was not issued.");
   }
 
-  const { error: refundError } = await supabase.rpc("change_wallet_balance", {
+  const { error: refundError } = await (supabase.rpc as any)("change_wallet_balance", {
     p_user_id: userId,
     p_amount: refundAmount,
     p_transaction_type: "credit",
