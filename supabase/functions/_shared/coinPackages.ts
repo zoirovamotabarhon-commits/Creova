@@ -11,6 +11,8 @@ export type PaddleCoinPackage = {
   price_id: string;
   coins: number;
   price: string;
+  price_amount: string;
+  currency_code: "USD";
 };
 
 /**
@@ -75,4 +77,22 @@ export function validatePaddleCoinPackages(raw: string): Record<string, { price_
   }
 
   return validated;
+}
+
+
+/**
+ * Validates the base Paddle price embedded in a transaction item against the
+ * immutable catalogue. Amounts are integer minor units (cents for USD).
+ */
+export function matchesPaddleCoinPrice(
+  pkg: PaddleCoinPackage,
+  unitPrice: { amount?: unknown; currency_code?: unknown } | null | undefined,
+): boolean {
+  return Boolean(
+    unitPrice &&
+    typeof unitPrice.amount === "string" &&
+    /^\\d+$/.test(unitPrice.amount) &&
+    unitPrice.amount === pkg.price_amount &&
+    unitPrice.currency_code === pkg.currency_code
+  );
 }
