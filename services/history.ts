@@ -235,7 +235,15 @@ export async function getGenerationHistory(
         })
       ));
 
-      const refreshed = await query;
+      let refreshQuery = supabase
+        .from("generation_history")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (options?.type) refreshQuery = refreshQuery.eq("type", options.type);
+      if (options?.status) refreshQuery = refreshQuery.eq("status", options.status);
+
+      const refreshed = await refreshQuery;
       if (!refreshed.error) {
         normalized = (refreshed.data ?? [])
           .map(normalizeItem)
