@@ -270,7 +270,7 @@ async function ensureBucket() {
     throw error;
   }
 
-  if (!data?.some((b) => b.name === BUCKET)) {
+  if (!data?.some((b: { name: string }) => b.name === BUCKET)) {
     const { error: e } = await a.storage.createBucket(BUCKET, {
       public: false,
     });
