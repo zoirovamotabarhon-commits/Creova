@@ -920,7 +920,7 @@ async function refundFailedGeneration(
   // A completed generation must never be refunded just because its response was lost.
   if (generation.status === "completed") return;
 
-  if (generation.status !== "failed") {
+  if (generation.status !== "failed" && generation.status !== "cancelled") {
     await updateGeneration({
       generationId,
       userId,
