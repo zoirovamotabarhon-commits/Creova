@@ -1,11 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
-import { PADDLE_COIN_PACKAGES } from "../_shared/coinPackages.ts";
+import { matchesPaddleCoinPrice, PADDLE_COIN_PACKAGES, type PaddleCoinPackage } from "../_shared/coinPackages.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("PADDLE_WEBHOOK_SECRET") ?? "";
 
-type CoinPackage = { price_id: string; coins: number };
 type PaddleEvent = {
   event_id?: string;
   event_type?: string;
@@ -13,7 +12,7 @@ type PaddleEvent = {
     id?: string;
     status?: string;
     custom_data?: { creova_user_id?: string; creova_package_key?: string } | null;
-    items?: Array<{ price?: { id?: string }; price_id?: string; quantity?: number }>;
+    items?: Array<{ price?: { id?: string; unit_price?: { amount?: string; currency_code?: string } }; price_id?: string; quantity?: number }>;
   };
 };
 
@@ -99,7 +98,7 @@ Deno.serve(async (req) => {
 
     // Checkout and webhook use this same committed catalogue.
     // No separate PADDLE_COIN_PACKAGES secret is needed.
-    const packages = PADDLE_COIN_PACKAGES as Record<string, CoinPackage>;
+    const packages = PADDLE_COIN_PACKAGES as Record<string, PaddleCoinPackage>;
     const selected = packages[packageKey];
     const items = data?.items ?? [];
     if (!selected || items.length !== 1) {
@@ -107,6 +106,7 @@ Deno.serve(async (req) => {
     }
     const priceId = items[0].price?.id ?? items[0].price_id;
     if (priceId !== selected.price_id || items[0].quantity !== 1 ||
+        !matchesPaddleCoinPrice(selected, items[0].price?.unit_price) ||
         !Number.isSafeInteger(selected.coins) || selected.coins < 1 || selected.coins > 100000000) {
       return json({ success: false, error: "Paid item does not match the configured coin package." }, 400);
     }
