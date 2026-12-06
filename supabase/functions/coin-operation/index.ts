@@ -270,11 +270,11 @@ Deno.serve(
           );
         }
 
-        if (!generation || generation.status !== "failed") {
+        if (!generation || !["failed", "cancelled"].includes(generation.status)) {
           return json(
             {
               success: false,
-              error: "Only failed generations can be refunded.",
+              error: "Only failed or cancelled generations can be refunded.",
             },
             409,
           );
