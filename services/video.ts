@@ -2,6 +2,7 @@ import { invokeEdgeFunction } from "./edgeFunctions";
 import {
   createGeneration,
   getGeneration,
+  recoverGeneration,
 } from "./generation";
 
 export type VideoAspectRatio = "16:9" | "9:16";
@@ -119,10 +120,38 @@ export async function generateVideo(
   });
 
   if (error) {
+    const recovered = await recoverGeneration(generation.generationId);
+    if (recovered.success && recovered.data?.status === "completed") {
+      const meta = recovered.data.metadata ?? {};
+      const interactionId = typeof meta.interactionId === "string" ? meta.interactionId : undefined;
+      return {
+        success: true,
+        generationId: generation.generationId,
+        videoId: interactionId,
+        status: "completed",
+        progress: 100,
+        videoUrl: recovered.data.resultUrl ?? undefined,
+      };
+    }
+    if (recovered.success && recovered.data?.status === "processing") {
+      const meta = recovered.data.metadata ?? {};
+      const interactionId = typeof meta.interactionId === "string" ? meta.interactionId : undefined;
+      if (interactionId) {
+        return {
+          success: true,
+          generationId: generation.generationId,
+          videoId: interactionId,
+          status: "processing",
+          progress: 0,
+        };
+      }
+    }
     return {
       success: false,
       generationId: generation.generationId,
-      error: error.message,
+      error: recovered.data?.status === "failed"
+        ? "Video generation failed. Any charged coins have been refunded."
+        : error.message,
     };
   }
 
