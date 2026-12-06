@@ -229,6 +229,10 @@ export async function getVideoStatus(
     };
   }
 
+  if (data?.status === "failed") {
+    await recoverGeneration(generationId);
+  }
+
   return {
     success: Boolean(data?.success),
     generationId,
