@@ -37,7 +37,7 @@ interface Generation {
 }
 
 async function getGeneration(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   userId: string,
   generationId: string,
   expectedType?: GenerationType,
