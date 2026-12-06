@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   refresh-and-verify:
@@ -48,10 +48,10 @@ jobs:
       - name: Unit tests
         run: npm test -- --runInBand
       - name: Collect npm audit report
-        if: always()
+        if: ${{ !cancelled() }}
         run: timeout 180s npm audit --json > npm-audit.json || true
       - name: Upload refreshed dependency manifests and audit
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: creova-sdk58-dependency-refresh
@@ -62,3 +62,16 @@ jobs:
             expo-install.log
           if-no-files-found: error
           retention-days: 7
+
+      - name: Commit verified dependency manifests to main
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then
+            echo "No dependency manifest changes to commit."
+          else
+            git commit -m "chore: refresh verified Expo SDK 58 dependency lock"
+            git push origin HEAD:main
+          fi
