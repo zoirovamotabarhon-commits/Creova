@@ -284,6 +284,66 @@ async function ensureBucket() {
   }
 }
 
+async function failAndRefundMusicGeneration(
+  userId: string,
+  generationId: string,
+  errorMessage: string,
+) {
+  const current = await getGenerationForUser(
+    generationId,
+    userId,
+    "music",
+  );
+
+  // Never refund a generation that has already succeeded or been cancelled.
+  if (current.status === "completed" || current.status === "cancelled") {
+    return;
+  }
+
+  if (current.status !== "failed") {
+    await updateGeneration({
+      generationId,
+      userId,
+      expectedType: "music",
+      status: "failed",
+      errorMessage,
+    });
+  }
+
+  const supabase = admin();
+  const { data: debit, error: debitError } = await supabase
+    .from("coin_transactions")
+    .select("amount")
+    .eq("user_id", userId)
+    .eq("reference_id", generationId)
+    .eq("transaction_type", "debit")
+    .eq("reason", "generation")
+    .maybeSingle();
+
+  if (debitError) throw debitError;
+  if (!debit) return;
+
+  const refundAmount = Math.abs(Number(debit.amount));
+  if (!Number.isSafeInteger(refundAmount) || refundAmount <= 0) {
+    throw new Error("Original music generation charge is invalid; refund was not issued.");
+  }
+
+  const { error: refundError } = await supabase.rpc("change_wallet_balance", {
+    p_user_id: userId,
+    p_amount: refundAmount,
+    p_transaction_type: "credit",
+    p_reason: "refund",
+    p_reference_id: generationId,
+    p_description: "Automatic refund for failed music generation",
+    p_metadata: {
+      generation_id: generationId,
+      source: "music-generate",
+    },
+  });
+
+  if (refundError) throw refundError;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", {
@@ -303,18 +363,9 @@ Deno.serve(async (req) => {
 
   let generationId = "";
   let userId = "";
+  let failureStatus = 500;
 
   try {
-    if (!KEY) {
-      return json(
-        {
-          success: false,
-          error: "GEMINI_API_KEY is not configured.",
-        },
-        500,
-      );
-    }
-
     const u = await user(req);
 
     if (!u) {
@@ -358,11 +409,13 @@ Deno.serve(async (req) => {
     }
 
     if (!MUSIC_GENERATION_ENABLED) {
-      return json({
-        success: false,
-        error: "Paid music generation is disabled until its per-song cost limit is approved and configured.",
-        paidGenerationStarted: false,
-      }, 503);
+      failureStatus = 503;
+      throw new Error("Paid music generation is disabled until its per-song cost limit is approved and configured.");
+    }
+
+    if (!KEY) {
+      failureStatus = 503;
+      throw new Error("GEMINI_API_KEY is not configured.");
     }
 
     await getGenerationForUser(
@@ -483,15 +536,9 @@ Deno.serve(async (req) => {
 
     if (generationId && userId) {
       try {
-        await updateGeneration({
-          generationId,
-          userId,
-          expectedType: "music",
-          status: "failed",
-          errorMessage: message,
-        });
+        await failAndRefundMusicGeneration(userId, generationId, message);
       } catch (e) {
-        console.error(e);
+        console.error("Music generation failure/refund handling failed:", e);
       }
     }
 
@@ -501,7 +548,7 @@ Deno.serve(async (req) => {
         generationId: generationId || undefined,
         error: message,
       },
-      500,
+      failureStatus,
     );
   }
 });
