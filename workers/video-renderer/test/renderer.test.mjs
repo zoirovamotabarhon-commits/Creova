@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   MAX_VIDEO_DURATION_SECONDS,
+  SUPPORTED_SUBTITLE_LANGUAGES,
+  WATERMARK_TEXT,
   buildAssDocument,
   formatAssTimestamp,
   validateRenderManifest,
@@ -89,4 +91,24 @@ test("rejects manifests with more than 120 source clips", () => {
     clips,
     aspectRatio: "16:9",
   }), /between 1 and 120 video clips/);
+});
+
+test("keeps all 48 subtitle languages enabled in the renderer", () => {
+  assert.equal(SUPPORTED_SUBTITLE_LANGUAGES.length, 48);
+  assert.equal(new Set(SUPPORTED_SUBTITLE_LANGUAGES).size, 48);
+  for (const language of SUPPORTED_SUBTITLE_LANGUAGES) {
+    const result = validateRenderManifest({
+      ...base,
+      subtitles: {
+        enabled: true,
+        language,
+        cues: [{ startMs: 0, endMs: 1000, text: "Subtitle test" }],
+      },
+    });
+    assert.equal(result.subtitles.language, language);
+  }
+});
+
+test("keeps the CREOVA export watermark text fixed", () => {
+  assert.equal(WATERMARK_TEXT, "CREOVA");
 });
