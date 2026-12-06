@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
     const aspect = body?.aspectRatio ?? "16:9";
     if (!/^[0-9a-f-]{36}$/i.test(generationId)) return json({ success: false, error: "A valid generationId is required." }, 400);
     if (!prompt || prompt.length > 10000) return json({ success: false, error: "Prompt must contain 1–10000 characters." }, 400);
-    if (!Number.isInteger(duration) || duration < 1 || duration > 1800) return json({ success: false, error: "Video duration must be between 1 and 1800 seconds." }, 400);
+    if (!Number.isInteger(duration) || duration < 1 || duration > 900) return json({ success: false, error: "Video duration must be between 1 and 900 seconds." }, 400);
     if (aspect !== "16:9" && aspect !== "9:16" && aspect !== "1:1") return json({ success: false, error: "Aspect ratio must be 16:9, 9:16 or 1:1." }, 400);
 
     const { data: generation, error: generationError } = await client
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     if (generation.status !== "queued") return json({ success: false, error: "This generation is not queued.", status: generation.status }, 409);
 
     const clipCount = Math.ceil(duration / 15);
-    if (clipCount > 120) return json({ success: false, error: "A maximum of 120 clips is supported." }, 400);
+    if (clipCount > 60) return json({ success: false, error: "A maximum of 60 clips is supported." }, 400);
 
     const { data: job, error: jobError } = await client.from("video_studio_jobs").insert({
       generation_id: generationId,
