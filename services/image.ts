@@ -83,6 +83,7 @@ export async function generateImage(
   }
 
   if (!data?.success) {
+    await recoverGeneration(generation.generationId);
     return {
       success: false,
       generationId:
