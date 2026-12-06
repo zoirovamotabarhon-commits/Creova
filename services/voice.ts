@@ -1,4 +1,4 @@
-import { createGeneration } from "./generation";
+import { createGeneration, recoverGeneration } from "./generation";
 import { invokeEdgeFunction } from "./edgeFunctions";
 
 export interface VoiceResponse {
@@ -63,11 +63,19 @@ export async function generateVoice(
     );
 
   if (error) {
+    const recovered = await recoverGeneration(generation.generationId);
+    if (recovered.success && recovered.data?.status === "completed") {
+      const recoveredUrl = recovered.data.resultUrl ?? recovered.data.resultText;
+      if (typeof recoveredUrl === "string" && recoveredUrl.trim()) {
+        return { success: true, generationId: generation.generationId, audioUrl: recoveredUrl };
+      }
+    }
     return {
       success: false,
-      generationId:
-        generation.generationId,
-      error: error.message,
+      generationId: generation.generationId,
+      error: recovered.data?.status === "failed"
+        ? "Voice generation failed. Any charged coins have been refunded."
+        : error.message,
     };
   }
 
