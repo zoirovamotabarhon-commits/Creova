@@ -1,0 +1,53 @@
+name: Refresh SDK dependencies and audit
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - package.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - name: Resolve dependencies
+        run: npm install --no-audit --no-fund
+      - name: Align native packages with Expo SDK
+        run: npx expo install --fix
+      - name: Regenerate clean lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Clean install from regenerated lockfile
+        run: npm ci
+      - name: Validate Expo dependency alignment
+        run: npx expo install --check
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test -- --runInBand
+      - name: Collect npm audit report
+        if: always()
+        run: npm audit --json > npm-audit.json || true
+      - name: Upload refreshed dependency manifests and audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: creova-sdk58-dependency-refresh
+          path: |
+            package.json
+            package-lock.json
+            npm-audit.json
+          if-no-files-found: error
+          retention-days: 7
