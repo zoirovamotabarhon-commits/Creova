@@ -331,7 +331,7 @@ async function ensureVideoBucket() {
   const { data, error } = await client.storage.listBuckets();
 
   if (error) throw new Error(error.message);
-  if (data?.some((bucket) => bucket.name === VIDEO_BUCKET)) return;
+  if (data?.some((bucket: { name: string }) => bucket.name === VIDEO_BUCKET)) return;
 
   const { error: createError } = await client.storage.createBucket(
     VIDEO_BUCKET,
