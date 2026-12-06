@@ -1,4 +1,4 @@
-import { COIN_PACKAGE_OPTIONS, PADDLE_COIN_PACKAGES } from "../../constants/coinPackages";
+import { COIN_PACKAGE_OPTIONS, matchesPaddleCoinPrice, PADDLE_COIN_PACKAGES } from "../../constants/coinPackages";
 
 describe("Paddle coin package catalogue", () => {
   it("keeps all seven Sandbox packages and their displayed prices", () => {
@@ -20,6 +20,16 @@ describe("Paddle coin package catalogue", () => {
     for (const pkg of entries) {
       expect(pkg.price_id).toMatch(/^pri_[a-z0-9]+$/);
       expect(pkg.coins).toBeGreaterThan(0);
+      expect(pkg.currency_code).toBe("USD");
+      expect(pkg.price_amount).toMatch(/^[0-9]+$/);
     }
+  });
+  it("rejects Paddle webhook price or currency mismatches", () => {
+    const pkg = PADDLE_COIN_PACKAGES.coins_700;
+    expect(matchesPaddleCoinPrice(pkg, { amount: "1699", currency_code: "USD" })).toBe(true);
+    expect(matchesPaddleCoinPrice(pkg, { amount: "1", currency_code: "USD" })).toBe(false);
+    expect(matchesPaddleCoinPrice(pkg, { amount: "1699", currency_code: "EUR" })).toBe(false);
+    expect(matchesPaddleCoinPrice(pkg, { amount: 1699, currency_code: "USD" })).toBe(false);
+    expect(matchesPaddleCoinPrice(pkg, null)).toBe(false);
   });
 });
