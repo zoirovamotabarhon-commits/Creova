@@ -244,6 +244,7 @@ Deno.serve(
       }
 
       if (
+        action !== "recover" &&
         !isValidStatus(
           requestedStatus,
         )
@@ -259,6 +260,7 @@ Deno.serve(
       }
 
       if (
+        action !== "recover" &&
         TERMINAL_STATUSES.includes(
           requestedStatus as (typeof TERMINAL_STATUSES)[number],
         )
