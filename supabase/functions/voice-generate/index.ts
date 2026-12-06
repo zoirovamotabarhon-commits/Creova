@@ -624,7 +624,7 @@ async function ensureBucket() {
 
   if (
     data?.some(
-      (bucket) =>
+      (bucket: { name: string }) =>
         bucket.name ===
         BUCKET,
     )
