@@ -34,11 +34,11 @@ jobs:
       - name: Regenerate clean lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Clean install from regenerated lockfile
-        run: npm ci
+        run: npm ci --no-audit --no-fund
       - name: Apply non-breaking security updates
         run: npm audit fix --no-fund || true
       - name: Verify clean install after security updates
-        run: npm ci
+        run: npm ci --no-audit --no-fund
       - name: Validate Expo dependency alignment
         run: npx expo install --check
       - name: Type check
