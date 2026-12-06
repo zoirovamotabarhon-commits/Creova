@@ -4,12 +4,12 @@ This worker is the post-production component for long-form Video Studio jobs. It
 
 ## Renderer contract
 
-- `targetDurationSeconds`: 1–1800 (maximum 30 minutes).
+- `targetDurationSeconds`: 1–900 (maximum 15 minutes).
 - `aspectRatio`: `16:9`, `9:16`, or `1:1`.
 - `clips`: local MP4 paths and actual durations; each source clip is at most 15 seconds.
 - `subtitles`: optional language, timestamped cues and style.
 
-A 30-minute timeline made from 15-second clips needs 120 source clips. The renderer verifies that supplied clip durations cover the requested timeline. It normalizes clips to the selected canvas, frame rate, H.264 and AAC before concatenation.
+A 15-minute timeline made from 15-second clips needs at most 60 source clips. The renderer verifies that supplied clip durations cover the requested timeline. It normalizes clips to the selected canvas, frame rate, H.264 and AAC before concatenation.
 
 Subtitle styles support bottom, top, center and custom normalized coordinates, font size, text/background colors, background opacity, outline and shadow. Subtitles and the CREOVA watermark are burned into the exported picture.
 
@@ -21,7 +21,7 @@ Run from this directory:
 npm test
 ```
 
-The unit tests cover the 30-minute/120-clip manifest, maximum duration, clip coverage, all three aspect ratios, subtitle cue validation, ASS positioning and timestamp formatting. They do not call Gemini, Google Translate, Supabase Storage or run a real FFmpeg render.
+The unit tests cover the 15-minute/60-clip manifest, maximum duration, clip coverage, all three aspect ratios, subtitle cue validation, ASS positioning and timestamp formatting. They do not call Gemini, Google Translate, Supabase Storage or run a real FFmpeg render.
 
 ## Container
 
@@ -46,7 +46,7 @@ Never put the service-role key or renderer secret in the mobile app, source code
 
 ## Supabase prerequisites and current limitation
 
-The durable queue schema is in `supabase/migrations/20261129_video_studio_jobs.sql`. It defines parent jobs, per-clip state, owner-scoped client reads, atomic job leasing and worker heartbeats. The additive `supabase/migrations/20261130_video_studio_queue_recovery.sql` adds per-clip leases, a service-role-only clip claim RPC, and a service-role-only reaper that marks exhausted jobs and generation records failed. The live database migration was applied and its schema/privileges were verified.
+The durable queue schema is in `supabase/migrations/20261129_video_studio_jobs.sql`. The additive `supabase/migrations/20261206_video_studio_max_duration_15_minutes.sql` migration caps jobs at 900 seconds and 60 clips. It defines parent jobs, per-clip state, owner-scoped client reads, atomic job leasing and worker heartbeats. The additive `supabase/migrations/20261130_video_studio_queue_recovery.sql` adds per-clip leases, a service-role-only clip claim RPC, and a service-role-only reaper that marks exhausted jobs and generation records failed. The live database migration was applied and its schema/privileges were verified.
 
 The `videos` bucket is private and allows MP4 only. The live project was checked on 2026-11-30: its bucket-level upload limit is currently **200 MiB**, not 5 GiB. The attempted SQL change to 5 GiB was rejected by Supabase because the database role does not own `storage.buckets`. The migration `20261129_video_studio_storage_limit.sql` is therefore not proof that the live limit changed. The project-wide Storage upload cap may also be lower. Increase both limits in the Supabase Dashboard, if the plan permits, before relying on exports larger than 200 MiB. Until then, large exports can fail during upload.
 
@@ -82,4 +82,4 @@ The script creates a dedicated runtime service account and grants it access only
 
 ## Remaining production work
 
-The queue and renderer are components, not a completed end-to-end Video Studio. The enqueue function currently plans and stores per-clip prompts, but a server-side clip-generation dispatcher, durable retries/reaper, speech-to-timed-captions stage and automatic queue-to-renderer handoff are still required. The app UI still exposes short clips. The Cloud Run service has not yet been deployed, and no live 30-minute render, real Storage upload or Android device test has passed. Paid generation remains disabled until a per-video cost cap is explicitly approved.
+The queue and renderer are components, not a completed end-to-end Video Studio. The enqueue function currently plans and stores per-clip prompts, but a server-side clip-generation dispatcher, durable retries/reaper, speech-to-timed-captions stage and automatic queue-to-renderer handoff are still required. The app UI still exposes short clips. The Cloud Run service has not yet been deployed, and no live 15-minute render, real Storage upload or Android device test has passed. Paid generation remains disabled until a per-video cost cap is explicitly approved.
