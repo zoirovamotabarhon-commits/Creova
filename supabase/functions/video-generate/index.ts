@@ -41,7 +41,7 @@ function json(body: JsonObject, status = 200) {
   });
 }
 
-function admin() {
+function admin(): any {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Supabase server configuration is missing.");
   }
