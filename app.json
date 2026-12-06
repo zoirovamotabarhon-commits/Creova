@@ -33,7 +33,8 @@
       "bundleIdentifier": "com.creova.app"
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "output": "static"
     },
     "extra": {
       "router": {},
