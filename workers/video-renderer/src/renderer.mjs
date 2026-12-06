@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { access, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export const MAX_VIDEO_DURATION_SECONDS = 30 * 60;
+export const MAX_VIDEO_DURATION_SECONDS = 15 * 60;
 
 export const SUPPORTED_SUBTITLE_LANGUAGES = Object.freeze([
   "ar", "az", "bg", "bn", "cs", "da", "de", "el", "en", "es",
@@ -49,12 +49,12 @@ export function validateRenderManifest(manifest) {
   const duration = Number(manifest.targetDurationSeconds);
   if (!Number.isInteger(duration) || duration < 1 ||
       duration > MAX_VIDEO_DURATION_SECONDS) {
-    throw new Error("Target duration must be between 1 and 1800 seconds.");
+    throw new Error("Target duration must be between 1 and 900 seconds.");
   }
 
   if (!Array.isArray(manifest.clips) || manifest.clips.length === 0 ||
-      manifest.clips.length > 120) {
-    throw new Error("Provide between 1 and 120 video clips.");
+      manifest.clips.length > 60) {
+    throw new Error("Provide between 1 and 60 video clips.");
   }
 
   const clipDuration = manifest.clips.reduce((total, clip) => {
