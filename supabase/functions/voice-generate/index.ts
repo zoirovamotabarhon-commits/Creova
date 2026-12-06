@@ -900,6 +900,65 @@ async function generateSpeech(
   );
 }
 
+async function refundFailedGeneration(
+  userId: string,
+  generationId: string,
+  expectedType: "image" | "voice" | "video",
+  errorMessage: string,
+) {
+  const supabase = getAdminClient();
+  const { data: generation, error: generationError } = await supabase
+    .from("generation_history")
+    .select("id,status")
+    .eq("id", generationId)
+    .eq("user_id", userId)
+    .eq("type", expectedType)
+    .maybeSingle();
+
+  if (generationError) throw generationError;
+  if (!generation) throw new Error("Generation not found for refund.");
+  // A completed generation must never be refunded just because its response was lost.
+  if (generation.status === "completed") return;
+
+  if (generation.status !== "failed") {
+    await updateGeneration({
+      generationId,
+      userId,
+      status: "failed",
+      errorMessage,
+      expectedType,
+    });
+  }
+
+  const { data: debit, error: debitError } = await supabase
+    .from("coin_transactions")
+    .select("amount")
+    .eq("user_id", userId)
+    .eq("reference_id", generationId)
+    .eq("transaction_type", "debit")
+    .eq("reason", "generation")
+    .maybeSingle();
+
+  if (debitError) throw debitError;
+  if (!debit) return;
+
+  const amount = Math.abs(Number(debit.amount));
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    throw new Error("Original generation charge is invalid; refund was not issued.");
+  }
+
+  const { error: refundError } = await supabase.rpc("change_wallet_balance", {
+    p_user_id: userId,
+    p_amount: amount,
+    p_transaction_type: "credit",
+    p_reason: "refund",
+    p_reference_id: generationId,
+    p_description: "Automatic refund for failed generation",
+    p_metadata: { generation_id: generationId, source: expectedType + "-generate" },
+  });
+  if (refundError) throw refundError;
+}
+
 Deno.serve(
   async (req) => {
     if (
@@ -1104,16 +1163,7 @@ Deno.serve(
         userId
       ) {
         try {
-          await updateGeneration({
-            generationId,
-            userId,
-            expectedType:
-              "voice",
-            status:
-              "failed",
-            errorMessage:
-              message,
-          });
+          await refundFailedGeneration(userId, generationId, "voice", message);
         } catch (
           updateError
         ) {
