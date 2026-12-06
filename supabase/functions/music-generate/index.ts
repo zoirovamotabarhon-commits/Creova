@@ -28,7 +28,7 @@ const json = (b: Record<string, unknown>, s = 200) =>
     headers: HEADERS,
   });
 
-function admin() {
+function admin(): any {
   if (!URL || !SERVICE) {
     throw new Error("Supabase server configuration is missing.");
   }
