@@ -443,7 +443,7 @@ async function refundFailedVideoGeneration(
     throw new Error("Original video generation charge is invalid; refund was not issued.");
   }
 
-  const { error: refundError } = await supabase.rpc("change_wallet_balance", {
+  const { error: refundError } = await (supabase.rpc as any)("change_wallet_balance", {
     p_user_id: userId,
     p_amount: amount,
     p_transaction_type: "credit",
