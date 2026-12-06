@@ -295,12 +295,12 @@ async function failAndRefundMusicGeneration(
     "music",
   );
 
-  // Never refund a generation that has already succeeded or been cancelled.
-  if (current.status === "completed" || current.status === "cancelled") {
+  // Never refund a generation that has already succeeded.
+  if (current.status === "completed") {
     return;
   }
 
-  if (current.status !== "failed") {
+  if (current.status !== "failed" && current.status !== "cancelled") {
     await updateGeneration({
       generationId,
       userId,
