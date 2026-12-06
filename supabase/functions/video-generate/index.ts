@@ -414,6 +414,47 @@ async function createSignedVideoUrl(storagePath: string) {
   return data.signedUrl;
 }
 
+async function refundFailedVideoGeneration(
+  userId: string,
+  generationId: string,
+  errorMessage: string,
+) {
+  const supabase = admin();
+  const current = await getGeneration(generationId, userId);
+  if (current.status === "completed") return;
+
+  if (current.status !== "failed") {
+    await updateGeneration(generationId, userId, "failed", { errorMessage });
+  }
+
+  const { data: debit, error: debitError } = await supabase
+    .from("coin_transactions")
+    .select("amount")
+    .eq("user_id", userId)
+    .eq("reference_id", generationId)
+    .eq("transaction_type", "debit")
+    .eq("reason", "generation")
+    .maybeSingle();
+  if (debitError) throw debitError;
+  if (!debit) return;
+
+  const amount = Math.abs(Number(debit.amount));
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    throw new Error("Original video generation charge is invalid; refund was not issued.");
+  }
+
+  const { error: refundError } = await supabase.rpc("change_wallet_balance", {
+    p_user_id: userId,
+    p_amount: amount,
+    p_transaction_type: "credit",
+    p_reason: "refund",
+    p_reference_id: generationId,
+    p_description: "Automatic refund for failed video generation",
+    p_metadata: { generation_id: generationId, source: "video-generate" },
+  });
+  if (refundError) throw refundError;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: CORS_HEADERS });
@@ -427,13 +468,6 @@ Deno.serve(async (req) => {
   let userId = "";
 
   try {
-    if (!GEMINI_API_KEY) {
-      return json({
-        success: false,
-        error: "GEMINI_API_KEY is not configured in Supabase secrets.",
-      }, 500);
-    }
-
     const user = await requireUser(req);
     if (!user) {
       return json({ success: false, error: "Authentication required." }, 401);
@@ -450,6 +484,10 @@ Deno.serve(async (req) => {
 
     if (!generationId) {
       return json({ success: false, error: "Generation ID is required." }, 400);
+    }
+
+    if (!GEMINI_API_KEY) {
+      throw new Error("GEMINI_API_KEY is not configured in Supabase secrets.");
     }
 
     const generation = await getGeneration(generationId, userId);
@@ -618,6 +656,7 @@ Deno.serve(async (req) => {
             model: GEMINI_VIDEO_MODEL,
           },
         });
+        await refundFailedVideoGeneration(userId, generationId, message);
 
         return json({
           success: false,
@@ -685,12 +724,7 @@ Deno.serve(async (req) => {
 
     if (generationId && userId) {
       try {
-        const latest = await getGeneration(generationId, userId);
-        if (latest.status !== "completed" && latest.status !== "failed") {
-          await updateGeneration(generationId, userId, "failed", {
-            errorMessage: message,
-          });
-        }
+        await refundFailedVideoGeneration(userId, generationId, message);
       } catch (updateError) {
         console.error("Failed to record video error:", updateError);
       }
