@@ -246,7 +246,7 @@ Deno.serve(
       if (
         action !== "recover" &&
         !isValidStatus(
-          requestedStatus,
+          requestedStatus as GenerationStatus,
         )
       ) {
         return response(
@@ -421,7 +421,7 @@ Deno.serve(
           {
             success: false,
             error:
-              `Invalid status transition: ${currentStatus} -> ${requestedStatus}.`,
+              `Invalid status transition: ${currentStatus} -> ${String(requestedStatus)}.`,
           },
           409,
         );
@@ -432,7 +432,7 @@ Deno.serve(
           .from("generation_history")
           .update({
             status:
-              requestedStatus,
+              requestedStatus as GenerationStatus,
             started_at:
               requestedStatus ===
                 "processing" &&
