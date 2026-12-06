@@ -4,13 +4,15 @@ import path from "node:path";
 
 export const MAX_VIDEO_DURATION_SECONDS = 30 * 60;
 
-const LANGUAGES = new Set([
+export const SUPPORTED_SUBTITLE_LANGUAGES = Object.freeze([
   "ar", "az", "bg", "bn", "cs", "da", "de", "el", "en", "es",
   "et", "fa", "fi", "fr", "he", "hi", "hr", "hu", "hy", "id",
   "it", "ja", "ka", "kk", "ko", "ky", "lt", "lv", "ms", "nl",
   "no", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "sw",
   "tg", "th", "tr", "uk", "ur", "uz", "vi", "zh",
 ]);
+const LANGUAGES = new Set(SUPPORTED_SUBTITLE_LANGUAGES);
+export const WATERMARK_TEXT = "CREOVA";
 
 const DEFAULT_STYLE = {
   position: "bottom",
@@ -316,7 +318,7 @@ export async function renderVideo(manifestInput, workDir, outputPath) {
   const fontPath = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
   filters.push(
     "drawtext=fontfile='" + filterQuote(fontPath) +
-      "':text='CREOVA':fontcolor=white@0.92:fontsize=28:" +
+      "':text='" + WATERMARK_TEXT + "':fontcolor=white@0.92:fontsize=28:" +
       "box=1:boxcolor=black@0.38:boxborderw=8:" +
       "x=w-tw-28:y=h-th-28",
   );
