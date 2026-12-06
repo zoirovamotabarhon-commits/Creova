@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { invokeEdgeFunction } from "./edgeFunctions";
 import type {
   GenerationType,
   GenerationStatus,
@@ -201,7 +202,7 @@ export async function getGenerationHistory(
       };
     }
 
-    const normalized =
+    let normalized =
       (data ?? [])
         .map(normalizeItem)
         .filter(
@@ -210,6 +211,37 @@ export async function getGenerationHistory(
           ): item is GenerationHistoryItem =>
             item !== null
         );
+
+    // On app reopen/refresh, reconcile abandoned non-chat jobs. The server
+    // marks only genuinely stale jobs as failed and refunds their original
+    // charge idempotently; completed jobs are never refunded.
+    const now = Date.now();
+    const staleItems = normalized.filter((item) => {
+      if (item.type === "chat" || (item.status !== "queued" && item.status !== "processing")) {
+        return false;
+      }
+      const staleAfterMs = item.type === "video" ? 90 * 60 * 1000 : 10 * 60 * 1000;
+      const updatedAt = new Date(item.updated_at).getTime();
+      return Number.isFinite(updatedAt) && now - updatedAt >= staleAfterMs;
+    });
+
+    if (staleItems.length > 0) {
+      await Promise.all(staleItems.map((item) =>
+        invokeEdgeFunction("generation-update", {
+          body: { generationId: item.id, action: "recover" },
+        }).catch((recoveryError) => {
+          console.warn("Could not reconcile stale generation:", item.id, recoveryError);
+          return { data: null, error: recoveryError };
+        })
+      ));
+
+      const refreshed = await query;
+      if (!refreshed.error) {
+        normalized = (refreshed.data ?? [])
+          .map(normalizeItem)
+          .filter((item): item is GenerationHistoryItem => item !== null);
+      }
+    }
 
     return {
       success: true,
