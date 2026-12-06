@@ -94,7 +94,7 @@ function assertCanUpdateGeneration(
 }
 
 async function claimGeneration(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   userId: string,
   generationId: string,
   expectedType: GenerationType,
@@ -137,11 +137,9 @@ async function claimGeneration(
 /* Shared admin client                                                 */
 /* ------------------------------------------------------------------ */
 
-let adminClient:
-  | ReturnType<typeof createClient>
-  | null = null;
+let adminClient: any = null;
 
-function getAdminClient(): ReturnType<typeof createClient> {
+function getAdminClient(): any {
   if (adminClient) {
     return adminClient;
   }
@@ -543,7 +541,7 @@ function json(
   );
 }
 
-function admin() {
+function admin(): any {
   if (
     !SUPABASE_URL ||
     !SUPABASE_SERVICE_ROLE_KEY
