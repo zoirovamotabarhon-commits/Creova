@@ -83,7 +83,13 @@ export async function generateImage(
   }
 
   if (!data?.success) {
-    await recoverGeneration(generation.generationId);
+    const recovered = await recoverGeneration(generation.generationId);
+    if (recovered.success && recovered.data?.status === "completed") {
+      const recoveredUrl = recovered.data.resultText ?? recovered.data.resultUrl ?? recovered.data.resultText;
+      if (typeof recoveredUrl === "string" && recoveredUrl.trim()) {
+        return { success: true, generationId: generation.generationId, imageUrl: recoveredUrl };
+      }
+    }
     return {
       success: false,
       generationId:
