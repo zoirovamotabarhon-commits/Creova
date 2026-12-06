@@ -6,13 +6,13 @@ export interface RateLimitResult {
 }
 
 export async function checkRateLimit(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   userId: string,
   action: string,
   limit: number,
   windowSeconds: number,
 ): Promise<RateLimitResult> {
-  const { data, error } = await supabase.rpc(
+  const { data, error } = await (supabase.rpc as any)(
     'check_and_increment_rate_limit',
     {
       p_user_id: userId,
