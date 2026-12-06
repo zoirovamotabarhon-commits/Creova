@@ -76,7 +76,7 @@ type SharedGenerationStatus =
   | "queued" | "processing" | "completed" | "failed" | "cancelled";
 
 async function sharedGetGeneration(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,
   userId: string,
   generationId: string,
   expectedType?: SharedGenerationType,
