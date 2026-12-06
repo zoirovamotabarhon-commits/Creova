@@ -91,7 +91,7 @@ export function matchesPaddleCoinPrice(
   return Boolean(
     unitPrice &&
     typeof unitPrice.amount === "string" &&
-    /^\\d+$/.test(unitPrice.amount) &&
+    /^[0-9]+$/.test(unitPrice.amount) &&
     unitPrice.amount === pkg.price_amount &&
     unitPrice.currency_code === pkg.currency_code
   );
