@@ -58,7 +58,7 @@ jobs:
           deno-version: v2.x
 
       - name: Type-check payment Edge Functions
-        run: deno check supabase/functions/paddle-checkout/index.ts supabase/functions/paddle-webhook/index.ts supabase/functions/coin-operation/index.ts supabase/functions/generation-record/index.ts supabase/functions/music-generate/index.ts supabase/functions/image-generate/index.ts supabase/functions/video-generate/index.ts supabase/functions/voice-generate/index.ts supabase/functions/generation-update/index.ts
+        run: deno check supabase/functions/paddle-checkout/index.ts supabase/functions/paddle-webhook/index.ts supabase/functions/coin-operation/index.ts supabase/functions/generation-record/index.ts supabase/functions/music-generate/index.ts supabase/functions/image-generate/index.ts supabase/functions/video-generate/index.ts supabase/functions/voice-generate/index.ts supabase/functions/generation-update/index.ts supabase/functions/video-studio-enqueue/index.ts
 
       - name: Upload dependency manifests after security updates
         if: always()
