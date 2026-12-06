@@ -230,6 +230,7 @@ Deno.serve(
 
       const requestedStatus =
         body.status;
+      const action = body.action;
 
       if (!generationId) {
         return response(
@@ -288,6 +289,97 @@ Deno.serve(
             user.id,
           )
           .maybeSingle();
+
+      if (action === "recover") {
+        if (readError) throw readError;
+        if (!generation) {
+          return response({ success: false, error: "Generation not found." }, 404);
+        }
+
+        // Chat remains untouched. Recovery applies to paid non-chat generation types.
+        if (generation.type === "chat") {
+          return response({ success: false, error: "Chat recovery is not handled by this endpoint." }, 403);
+        }
+
+        const staleMinutes =
+          generation.type === "video" ? 90 :
+          generation.type === "music" ? 10 :
+          generation.type === "voice" ? 10 : 10;
+
+        const lastActivity = new Date(
+          generation.updated_at ?? generation.started_at ?? generation.created_at,
+        ).getTime();
+        const stale = Number.isFinite(lastActivity) &&
+          Date.now() - lastActivity >= staleMinutes * 60 * 1000;
+
+        if (
+          (generation.status === "queued" || generation.status === "processing") &&
+          stale
+        ) {
+          const { data: failed, error: failError } = await supabase
+            .from("generation_history")
+            .update({
+              status: "failed",
+              error_message: "Generation timed out or the connection was interrupted. Coins are being refunded.",
+              completed_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", generationId)
+            .eq("user_id", user.id)
+            .eq("status", generation.status)
+            .select("id,status")
+            .maybeSingle();
+
+          if (failError) throw failError;
+          if (failed) generation.status = "failed";
+        }
+
+        if (generation.status === "completed") {
+          return response({ success: true, generationId, status: "completed", refunded: false });
+        }
+
+        if (generation.status === "failed" || generation.status === "cancelled") {
+          const { data: debit, error: debitError } = await supabase
+            .from("coin_transactions")
+            .select("amount")
+            .eq("user_id", user.id)
+            .eq("reference_id", generationId)
+            .eq("transaction_type", "debit")
+            .eq("reason", "generation")
+            .maybeSingle();
+
+          if (debitError) throw debitError;
+          if (!debit) {
+            return response({ success: true, generationId, status: generation.status, refunded: false, reason: "No generation debit exists." });
+          }
+
+          const amount = Math.abs(Number(debit.amount));
+          if (!Number.isSafeInteger(amount) || amount <= 0) {
+            throw new Error("Original generation charge is invalid; refund was not issued.");
+          }
+
+          const { error: refundError } = await supabase.rpc("change_wallet_balance", {
+            p_user_id: user.id,
+            p_amount: amount,
+            p_transaction_type: "credit",
+            p_reason: "refund",
+            p_reference_id: generationId,
+            p_description: "Automatic refund after failed or interrupted generation",
+            p_metadata: { generation_id: generationId, source: "generation-update-recovery" },
+          });
+          if (refundError) throw refundError;
+
+          return response({ success: true, generationId, status: generation.status, refunded: true, amount });
+        }
+
+        return response({
+          success: true,
+          generationId,
+          status: generation.status,
+          refunded: false,
+          retryAfterSeconds: Math.max(0, staleMinutes * 60 - Math.floor((Date.now() - lastActivity) / 1000)),
+        });
+      }
 
       if (readError) {
         throw readError;
