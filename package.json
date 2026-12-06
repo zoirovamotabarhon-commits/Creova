@@ -57,8 +57,7 @@
     "jest-expo": "~58.0.12",
     "prettier": "^3.5.3",
     "typescript": "~6.0.3",
-    "test-renderer": "1.3.0",
-    "babel-jest": "30.4.2"
+    "test-renderer": "1.3.0"
   },
   "overrides": {
     "brace-expansion@<2": "1.1.22",
@@ -68,7 +67,8 @@
   "expo": {
     "install": {
       "exclude": [
-        "jest"
+        "jest",
+        "babel-jest"
       ]
     }
   }
