@@ -423,7 +423,7 @@ async function refundFailedVideoGeneration(
   const current = await getGeneration(generationId, userId);
   if (current.status === "completed") return;
 
-  if (current.status !== "failed") {
+  if (current.status !== "failed" && current.status !== "cancelled") {
     await updateGeneration(generationId, userId, "failed", { errorMessage });
   }
 
