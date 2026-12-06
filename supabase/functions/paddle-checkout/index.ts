@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
-import { PADDLE_COIN_PACKAGES } from "../_shared/coinPackages.ts";
+import { PADDLE_COIN_PACKAGES, type CoinPackageKey } from "../_shared/coinPackages.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
@@ -28,8 +28,10 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const packageKey = typeof body?.packageKey === "string" ? body.packageKey : (typeof body?.package_key === "string" ? body.package_key : "");
-    const pkg = PACKAGES[packageKey];
-    if (!pkg) return json({ success: false, error: "Invalid package." }, 400);
+    if (!Object.prototype.hasOwnProperty.call(PACKAGES, packageKey)) {
+      return json({ success: false, error: "Invalid package." }, 400);
+    }
+    const pkg = PACKAGES[packageKey as CoinPackageKey];
 
     const response = await fetch("https://sandbox-api.paddle.com/transactions", {
       method: "POST",
