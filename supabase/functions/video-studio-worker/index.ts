@@ -176,26 +176,33 @@ async function tick() {
   const { data: jobs, error: jobError } = await db.from("video_studio_jobs")
     .select("*").in("status", ["queued", "processing"]).order("created_at").limit(10);
   if (jobError) throw jobError;
-  const candidate = jobs?.[0] as Obj | undefined;
-  if (!candidate) return { state: "idle" };
+  let job: Obj | undefined;
+  let workerId = "";
+  for (const candidate of jobs ?? []) {
+    const candidateWorkerId = "edge-" + String(candidate.id);
+    if (candidate.status === "queued" || candidate.worker_id !== candidateWorkerId) {
+      const { data: leased, error: leaseError } = await db.rpc("claim_video_studio_job", {
+        p_job_id: candidate.id, p_worker_id: candidateWorkerId, p_lease_seconds: 900,
+      });
+      if (leaseError) throw leaseError;
+      const row = Array.isArray(leased) ? leased[0] as Obj | undefined : undefined;
+      if (!row) continue;
+      job = row;
+      workerId = candidateWorkerId;
+      break;
+    }
 
-  const workerId = "edge-" + String(candidate.id);
-  let job = candidate;
-  if (candidate.status === "queued" || candidate.worker_id !== workerId) {
-    const { data: leased, error: leaseError } = await db.rpc("claim_video_studio_job", {
-      p_job_id: candidate.id, p_worker_id: workerId, p_lease_seconds: 900,
-    });
-    if (leaseError) throw leaseError;
-    const row = Array.isArray(leased) ? leased[0] as Obj | undefined : undefined;
-    if (!row) return { state: "waiting_for_job_lease", jobId: candidate.id };
-    job = row;
-  } else {
     const { data: heartbeat, error: heartbeatError } = await db.rpc("heartbeat_video_studio_job", {
-      p_job_id: candidate.id, p_worker_id: workerId,
+      p_job_id: candidate.id, p_worker_id: candidateWorkerId,
     });
     if (heartbeatError) throw heartbeatError;
-    if (heartbeat !== true) return { state: "job_lease_lost", jobId: candidate.id };
+    if (heartbeat === true) {
+      job = candidate as Obj;
+      workerId = candidateWorkerId;
+      break;
+    }
   }
+  if (!job) return { state: jobs?.length ? "waiting_for_job_lease" : "idle" };
 
   const { data: generation, error: genError } = await db.from("generation_history")
     .select("id,user_id,status,metadata").eq("id", job.generation_id).eq("user_id", job.user_id).maybeSingle();
