@@ -158,12 +158,21 @@ begin
 
   update public.generation_history
   set status = 'completed',
+      result_url = nullif(p_video_url, ''),
       completed_at = now(),
       updated_at = now(),
       metadata = coalesce(metadata, '{}'::jsonb) || jsonb_build_object(
         'videoUrl', nullif(p_video_url, ''),
         'storagePath', v_job.user_id::text || '/' || v_job.generation_id::text || '/final.mp4',
         'storageBucket', 'videos',
+        'finalStorageBucket', 'videos',
+        'finalStoragePath', v_job.user_id::text || '/' || v_job.generation_id::text || '/final.mp4',
+        'finalDurationSeconds', v_job.target_duration_seconds,
+        'aspectRatio', v_job.aspect_ratio,
+        'subtitleLanguage', coalesce(v_job.render_manifest #>> '{subtitles,language}', 'en'),
+        'subtitlesBurnedIn', coalesce((v_job.render_manifest #>> '{subtitles,enabled}')::boolean, false),
+        'watermarkBurnedIn', true,
+        'renderer', 'creova-ffmpeg',
         'videoStudioStatus', 'completed'
       )
   where id = v_job.generation_id
