@@ -211,7 +211,28 @@ async function tick() {
   const { data: generation, error: genError } = await db.from("generation_history")
     .select("id,user_id,status,metadata").eq("id", job.generation_id).eq("user_id", job.user_id).maybeSingle();
   if (genError) throw genError;
-  if (!generation || !["queued", "processing"].includes(generation.status)) throw new Error("Generation is missing or no longer active.");
+  if (!generation) {
+    await db.from("video_studio_jobs").update({
+      status: "failed", last_error: "Generation record is missing.", completed_at: new Date().toISOString(),
+      worker_id: null, locked_at: null,
+    }).eq("id", job.id);
+    return { state: "job_failed", jobId: job.id, error: "Generation record is missing." };
+  }
+  if (generation.status === "completed") {
+    await db.from("video_studio_jobs").update({
+      status: "completed", completed_at: new Date().toISOString(),
+      worker_id: null, locked_at: null,
+    }).eq("id", job.id);
+    return { state: "generation_already_completed", jobId: job.id };
+  }
+  if (generation.status === "failed" || generation.status === "cancelled") {
+    await failJob(job, null, "Generation was already marked " + generation.status + ".");
+    return { state: "job_failed", jobId: job.id };
+  }
+  if (generation.status !== "queued" && generation.status !== "processing") {
+    await failJob(job, null, "Generation has an unsupported status.");
+    return { state: "job_failed", jobId: job.id };
+  }
   const { data: claimed, error: claimError } = await db.rpc("claim_video_studio_clip", {
     p_job_id: job.id, p_worker_id: workerId, p_lease_seconds: 300,
   });
