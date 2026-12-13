@@ -1,0 +1,248 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+
+const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ?? "";
+const WORKER_SECRET = Deno.env.get("VIDEO_STUDIO_WORKER_SECRET") ?? "";
+const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
+const GEMINI_MODEL = Deno.env.get("GEMINI_VIDEO_MODEL") || "gemini-omni-1.2-flash";
+const ENABLED = Deno.env.get("VIDEO_STUDIO_ENABLED") === "true";
+const RENDERER_URL = Deno.env.get("VIDEO_RENDERER_URL") ?? "";
+const RENDERER_SECRET = Deno.env.get("VIDEO_RENDERER_SECRET") ?? "";
+const BUCKET = "videos";
+const INTERACTIONS = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const headers = { "Content-Type": "application/json" };
+type Obj = Record<string, unknown>;
+const reply = (body: Obj, status = 200) => new Response(JSON.stringify(body), { status, headers });
+const admin = () => createClient(URL, SERVICE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
+
+function sameSecret(a: string, b: string) {
+  if (!a || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+async function gemini(path: string, init: RequestInit) {
+  if (!GEMINI_KEY) throw new Error("GEMINI_API_KEY is not configured.");
+  const response = await fetch(INTERACTIONS + path, {
+    ...init,
+    headers: { "x-goog-api-key": GEMINI_KEY, "Content-Type": "application/json", ...(init.headers ?? {}) },
+  });
+  const raw = await response.text();
+  let data: Obj = {};
+  try { data = raw ? JSON.parse(raw) as Obj : {}; } catch { data = { raw }; }
+  if (!response.ok) {
+    const e = data.error && typeof data.error === "object" ? (data.error as Obj).message : data.message;
+    throw new Error(typeof e === "string" ? e : "Gemini request failed (" + response.status + ").");
+  }
+  return data;
+}
+function videoOutput(interaction: Obj) {
+  for (const step of Array.isArray(interaction.steps) ? interaction.steps : []) {
+    if (!step || typeof step !== "object") continue;
+    const s = step as Obj;
+    if (s.type !== "model_output") continue;
+    for (const item of Array.isArray(s.content) ? s.content : []) {
+      if (!item || typeof item !== "object") continue;
+      const c = item as Obj;
+      if (c.type === "video" && typeof c.data === "string" && c.data) {
+        return { data: c.data, mime: typeof c.mime_type === "string" ? c.mime_type : "video/mp4" };
+      }
+    }
+  }
+  return null;
+}
+function decodeBase64(value: string) {
+  if (value.length > 140_000_000) throw new Error("A generated clip exceeded the 100 MB limit.");
+  const binary = atob(value);
+  if (binary.length > 100 * 1024 * 1024) throw new Error("A generated clip exceeded the 100 MB limit.");
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+async function refundOnce(userId: string, generationId: string) {
+  const db = admin();
+  const { data: debits, error: debitError } = await db.from("coin_transactions")
+    .select("amount").eq("user_id", userId).eq("reference_id", generationId)
+    .eq("transaction_type", "debit").eq("reason", "generation").limit(1);
+  if (debitError) throw debitError;
+  if (!debits?.length) return;
+  const { data: refunds, error: refundCheckError } = await db.from("coin_transactions")
+    .select("id").eq("user_id", userId).eq("reference_id", generationId)
+    .eq("transaction_type", "credit").eq("reason", "refund").limit(1);
+  if (refundCheckError) throw refundCheckError;
+  if (refunds?.length) return;
+  const amount = Math.abs(Number(debits[0].amount));
+  if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Invalid original coin debit; refund skipped.");
+  const { error } = await db.rpc("change_wallet_balance", {
+    p_user_id: userId, p_amount: amount, p_transaction_type: "credit",
+    p_reason: "refund", p_reference_id: generationId,
+    p_description: "Automatic refund for failed Video Studio generation",
+    p_metadata: { generation_id: generationId, source: "video-studio-worker" },
+  });
+  if (error) throw error;
+}
+async function failJob(job: Obj, clip: Obj | null, message: string) {
+  const db = admin();
+  if (clip && Number(clip.attempt_count) < Number(clip.max_attempts ?? 5)) {
+    await db.from("video_studio_job_clips").update({
+      status: "queued", worker_id: null, locked_at: null, last_error: message.slice(0, 2000),
+    }).eq("id", clip.id);
+    return;
+  }
+  await db.from("video_studio_jobs").update({
+    status: "failed", last_error: message.slice(0, 2000), completed_at: new Date().toISOString(),
+    worker_id: null, locked_at: null,
+  }).eq("id", job.id);
+  await db.from("generation_history").update({
+    status: "failed", error_message: "Video Studio job failed: " + message.slice(0, 1500),
+    completed_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+  }).eq("id", job.generation_id).eq("user_id", job.user_id).in("status", ["queued", "processing"]);
+  await refundOnce(String(job.user_id), String(job.generation_id));
+}
+async function signedClipUrl(path: string) {
+  const { data, error } = await admin().storage.from(BUCKET).createSignedUrl(path, 3600);
+  if (error || !data?.signedUrl) throw new Error(error?.message ?? "Could not sign a clip URL.");
+  return data.signedUrl;
+}
+async function finishRender(job: Obj, generation: Obj) {
+  if (!RENDERER_URL || !RENDERER_SECRET) throw new Error("VIDEO_RENDERER_URL and VIDEO_RENDERER_SECRET are required for MP4 handoff.");
+  const db = admin();
+  const { data: clips, error } = await db.from("video_studio_job_clips")
+    .select("clip_index,storage_path,duration_seconds,status")
+    .eq("job_id", job.id).order("clip_index");
+  if (error) throw error;
+  if (!clips || clips.length !== Number(job.planned_clip_count) || clips.some((c: Obj) => c.status !== "completed" || typeof c.storage_path !== "string")) {
+    throw new Error("The clip queue is not complete; renderer handoff was withheld.");
+  }
+  const urls = [];
+  for (const clip of clips) urls.push({
+    url: await signedClipUrl(String(clip.storage_path)),
+    durationSeconds: Number(clip.duration_seconds),
+  });
+  const metadata = generation.metadata && typeof generation.metadata === "object" ? generation.metadata as Obj : {};
+  const stored = job.render_manifest && typeof job.render_manifest === "object" ? job.render_manifest as Obj : {};
+  const subtitles = stored.subtitles && typeof stored.subtitles === "object" ? stored.subtitles : { enabled: false, language: "uz", cues: [] };
+  const manifest = {
+    targetDurationSeconds: Number(job.target_duration_seconds),
+    aspectRatio: String(job.aspect_ratio),
+    clips: urls,
+    subtitles,
+  };
+  const response = await fetch(new URL("/render", RENDERER_URL), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + RENDERER_SECRET },
+    body: JSON.stringify({ generationId: job.generation_id, userId: job.user_id, manifest }),
+  });
+  const raw = await response.text();
+  let result: Obj = {};
+  try { result = raw ? JSON.parse(raw) as Obj : {}; } catch { result = { raw }; }
+  if (!response.ok || result.success !== true) {
+    throw new Error(typeof result.error === "string" ? result.error : "Renderer handoff failed (" + response.status + ").");
+  }
+  await db.from("video_studio_jobs").update({
+    status: "completed", completed_clip_count: clips.length, completed_at: new Date().toISOString(),
+    worker_id: null, locked_at: null, last_error: null,
+    render_manifest: { ...stored, finalStorageBucket: BUCKET, rendererResponse: result },
+  }).eq("id", job.id);
+  return result;
+}
+async function tick() {
+  const db = admin();
+  const { data: jobs, error: jobError } = await db.from("video_studio_jobs")
+    .select("*").in("status", ["queued", "processing"]).order("created_at").limit(10);
+  if (jobError) throw jobError;
+  const job = jobs?.[0] as Obj | undefined;
+  if (!job) return { state: "idle" };
+  if (job.status === "queued") {
+    const { error } = await db.from("video_studio_jobs").update({
+      status: "processing", started_at: job.started_at ?? new Date().toISOString(),
+    }).eq("id", job.id).eq("status", "queued");
+    if (error) throw error;
+  }
+  const { data: generation, error: genError } = await db.from("generation_history")
+    .select("id,user_id,status,metadata").eq("id", job.generation_id).eq("user_id", job.user_id).maybeSingle();
+  if (genError) throw genError;
+  if (!generation || !["queued", "processing"].includes(generation.status)) throw new Error("Generation is missing or no longer active.");
+  const workerId = "edge-" + crypto.randomUUID();
+  const { data: claimed, error: claimError } = await db.rpc("claim_video_studio_clip", {
+    p_job_id: job.id, p_worker_id: workerId, p_lease_seconds: 300,
+  });
+  if (claimError) throw claimError;
+  const clip = Array.isArray(claimed) ? claimed[0] as Obj | undefined : undefined;
+  if (clip) {
+    try {
+      const duration = Number(clip.duration_seconds);
+      if (typeof clip.provider_interaction_id !== "string" || !clip.provider_interaction_id) {
+        const created = await gemini("", { method: "POST", body: JSON.stringify({
+          model: GEMINI_MODEL, input: [{ type: "text", text: clip.prompt }],
+          background: true,
+          response_format: { type: "video", duration: String(duration) + "s", resolution: "720p", aspect_ratio: String(job.aspect_ratio) },
+        }) });
+        if (typeof created.id !== "string" || !created.id) throw new Error("Gemini returned no interaction ID.");
+        await db.from("video_studio_job_clips").update({
+          provider_interaction_id: created.id, status: "queued", worker_id: null, locked_at: null, last_error: null,
+        }).eq("id", clip.id);
+        return { state: "clip_submitted", jobId: job.id, clipIndex: clip.clip_index, providerInteractionId: created.id };
+      }
+      const interaction = await gemini("/" + encodeURIComponent(clip.provider_interaction_id), { method: "GET" });
+      const status = String(interaction.status ?? "in_progress");
+      if (status === "failed" || status === "cancelled") throw new Error("Video provider reported " + status + ".");
+      if (status !== "completed") {
+        await db.from("video_studio_job_clips").update({ status: "queued", worker_id: null, locked_at: null }).eq("id", clip.id);
+        return { state: "clip_pending", jobId: job.id, clipIndex: clip.clip_index };
+      }
+      const output = videoOutput(interaction);
+      if (!output) throw new Error("Completed provider interaction contained no video output.");
+      const bytes = decodeBase64(output.data);
+      const objectPath = String(job.user_id) + "/" + String(job.generation_id) + "/clips/" + String(clip.clip_index).padStart(2, "0") + ".mp4";
+      const { error: uploadError } = await db.storage.from(BUCKET).upload(objectPath, bytes, {
+        contentType: output.mime.toLowerCase().includes("webm") ? "video/webm" : "video/mp4",
+        upsert: true,
+      });
+      if (uploadError) throw uploadError;
+      const { error: updateError } = await db.from("video_studio_job_clips").update({
+        status: "completed", storage_path: objectPath, worker_id: null, locked_at: null, last_error: null,
+      }).eq("id", clip.id);
+      if (updateError) throw updateError;
+      const { error: countError } = await db.from("video_studio_jobs").update({
+        completed_clip_count: Number(job.completed_clip_count ?? 0) + 1,
+      }).eq("id", job.id);
+      if (countError) throw countError;
+      return { state: "clip_completed", jobId: job.id, clipIndex: clip.clip_index };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Clip generation failed.";
+      await failJob(job, clip, message);
+      return { state: "clip_retry_or_failed", jobId: job.id, clipIndex: clip.clip_index, error: message };
+    }
+  }
+  const { data: allClips, error: allError } = await db.from("video_studio_job_clips")
+    .select("status").eq("job_id", job.id);
+  if (allError) throw allError;
+  const complete = (allClips ?? []).filter((c: Obj) => c.status === "completed").length;
+  const failed = (allClips ?? []).some((c: Obj) => c.status === "failed");
+  if (failed) {
+    await failJob(job, null, "One or more source clips exhausted their retry limit.");
+    return { state: "job_failed", jobId: job.id };
+  }
+  if (complete === Number(job.planned_clip_count)) {
+    const result = await finishRender(job, generation);
+    return { state: "rendered", jobId: job.id, result };
+  }
+  return { state: "waiting_for_clip_lease", jobId: job.id, completedClips: complete, plannedClips: job.planned_clip_count };
+}
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers });
+  if (req.method !== "POST") return reply({ success: false, error: "Method not allowed." }, 405);
+  if (!URL || !SERVICE_KEY || !WORKER_SECRET) return reply({ success: false, error: "Worker secrets are not configured; no generation was started." }, 503);
+  if (!sameSecret(req.headers.get("x-video-studio-worker-secret") ?? "", WORKER_SECRET)) return reply({ success: false, error: "Unauthorized." }, 401);
+  if (!ENABLED) return reply({ success: false, error: "Video Studio worker is disabled. Paid generation has not started." }, 503);
+  try {
+    const result = await tick();
+    return reply({ success: true, ...result });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Video Studio worker failed.";
+    console.error("video-studio-worker:", message);
+    return reply({ success: false, error: message }, 500);
+  }
+});
