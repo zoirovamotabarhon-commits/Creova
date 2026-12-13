@@ -147,31 +147,76 @@ async function finishRender(job: Obj, generation: Obj) {
   if (!response.ok || result.success !== true) {
     throw new Error(typeof result.error === "string" ? result.error : "Renderer handoff failed (" + response.status + ").");
   }
-  await db.from("video_studio_jobs").update({
+  const { error: completedError } = await db.from("video_studio_jobs").update({
     status: "completed", completed_clip_count: clips.length, completed_at: new Date().toISOString(),
-    worker_id: null, locked_at: null, last_error: null,
+    worker_id: null, locked_at: null, render_worker_id: null, render_locked_at: null,
+    last_error: null,
     render_manifest: { ...stored, finalStorageBucket: BUCKET, rendererResponse: result },
-  }).eq("id", job.id);
+  }).eq("id", job.id).eq("render_worker_id", "edge-" + String(job.id));
+  if (completedError) throw completedError;
+  const { error: generationUpdateError } = await db.from("generation_history").update({
+    status: "completed",
+    completed_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    metadata: {
+      ...metadata,
+      videoUrl: typeof result.videoUrl === "string" ? result.videoUrl : null,
+      storagePath: String(job.user_id) + "/" + String(job.generation_id) + "/final.mp4",
+      storageBucket: BUCKET,
+      videoStudioStatus: "completed",
+    },
+  }).eq("id", job.generation_id).eq("user_id", job.user_id).in("status", ["queued", "processing"]);
+  if (generationUpdateError) throw generationUpdateError;
   return result;
 }
 async function tick() {
   const db = admin();
+  const { error: reapError } = await db.rpc("reap_video_studio_jobs", { p_lease_seconds: 900 });
+  if (reapError) throw reapError;
+
+  // Reconcile refunds for exhausted jobs. refundOnce checks the original debit and
+  // an existing refund before changing the wallet, so repeated ticks are safe.
+  const { data: failedJobs, error: failedJobsError } = await db.from("video_studio_jobs")
+    .select("user_id,generation_id").eq("status", "failed").order("updated_at", { ascending: false }).limit(50);
+  if (failedJobsError) throw failedJobsError;
+  for (const failed of failedJobs ?? []) {
+    await refundOnce(String(failed.user_id), String(failed.generation_id));
+  }
+
   const { data: jobs, error: jobError } = await db.from("video_studio_jobs")
     .select("*").in("status", ["queued", "processing"]).order("created_at").limit(10);
   if (jobError) throw jobError;
-  const job = jobs?.[0] as Obj | undefined;
-  if (!job) return { state: "idle" };
-  if (job.status === "queued") {
-    const { error } = await db.from("video_studio_jobs").update({
-      status: "processing", started_at: job.started_at ?? new Date().toISOString(),
-    }).eq("id", job.id).eq("status", "queued");
-    if (error) throw error;
+  const candidate = jobs?.[0] as Obj | undefined;
+  if (!candidate) return { state: "idle" };
+
+  const workerId = "edge-" + String(candidate.id);
+  let job = candidate;
+  if (candidate.status === "queued" || candidate.worker_id !== workerId) {
+    const { data: leased, error: leaseError } = await db.rpc("claim_video_studio_job", {
+      p_worker_id: workerId, p_lease_seconds: 900,
+    });
+    if (leaseError) throw leaseError;
+    const row = Array.isArray(leased) ? leased[0] as Obj | undefined : undefined;
+    if (!row || String(row.id) !== String(candidate.id)) {
+      return { state: "waiting_for_job_lease", jobId: candidate.id };
+    }
+    job = row;
+  } else {
+    const { data: heartbeat, error: heartbeatError } = await db.rpc("heartbeat_video_studio_job", {
+      p_job_id: candidate.id, p_worker_id: workerId,
+    });
+    if (heartbeatError) throw heartbeatError;
+    if (heartbeat !== true) return { state: "job_lease_lost", jobId: candidate.id };
   }
+
   const { data: generation, error: genError } = await db.from("generation_history")
     .select("id,user_id,status,metadata").eq("id", job.generation_id).eq("user_id", job.user_id).maybeSingle();
   if (genError) throw genError;
   if (!generation || !["queued", "processing"].includes(generation.status)) throw new Error("Generation is missing or no longer active.");
-  const workerId = "edge-" + crypto.randomUUID();
+  const { data: generation, error: genError } = await db.from("generation_history")
+    .select("id,user_id,status,metadata").eq("id", job.generation_id).eq("user_id", job.user_id).maybeSingle();
+  if (genError) throw genError;
+  if (!generation || !["queued", "processing"].includes(generation.status)) throw new Error("Generation is missing or no longer active.");
   const { data: claimed, error: claimError } = await db.rpc("claim_video_studio_clip", {
     p_job_id: job.id, p_worker_id: workerId, p_lease_seconds: 300,
   });
@@ -233,8 +278,21 @@ async function tick() {
     return { state: "job_failed", jobId: job.id };
   }
   if (complete === Number(job.planned_clip_count)) {
-    const result = await finishRender(job, generation);
-    return { state: "rendered", jobId: job.id, result };
+    const { data: renderClaimed, error: renderClaimError } = await db.rpc("claim_video_studio_render", {
+      p_job_id: job.id, p_worker_id: workerId, p_lease_seconds: 900,
+    });
+    if (renderClaimError) throw renderClaimError;
+    if (renderClaimed !== true) return { state: "waiting_for_render_lease", jobId: job.id };
+    try {
+      const result = await finishRender(job, generation);
+      return { state: "rendered", jobId: job.id, result };
+    } catch (error) {
+      await db.from("video_studio_jobs").update({
+        render_worker_id: null, render_locked_at: null,
+        last_error: error instanceof Error ? error.message.slice(0, 2000) : "Renderer failed.",
+      }).eq("id", job.id).eq("render_worker_id", workerId);
+      throw error;
+    }
   }
   return { state: "waiting_for_clip_lease", jobId: job.id, completedClips: complete, plannedClips: job.planned_clip_count };
 }
