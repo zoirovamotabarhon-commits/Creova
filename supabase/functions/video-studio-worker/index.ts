@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
-const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ?? "";
 const WORKER_SECRET = Deno.env.get("VIDEO_STUDIO_WORKER_SECRET") ?? "";
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
@@ -16,7 +16,7 @@ const INTERACTIONS = "https://generativelanguage.googleapis.com/v1beta/interacti
 const headers = { "Content-Type": "application/json" };
 type Obj = Record<string, unknown>;
 const reply = (body: Obj, status = 200) => new Response(JSON.stringify(body), { status, headers });
-const admin = () => createClient(URL, SERVICE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
+const admin = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
 
 function sameSecret(a: string, b: string) {
   if (!a || a.length !== b.length) return false;
@@ -236,7 +236,7 @@ async function tick() {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return reply({ success: false, error: "Method not allowed." }, 405);
-  if (!URL || !SERVICE_KEY || !WORKER_SECRET) return reply({ success: false, error: "Worker secrets are not configured; no generation was started." }, 503);
+  if (!SUPABASE_URL || !SERVICE_KEY || !WORKER_SECRET) return reply({ success: false, error: "Worker secrets are not configured; no generation was started." }, 503);
   if (!sameSecret(req.headers.get("x-video-studio-worker-secret") ?? "", WORKER_SECRET)) return reply({ success: false, error: "Unauthorized." }, 401);
   if (!ENABLED) return reply({ success: false, error: "Video Studio worker is disabled. Paid generation has not started." }, 503);
   try {
