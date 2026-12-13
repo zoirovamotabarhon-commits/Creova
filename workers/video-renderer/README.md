@@ -83,3 +83,9 @@ The script creates a dedicated runtime service account and grants it access only
 ## Remaining production work
 
 The queue and renderer are components, not a completed end-to-end Video Studio. The enqueue function currently plans and stores per-clip prompts, but a server-side clip-generation dispatcher, durable retries/reaper, speech-to-timed-captions stage and automatic queue-to-renderer handoff are still required. The app UI still exposes short clips. The Cloud Run service has not yet been deployed, and no live 15-minute render, real Storage upload or Android device test has passed. Paid generation remains disabled until a per-video cost cap is explicitly approved.
+
+## Queue dispatcher and recovery
+
+The internal `video-studio-worker` Edge Function is the queue dispatcher. It claims one clip at a time through the service-role-only `claim_video_studio_clip` RPC, submits/polls Gemini background interactions, stores each completed source clip under the user's private `videos/{userId}/{generationId}/clips/` prefix, retries transient failures up to each clip's `max_attempts`, and hands a complete signed-URL manifest to the renderer. Failed jobs close the generation and issue an idempotency-checked coin refund.
+
+The function is intentionally fail-closed. It requires `VIDEO_STUDIO_WORKER_SECRET`, `VIDEO_STUDIO_ENABLED=true`, `GEMINI_API_KEY`, `VIDEO_RENDERER_URL`, and `VIDEO_RENDERER_SECRET`. Invoke it with POST and the `x-video-studio-worker-secret` header. One invocation advances at most one clip or one render handoff; a trusted scheduler must invoke it repeatedly until the queue is empty. **Do not set `VIDEO_STUDIO_ENABLED=true` until the user approves the per-video provider cost cap.** Cloud Scheduler/Cloud Run scheduling and a live end-to-end render remain deployment steps; this source commit alone does not activate paid generation.
