@@ -53,3 +53,6 @@ verify_jwt = true
 
 [functions.paddle-checkout]
 verify_jwt = true
+
+[functions.video-studio-worker]
+verify_jwt = false
