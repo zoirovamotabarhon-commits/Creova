@@ -279,6 +279,24 @@ async function tick() {
     if (renderClaimError) throw renderClaimError;
     if (renderClaimed !== true) return { state: "waiting_for_render_lease", jobId: job.id };
     try {
+      const finalPath = String(job.user_id) + "/" + String(job.generation_id) + "/final.mp4";
+      const { data: existingFiles, error: existingFilesError } = await db.storage
+        .from(BUCKET)
+        .list(String(job.user_id) + "/" + String(job.generation_id), { limit: 100, search: "final.mp4" });
+      if (existingFilesError) throw existingFilesError;
+      const existingFinal = (existingFiles ?? []).some((file: Obj) => file.name === "final.mp4");
+      if (existingFinal) {
+        // A previous renderer request may have completed after its caller timed
+        // out. Reuse the uploaded final MP4 instead of paying to render it again.
+        const { data: signed, error: signedError } = await db.storage.from(BUCKET).createSignedUrl(finalPath, 3600);
+        if (signedError || !signed?.signedUrl) throw signedError ?? new Error("Could not sign the existing final MP4.");
+        const { data: completed, error: completionError } = await db.rpc("complete_video_studio_render", {
+          p_job_id: job.id, p_worker_id: workerId, p_video_url: signed.signedUrl,
+        });
+        if (completionError) throw completionError;
+        if (completed !== true) throw new Error("Render lease was lost while recovering the existing final MP4.");
+        return { state: "rendered_recovered", jobId: job.id, videoUrl: signed.signedUrl };
+      }
       const result = await finishRender(job);
       return { state: "rendered", jobId: job.id, result };
     } catch (error) {
