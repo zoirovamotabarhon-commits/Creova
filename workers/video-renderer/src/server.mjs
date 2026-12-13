@@ -218,55 +218,6 @@ async function createSignedUrl(objectPath) {
   return new URL(result.signedURL, SUPABASE_URL).toString();
 }
 
-async function updateGeneration(generationId, userId, objectPath, signedUrl, manifest) {
-  const rows = await supabaseRequest(
-    "/rest/v1/generation_history?id=eq." + encodeURIComponent(generationId) +
-      "&user_id=eq." + encodeURIComponent(userId) + "&type=eq.video&select=id,status,metadata",
-  );
-  const current = Array.isArray(rows) ? rows[0] : null;
-  if (!current) throw new Error("Video generation record was not found for this user.");
-  if (["completed", "failed", "cancelled"].includes(current.status)) {
-    throw new Error("Video generation is already in a terminal state.");
-  }
-
-  const metadata = current.metadata && typeof current.metadata === "object"
-    ? current.metadata
-    : {};
-  const response = await fetch(new URL(
-    "/rest/v1/generation_history?id=eq." + encodeURIComponent(generationId) +
-      "&user_id=eq." + encodeURIComponent(userId),
-    SUPABASE_URL,
-  ), {
-    method: "PATCH",
-    headers: {
-      apikey: SERVICE_ROLE_KEY,
-      authorization: "Bearer " + SERVICE_ROLE_KEY,
-      "content-type": "application/json",
-      Prefer: "return=minimal",
-    },
-    body: JSON.stringify({
-      status: "completed",
-      result_url: signedUrl,
-      completed_at: new Date().toISOString(),
-      metadata: {
-        ...metadata,
-        finalStorageBucket: VIDEO_BUCKET,
-        finalStoragePath: objectPath,
-        finalDurationSeconds: manifest.targetDurationSeconds,
-        aspectRatio: manifest.aspectRatio,
-        subtitleLanguage: manifest.subtitles.language,
-        subtitlesBurnedIn: manifest.subtitles.enabled,
-        watermarkBurnedIn: true,
-        renderer: "creova-ffmpeg",
-      },
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error("Could not mark the rendered video as completed (" + response.status + ").");
-  }
-}
-
 async function handleRender(body) {
   const generationId = String(body.generationId ?? "");
   const userId = String(body.userId ?? "");
