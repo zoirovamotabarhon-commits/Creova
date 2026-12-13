@@ -20,7 +20,10 @@ set locked_at = coalesce(locked_at, now() - interval '16 minutes'),
     worker_id = null
 where status = 'processing' and locked_at is null;
 
+drop function if exists public.claim_video_studio_job(text, integer);
+
 create or replace function public.claim_video_studio_job(
+  p_job_id uuid,
   p_worker_id text,
   p_lease_seconds integer default 900
 )
@@ -33,6 +36,9 @@ begin
   if coalesce(auth.role(), '') <> 'service_role' then
     raise exception 'Trusted worker access required.';
   end if;
+  if p_job_id is null then
+    raise exception 'A valid job ID is required.';
+  end if;
   if p_worker_id is null or length(trim(p_worker_id)) not between 1 and 128 then
     raise exception 'A valid worker ID is required.';
   end if;
@@ -44,7 +50,8 @@ begin
   with candidate as (
     select j.id
     from public.video_studio_jobs j
-    where j.attempt_count < j.max_attempts
+    where j.id = p_job_id
+      and j.attempt_count < j.max_attempts
       and (
         j.status = 'queued'
         or (
@@ -260,11 +267,11 @@ begin
 end;
 $$;
 
-revoke all on function public.claim_video_studio_job(text, integer) from public, anon, authenticated;
+revoke all on function public.claim_video_studio_job(uuid, text, integer) from public, anon, authenticated;
 revoke all on function public.claim_video_studio_render(uuid, text, integer) from public, anon, authenticated;
 revoke all on function public.complete_video_studio_render(uuid, text, text) from public, anon, authenticated;
 revoke all on function public.reap_video_studio_jobs(integer) from public, anon, authenticated;
-grant execute on function public.claim_video_studio_job(text, integer) to service_role;
+grant execute on function public.claim_video_studio_job(uuid, text, integer) to service_role;
 grant execute on function public.claim_video_studio_render(uuid, text, integer) to service_role;
 grant execute on function public.complete_video_studio_render(uuid, text, text) to service_role;
 grant execute on function public.reap_video_studio_jobs(integer) to service_role;
