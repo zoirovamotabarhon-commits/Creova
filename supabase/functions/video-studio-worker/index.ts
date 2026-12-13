@@ -207,10 +207,6 @@ async function tick() {
   const { data: generation, error: genError } = await db.from("generation_history")
     .select("id,user_id,status,metadata").eq("id", job.generation_id).eq("user_id", job.user_id).maybeSingle();
   if (genError) throw genError;
-  if (!generation || !["queued", "processing"].includes(generation.status)) throw new Error("Generation is missing or no longer active.");
-  const { data: generation, error: genError } = await db.from("generation_history")
-    .select("id,user_id,status,metadata").eq("id", job.generation_id).eq("user_id", job.user_id).maybeSingle();
-  if (genError) throw genError;
   if (!generation) {
     await db.from("video_studio_jobs").update({
       status: "failed", last_error: "Generation record is missing.", completed_at: new Date().toISOString(),
@@ -305,7 +301,7 @@ async function tick() {
         .from(BUCKET)
         .list(String(job.user_id) + "/" + String(job.generation_id), { limit: 100, search: "final.mp4" });
       if (existingFilesError) throw existingFilesError;
-      const existingFinal = (existingFiles ?? []).some((file: Obj) => file.name === "final.mp4");
+      const existingFinal = (existingFiles ?? []).some((file) => file.name === "final.mp4");
       if (existingFinal) {
         // A previous renderer request may have completed after its caller timed
         // out. Reuse the uploaded final MP4 instead of paying to render it again.
