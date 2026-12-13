@@ -5,7 +5,7 @@ const URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ?? "";
 const WORKER_SECRET = Deno.env.get("VIDEO_STUDIO_WORKER_SECRET") ?? "";
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
-const GEMINI_MODEL = Deno.env.get("GEMINI_VIDEO_MODEL") || "gemini-omni-1.2-flash";
+const CONFIGURED_MODEL = Deno.env.get("GEMINI_VIDEO_MODEL") ?? "";\nconst SUPPORTED_MODELS = ["gemini-omni-1.2-flash", "gemini-omni-1.1-flash-preview", "gemini-omni-flash-preview"];\nconst GEMINI_MODEL = SUPPORTED_MODELS.includes(CONFIGURED_MODEL) ? CONFIGURED_MODEL : "gemini-omni-1.2-flash";
 const ENABLED = Deno.env.get("VIDEO_STUDIO_ENABLED") === "true";
 const RENDERER_URL = Deno.env.get("VIDEO_RENDERER_URL") ?? "";
 const RENDERER_SECRET = Deno.env.get("VIDEO_RENDERER_SECRET") ?? "";
@@ -86,7 +86,7 @@ async function failJob(job: Obj, clip: Obj | null, message: string) {
   const db = admin();
   if (clip && Number(clip.attempt_count) < Number(clip.max_attempts ?? 5)) {
     await db.from("video_studio_job_clips").update({
-      status: "queued", worker_id: null, locked_at: null, last_error: message.slice(0, 2000),
+      status: "queued", provider_interaction_id: null, worker_id: null, locked_at: null, last_error: message.slice(0, 2000),
     }).eq("id", clip.id);
     return;
   }
