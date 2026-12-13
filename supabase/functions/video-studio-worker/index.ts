@@ -127,7 +127,6 @@ async function finishRender(job: Obj, generation: Obj) {
     url: await signedClipUrl(String(clip.storage_path)),
     durationSeconds: Number(clip.duration_seconds),
   });
-  const metadata = generation.metadata && typeof generation.metadata === "object" ? generation.metadata as Obj : {};
   const stored = job.render_manifest && typeof job.render_manifest === "object" ? job.render_manifest as Obj : {};
   const subtitles = stored.subtitles && typeof stored.subtitles === "object" ? stored.subtitles : { enabled: false, language: "uz", cues: [] };
   const manifest = {
@@ -147,26 +146,17 @@ async function finishRender(job: Obj, generation: Obj) {
   if (!response.ok || result.success !== true) {
     throw new Error(typeof result.error === "string" ? result.error : "Renderer handoff failed (" + response.status + ").");
   }
-  const { error: completedError } = await db.from("video_studio_jobs").update({
-    status: "completed", completed_clip_count: clips.length, completed_at: new Date().toISOString(),
-    worker_id: null, locked_at: null, render_worker_id: null, render_locked_at: null,
-    last_error: null,
+  const { data: completed, error: completionError } = await db.rpc("complete_video_studio_render", {
+    p_job_id: job.id,
+    p_worker_id: "edge-" + String(job.id),
+    p_video_url: typeof result.videoUrl === "string" ? result.videoUrl : "",
+  });
+  if (completionError) throw completionError;
+  if (completed !== true) throw new Error("Render lease was lost before completion could be committed.");
+  const { error: manifestError } = await db.from("video_studio_jobs").update({
     render_manifest: { ...stored, finalStorageBucket: BUCKET, rendererResponse: result },
-  }).eq("id", job.id).eq("render_worker_id", "edge-" + String(job.id));
-  if (completedError) throw completedError;
-  const { error: generationUpdateError } = await db.from("generation_history").update({
-    status: "completed",
-    completed_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    metadata: {
-      ...metadata,
-      videoUrl: typeof result.videoUrl === "string" ? result.videoUrl : null,
-      storagePath: String(job.user_id) + "/" + String(job.generation_id) + "/final.mp4",
-      storageBucket: BUCKET,
-      videoStudioStatus: "completed",
-    },
-  }).eq("id", job.generation_id).eq("user_id", job.user_id).in("status", ["queued", "processing"]);
-  if (generationUpdateError) throw generationUpdateError;
+  }).eq("id", job.id).eq("status", "completed");
+  if (manifestError) throw manifestError;
   return result;
 }
 async function tick() {
