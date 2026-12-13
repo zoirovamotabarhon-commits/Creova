@@ -112,7 +112,7 @@ async function signedClipUrl(path: string) {
   if (error || !data?.signedUrl) throw new Error(error?.message ?? "Could not sign a clip URL.");
   return data.signedUrl;
 }
-async function finishRender(job: Obj, generation: Obj) {
+async function finishRender(job: Obj) {
   if (!RENDERER_URL || !RENDERER_SECRET) throw new Error("VIDEO_RENDERER_URL and VIDEO_RENDERER_SECRET are required for MP4 handoff.");
   const db = admin();
   const { data: clips, error } = await db.from("video_studio_job_clips")
@@ -183,13 +183,11 @@ async function tick() {
   let job = candidate;
   if (candidate.status === "queued" || candidate.worker_id !== workerId) {
     const { data: leased, error: leaseError } = await db.rpc("claim_video_studio_job", {
-      p_worker_id: workerId, p_lease_seconds: 900,
+      p_job_id: candidate.id, p_worker_id: workerId, p_lease_seconds: 900,
     });
     if (leaseError) throw leaseError;
     const row = Array.isArray(leased) ? leased[0] as Obj | undefined : undefined;
-    if (!row || String(row.id) !== String(candidate.id)) {
-      return { state: "waiting_for_job_lease", jobId: candidate.id };
-    }
+    if (!row) return { state: "waiting_for_job_lease", jobId: candidate.id };
     job = row;
   } else {
     const { data: heartbeat, error: heartbeatError } = await db.rpc("heartbeat_video_studio_job", {
@@ -274,7 +272,7 @@ async function tick() {
     if (renderClaimError) throw renderClaimError;
     if (renderClaimed !== true) return { state: "waiting_for_render_lease", jobId: job.id };
     try {
-      const result = await finishRender(job, generation);
+      const result = await finishRender(job);
       return { state: "rendered", jobId: job.id, result };
     } catch (error) {
       await db.from("video_studio_jobs").update({
