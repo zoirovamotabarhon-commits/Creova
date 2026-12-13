@@ -82,7 +82,7 @@ The script creates a dedicated runtime service account and grants it access only
 
 ## Remaining production work
 
-The queue and renderer are components, not a completed end-to-end Video Studio. The enqueue function currently plans and stores per-clip prompts, but a server-side clip-generation dispatcher, durable retries/reaper, speech-to-timed-captions stage and automatic queue-to-renderer handoff are still required. The app UI still exposes short clips. The Cloud Run service has not yet been deployed, and no live 15-minute render, real Storage upload or Android device test has passed. Paid generation remains disabled until a per-video cost cap is explicitly approved.
+The queue, clip dispatcher and renderer source are now connected in code. The deployed `video-studio-worker` advances one clip per invocation, persists Gemini interaction IDs, retries failed clips, refunds exhausted failed jobs, and hands completed clip manifests to the renderer. Production is still not end-to-end active: the worker secret and provider/renderer secrets are not configured here, no recurring scheduler invokes it, Cloud Run is not deployed, and no live 15-minute render or Android device test has passed. The app UI still exposes short clips. Paid generation remains disabled until a per-video cost cap is explicitly approved.
 
 ## Queue dispatcher and recovery
 
