@@ -327,7 +327,8 @@ async function handleRender(body) {
     const objectPath = userId + "/" + generationId + "/final.mp4";
     await uploadTus(outputPath, objectPath);
     const signedUrl = await createSignedUrl(objectPath);
-    await updateGeneration(generationId, userId, objectPath, signedUrl, renderedManifest(renderManifest));
+    // The trusted Video Studio worker commits generation_history atomically
+    // after this successful upload and signed-URL response.
 
     return {
       success: true,
@@ -342,16 +343,6 @@ async function handleRender(body) {
   }
 }
 
-function renderedManifest(manifest) {
-  return {
-    targetDurationSeconds: manifest.targetDurationSeconds,
-    aspectRatio: manifest.aspectRatio,
-    subtitles: {
-      enabled: Boolean(manifest.subtitles?.enabled),
-      language: manifest.subtitles?.language ?? "en",
-    },
-  };
-}
 
 const server = createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/health") {
