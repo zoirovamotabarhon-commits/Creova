@@ -92,6 +92,11 @@ async function failJob(job: Obj, clip: Obj | null, message: string) {
     }).eq("id", clip.id);
     return;
   }
+  if (clip) {
+    await db.from("video_studio_job_clips").update({
+      status: "failed", worker_id: null, locked_at: null, last_error: message.slice(0, 2000),
+    }).eq("id", clip.id);
+  }
   await db.from("video_studio_jobs").update({
     status: "failed", last_error: message.slice(0, 2000), completed_at: new Date().toISOString(),
     worker_id: null, locked_at: null,
