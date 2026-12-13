@@ -161,7 +161,7 @@ async function finishRender(job: Obj) {
 }
 async function tick() {
   const db = admin();
-  const { error: reapError } = await db.rpc("reap_video_studio_jobs", { p_lease_seconds: 900 });
+  const { error: reapError } = await db.rpc("reap_video_studio_jobs", { p_lease_seconds: 3600 });
   if (reapError) throw reapError;
 
   // Reconcile refunds for exhausted jobs. refundOnce checks the original debit and
@@ -274,7 +274,7 @@ async function tick() {
   }
   if (complete === Number(job.planned_clip_count)) {
     const { data: renderClaimed, error: renderClaimError } = await db.rpc("claim_video_studio_render", {
-      p_job_id: job.id, p_worker_id: workerId, p_lease_seconds: 900,
+      p_job_id: job.id, p_worker_id: workerId, p_lease_seconds: 3600,
     });
     if (renderClaimError) throw renderClaimError;
     if (renderClaimed !== true) return { state: "waiting_for_render_lease", jobId: job.id };
@@ -282,9 +282,11 @@ async function tick() {
       const result = await finishRender(job);
       return { state: "rendered", jobId: job.id, result };
     } catch (error) {
+      // The renderer may still be working if the Edge Function timed out or
+      // the network response was lost. Keep the render lease until expiry so a
+      // second worker cannot start a duplicate expensive MP4 render.
       await db.from("video_studio_jobs").update({
-        render_worker_id: null, render_locked_at: null,
-        last_error: error instanceof Error ? error.message.slice(0, 2000) : "Renderer failed.",
+        last_error: error instanceof Error ? error.message.slice(0, 2000) : "Renderer outcome is unknown.",
       }).eq("id", job.id).eq("render_worker_id", workerId);
       throw error;
     }
