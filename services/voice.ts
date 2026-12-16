@@ -1,7 +1,7 @@
 import { createGeneration, recoverGeneration } from "./generation";
 import { invokeEdgeFunction } from "./edgeFunctions";
 
-export interface VoiceResponse {
+export interface VoiceOptions {\n  voiceName?: string;\n  voiceGender?: "male" | "female" | "neutral";\n  voiceAge?: number;\n}\n\nexport interface VoiceResponse {
   success: boolean;
   generationId?: string;
   audioUrl?: string;
@@ -57,7 +57,7 @@ export async function generateVoice(
         body: {
           generationId:
             generation.generationId,
-          text: cleanText,
+          text: cleanText,\n          voiceName: options.voiceName ?? "Sulafat",\n          voiceGender: options.voiceGender ?? "neutral",\n          voiceAge: options.voiceAge ?? 35,
         },
       },
     );
@@ -82,7 +82,7 @@ export async function generateVoice(
   if (!data?.success) {
     const recovered = await recoverGeneration(generation.generationId);
     if (recovered.success && recovered.data?.status === "completed") {
-      const recoveredUrl = recovered.data.resultUrl ?? recovered.data.resultUrl ?? recovered.data.resultText;
+      const recoveredUrl = recovered.data.resultUrl ?? recovered.data.resultText;
       if (typeof recoveredUrl === "string" && recoveredUrl.trim()) {
         return { success: true, generationId: generation.generationId, audioUrl: recoveredUrl };
       }
@@ -103,7 +103,7 @@ export async function generateVoice(
     return {
       success: false,
       generationId: generation.generationId,
-      error: "Audio generation completed without returning a audio URL.",
+      error: "Audio generation completed without returning an audio URL.",
     };
   }
 
