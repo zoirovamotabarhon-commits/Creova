@@ -523,6 +523,20 @@ Deno.serve(async (req) => {
       }
 
       const durationSeconds = getDuration(body.durationSeconds ?? 8);
+      const billedDurationSeconds = Number(metadata.durationSeconds);
+      const expectedCoinCost = Math.ceil((durationSeconds * 650) / 60);
+      if (
+        billedDurationSeconds !== durationSeconds ||
+        Number(metadata.coinCost) !== expectedCoinCost ||
+        metadata.pricingVersion !== "video-650-per-minute-v1"
+      ) {
+        return json({
+          success: false,
+          error: "The requested video duration does not match the server-calculated coin charge. Please create a new video request.",
+          paidGenerationStarted: false,
+        }, 409);
+      }
+
       const aspectRatioValue = body.aspectRatio ?? "16:9";
       if (!isAspectRatio(aspectRatioValue)) {
         return json({
