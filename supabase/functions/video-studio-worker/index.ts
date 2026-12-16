@@ -212,7 +212,10 @@ async function tick() {
       status: "failed", last_error: "Generation record is missing.", completed_at: new Date().toISOString(),
       worker_id: null, locked_at: null,
     }).eq("id", job.id);
-    return { state: "job_failed", jobId: job.id, error: "Generation record is missing." };
+    // The generation row may have been deleted independently; still reconcile
+    // any original debit using the durable user/generation identifiers on job.
+    await refundOnce(String(job.user_id), String(job.generation_id));
+    return { state: "job_failed", jobId: job.id, error: "Generation record is missing; any original debit was reconciled." };
   }
   if (generation.status === "completed") {
     await db.from("video_studio_jobs").update({
