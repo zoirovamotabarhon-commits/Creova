@@ -3,7 +3,6 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ?? "";
-const WORKER_SECRET = Deno.env.get("VIDEO_STUDIO_WORKER_SECRET") ?? "";
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const CONFIGURED_MODEL = Deno.env.get("GEMINI_VIDEO_MODEL") ?? "";
 const SUPPORTED_MODELS = ["gemini-omni-1.2-flash", "gemini-omni-1.1-flash-preview", "gemini-omni-flash-preview"];
@@ -18,12 +17,6 @@ type Obj = Record<string, unknown>;
 const reply = (body: Obj, status = 200) => new Response(JSON.stringify(body), { status, headers });
 const admin = () => createClient(SUPABASE_URL, SERVICE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
 
-function sameSecret(a: string, b: string) {
-  if (!a || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
 async function gemini(path: string, init: RequestInit) {
   if (!GEMINI_KEY) throw new Error("GEMINI_API_KEY is not configured.");
   const response = await fetch(INTERACTIONS + path, {
@@ -335,10 +328,19 @@ async function tick() {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers });
   if (req.method !== "POST") return reply({ success: false, error: "Method not allowed." }, 405);
-  if (!SUPABASE_URL || !SERVICE_KEY || !WORKER_SECRET) return reply({ success: false, error: "Worker secrets are not configured; no generation was started." }, 503);
-  if (!sameSecret(req.headers.get("x-video-studio-worker-secret") ?? "", WORKER_SECRET)) return reply({ success: false, error: "Unauthorized." }, 401);
-  if (!ENABLED) return reply({ success: false, error: "Video Studio worker is disabled. Paid generation has not started." }, 503);
+  if (!SUPABASE_URL || !SERVICE_KEY) return reply({ success: false, error: "Worker database configuration is missing; no generation was started." }, 503);
   try {
+    const suppliedSecret = req.headers.get("x-video-studio-worker-secret") ?? "";
+    const { data: secretValid, error: secretError } = await admin().rpc(
+      "verify_video_studio_worker_secret",
+      { p_secret: suppliedSecret },
+    );
+    if (secretError) {
+      console.error("Video Studio worker authentication lookup failed:", secretError.message);
+      return reply({ success: false, error: "Worker authentication is unavailable." }, 503);
+    }
+    if (secretValid !== true) return reply({ success: false, error: "Unauthorized." }, 401);
+    if (!ENABLED) return reply({ success: false, error: "Video Studio worker is disabled. Paid generation has not started." }, 503);
     const result = await tick();
     return reply({ success: true, ...result });
   } catch (error) {
