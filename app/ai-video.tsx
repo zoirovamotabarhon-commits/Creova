@@ -31,8 +31,18 @@ import {
 } from "../services/video";
 
 const POLL_INTERVAL_MS = 5000;
-const MAX_POLL_ATTEMPTS = 180;
-const DURATIONS = [3, 6, 10, 15] as const;
+const MAX_POLL_ATTEMPTS = 720;
+const DURATIONS = [
+  { seconds: 3, label: "3 soniya" },
+  { seconds: 6, label: "6 soniya" },
+  { seconds: 10, label: "10 soniya" },
+  { seconds: 15, label: "15 soniya" },
+  { seconds: 60, label: "1 daqiqa" },
+  { seconds: 180, label: "3 daqiqa" },
+  { seconds: 300, label: "5 daqiqa" },
+  { seconds: 600, label: "10 daqiqa" },
+  { seconds: 900, label: "15 daqiqa" },
+] as const;
 const ASPECT_RATIOS: {
   label: string;
   value: VideoAspectRatio;
@@ -60,7 +70,7 @@ function readableStatus(status: string) {
 
 export default function AIVideoScreen() {
   const [prompt, setPrompt] = useState("");
-  const [durationSeconds, setDurationSeconds] = useState<number>(8);
+  const [durationSeconds, setDurationSeconds] = useState<number>(15);
   const [aspectRatio, setAspectRatio] = useState<VideoAspectRatio>("16:9");
   const [videoId, setVideoId] = useState<string | null>(null);
   const [generationId, setGenerationId] = useState<string | null>(null);
@@ -325,17 +335,17 @@ export default function AIVideoScreen() {
           multiline
           editable={!loading}
           textAlignVertical="top"
-          maxLength={10000}
+          maxLength={9000}
         />
         <Text style={styles.helper}>
-          {prompt.length}/10000 belgi
+          {prompt.length}/9000 belgi
         </Text>
       </View>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>2. Video davomiyligi</Text>
         <View style={styles.optionRow}>
-          {DURATIONS.map((seconds) => {
+          {DURATIONS.map(({ seconds, label }) => {
             const selected = durationSeconds === seconds;
 
             return (
@@ -357,14 +367,14 @@ export default function AIVideoScreen() {
                     selected && styles.optionTextSelected,
                   ]}
                 >
-                  {seconds} soniya
+                  {label}
                 </Text>
               </Pressable>
             );
           })}
         </View>
         <Text style={styles.helper}>
-          Hozir ulangan Gemini video modeli bitta klipni 3–15 soniya oralig‘ida yaratadi.
+          15 soniyadan uzun videolar 3–15 soniyalik kliplarga avtomatik bo‘linadi. Maksimal davomiylik — 15 daqiqa.
         </Text>
         <Text style={styles.helper}>
           Narxi: {getVideoCost(durationSeconds)} coin · 650 coin / daqiqa. Yakuniy yechim serverda hisoblanadi.
