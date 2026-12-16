@@ -298,7 +298,6 @@ export function parseSrtSubtitles(
     cues.push({ startMs, endMs, text });
   }
 
-  cues.sort((a, b) => a.startMs - b.startMs);
   for (let index = 1; index < cues.length; index += 1) {
     if (cues[index].startMs < cues[index - 1].endMs) {
       throw new Error("SRT subtitle cues must not overlap.");
