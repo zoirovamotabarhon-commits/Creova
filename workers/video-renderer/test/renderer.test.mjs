@@ -121,3 +121,50 @@ test("burns the CREOVA watermark continuously from the first frame to the final 
   assert.match(filter, /enable='between\(t,0,900\)'/);
   assert.throws(() => buildWatermarkFilter(901), /between 1 and 900/);
 });
+
+test("rejects overlapping or out-of-range subtitle cues", () => {
+  assert.throws(() => validateRenderManifest({
+    ...base,
+    subtitles: {
+      enabled: true,
+      language: "en",
+      cues: [
+        { startMs: 0, endMs: 2000, text: "First" },
+        { startMs: 1500, endMs: 2500, text: "Overlap" },
+      ],
+    },
+  }), /overlapping/);
+
+  assert.throws(() => validateRenderManifest({
+    ...base,
+    subtitles: {
+      enabled: true,
+      language: "en",
+      cues: [{ startMs: 29000, endMs: 31000, text: "Past end" }],
+    },
+  }), /out-of-range/);
+});
+
+test("rejects non-integer subtitle timing and excessive cue counts", () => {
+  assert.throws(() => validateRenderManifest({
+    ...base,
+    subtitles: {
+      enabled: true,
+      language: "en",
+      cues: [{ startMs: 0.5, endMs: 1000, text: "Fractional" }],
+    },
+  }), /out-of-range/);
+
+  assert.throws(() => validateRenderManifest({
+    ...base,
+    subtitles: {
+      enabled: true,
+      language: "en",
+      cues: Array.from({ length: 10001 }, (_, index) => ({
+        startMs: index * 2,
+        endMs: index * 2 + 1,
+        text: "Cue",
+      })),
+    },
+  }), /10000/);
+});
