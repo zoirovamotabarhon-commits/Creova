@@ -779,6 +779,9 @@ function extractAudioBase64(
 
 async function generateSpeech(
   text: string,
+  voiceName: string,
+  voiceGender: "male" | "female" | "neutral",
+  voiceAge: number,
 ) {
   if (!GEMINI_API_KEY) {
     throw new Error(
@@ -1027,11 +1030,13 @@ Deno.serve(
           ? body.generationId.trim()
           : "";
 
-      const text =
-        typeof body.text ===
-        "string"
-          ? body.text.trim()
-          : "";
+      const text = typeof body.text === "string" ? body.text.trim() : "";
+      const requestedVoice = typeof body.voiceName === "string" ? body.voiceName : DEFAULT_TTS_VOICE;
+      const voiceName = GEMINI_TTS_VOICES.has(requestedVoice) ? requestedVoice : DEFAULT_TTS_VOICE;
+      const requestedGender = body.voiceGender;
+      const voiceGender: "male" | "female" | "neutral" = requestedGender === "male" || requestedGender === "female" ? requestedGender : "neutral";
+      const requestedAge = Number(body.voiceAge ?? 35);
+      const voiceAge = Number.isFinite(requestedAge) ? Math.min(90, Math.max(5, Math.round(requestedAge / 5) * 5)) : 35;
 
       if (!generationId) {
         return json(
@@ -1092,10 +1097,7 @@ Deno.serve(
       // Doing that here would wrap a second WAV header around an
       // already-complete WAV file, corrupting the audio. The bytes
       // from generateSpeech() are stored as-is.
-      const wav =
-        await generateSpeech(
-          text,
-        );
+      const wav = await generateSpeech(text, voiceName, voiceGender, voiceAge);
 
       await ensureBucket();
 
@@ -1134,11 +1136,11 @@ Deno.serve(
           storageBucket:
             BUCKET,
 
-          storagePath:
-            stored.path,
-
-          provider:
-            "gemini",
+          storagePath: stored.path,
+          provider: "gemini",
+          voiceName,
+          voiceGender,
+          requestedVoiceAge: voiceAge,
         },
       });
 
@@ -1150,8 +1152,8 @@ Deno.serve(
         audioUrl:
           stored.url,
 
-        model:
-          GEMINI_TTS_MODEL,
+        model: GEMINI_TTS_MODEL,
+        voiceName,
       });
     } catch (error) {
       const message =
