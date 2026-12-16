@@ -1,5 +1,6 @@
 import { invokeEdgeFunction } from "./edgeFunctions";
 import { supabase } from "./supabase";
+import type { SubtitleCue, SubtitleStyle, VideoSubtitleLanguage } from "./videoStudio/subtitles";
 import {
   createGeneration,
   createGenerationId,
@@ -13,6 +14,12 @@ export interface VideoOptions {
   durationSeconds?: number;
   aspectRatio?: VideoAspectRatio;
   generationId?: string;
+  subtitleSettings?: {
+    enabled: boolean;
+    language: VideoSubtitleLanguage;
+    cues: SubtitleCue[];
+    style?: SubtitleStyle;
+  };
 }
 
 export interface VideoResponse {
@@ -54,6 +61,26 @@ function validateOptions(options: VideoOptions) {
 
   if (aspectRatio !== "16:9" && aspectRatio !== "9:16") {
     throw new Error("Video formati 16:9 yoki 9:16 bo‘lishi kerak.");
+  }
+
+  if (options.subtitleSettings?.enabled) {
+    if (durationSeconds <= 15) {
+      throw new Error("Subtitles are currently available for long-form Video Studio renders (over 15 seconds).");
+    }
+    const { language, cues } = options.subtitleSettings;
+    if (!language || !Array.isArray(cues) || cues.length === 0 || cues.length > 10000) {
+      throw new Error("Choose a subtitle language and provide 1–10,000 timed SRT cues.");
+    }
+    let previousEnd = 0;
+    for (const cue of cues) {
+      if (!Number.isInteger(cue.startMs) || !Number.isInteger(cue.endMs) ||
+          cue.startMs < previousEnd || cue.endMs <= cue.startMs ||
+          cue.endMs > durationSeconds * 1000 ||
+          typeof cue.text !== "string" || !cue.text.trim() || cue.text.length > 5000) {
+        throw new Error("Subtitle cues must be valid, chronological, non-overlapping, and within the video duration.");
+      }
+      previousEnd = cue.endMs;
+    }
   }
 
   return { durationSeconds, aspectRatio };
@@ -103,6 +130,7 @@ export async function generateVideo(
         prompt: cleanPrompt,
         targetDurationSeconds: normalizedOptions.durationSeconds,
         aspectRatio: normalizedOptions.aspectRatio,
+        subtitleSettings: options.subtitleSettings?.enabled ? options.subtitleSettings : { enabled: false },
       },
     });
 
