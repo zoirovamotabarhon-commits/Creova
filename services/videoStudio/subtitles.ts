@@ -245,3 +245,64 @@ export function buildAssSubtitles(
 
   return lines.join("\n") + "\n";
 }
+
+/**
+ * Parse standard SubRip (.srt) text into timestamped cues.
+ * Reject malformed, overlapping, empty, or out-of-range subtitle blocks.
+ */
+export function parseSrtSubtitles(
+  input: string,
+  maxDurationMs = 15 * 60 * 1000,
+): SubtitleCue[] {
+  if (typeof input !== "string" || !input.trim()) {
+    throw new Error("SRT subtitle text is required.");
+  }
+  if (!Number.isFinite(maxDurationMs) || maxDurationMs <= 0) {
+    throw new Error("Subtitle duration limit is invalid.");
+  }
+
+  const blocks = input.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+  if (blocks.length > 10000) {
+    throw new Error("A maximum of 10,000 subtitle cues is supported.");
+  }
+
+  const toMilliseconds = (value: string): number => {
+    const match = /^(\d{2,}):([0-5]\d):([0-5]\d)[,.](\d{3})$/.exec(value);
+    if (!match) throw new Error("Invalid SRT timestamp: " + value);
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    const seconds = Number(match[3]);
+    const milliseconds = Number(match[4]);
+    return (((hours * 60 + minutes) * 60) + seconds) * 1000 + milliseconds;
+  };
+
+  const cues: SubtitleCue[] = [];
+  for (const block of blocks) {
+    const lines = block.split("\n");
+    const timingIndex = lines.findIndex((line) => line.includes("-->"));
+    if (timingIndex < 0) throw new Error("An SRT block is missing its timing line.");
+    const timing = /^\s*(\d{2,}:[0-5]\d:[0-5]\d[,.]\d{3})\s+-->\s+(\d{2,}:[0-5]\d:[0-5]\d[,.]\d{3})(?:\s+.*)?$/.exec(lines[timingIndex]);
+    if (!timing) throw new Error("Invalid SRT timing line.");
+    const startMs = toMilliseconds(timing[1]);
+    const endMs = toMilliseconds(timing[2]);
+    const text = lines.slice(timingIndex + 1).join("\n").trim();
+    if (!text || endMs <= startMs) {
+      throw new Error("Each SRT cue needs non-empty text and a positive duration.");
+    }
+    if (endMs > maxDurationMs) {
+      throw new Error("An SRT cue extends beyond the selected video duration.");
+    }
+    cues.push({ startMs, endMs, text });
+  }
+
+  cues.sort((a, b) => a.startMs - b.startMs);
+  for (let index = 1; index < cues.length; index += 1) {
+    if (cues[index].startMs < cues[index - 1].endMs) {
+      throw new Error("SRT subtitle cues must not overlap.");
+    }
+  }
+  return cues;
+}
