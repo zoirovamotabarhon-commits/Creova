@@ -52,12 +52,14 @@ Deno.serve(async (req) => {
     const binary = Array.from(bytes, (b) => String.fromCharCode(b)).join("");
     const encoded = btoa(binary);
     const prompt = [
-      "Transcribe the supplied audio verbatim.",
-      "Return only the transcript, without markdown or commentary.",
+      "Transcribe the supplied audio verbatim and align each spoken phrase to the audio timeline.",
+      "Return one JSON object only, without markdown, with this exact shape: {\\"transcript\\": string, \\"cues\\": [{\\"startMs\\": integer, \\"endMs\\": integer, \\"text\\": string}]}",
+      "Cue times must be milliseconds from the start of the supplied audio. Cues must be chronological, non-overlapping, and cover spoken phrases without adding invented speech.",
+      "Keep each cue short enough for readable subtitles (normally 2–8 seconds). Do not create cues for silence.",
       language ? "Audio language: " + language + ". Preserve the original language." : "Detect the spoken language automatically.",
       context ? "Context: " + context : "",
       "Preserve speaker turns with simple labels when multiple speakers are clearly audible.",
-      "Use punctuation and paragraph breaks naturally. Do not invent inaudible words.",
+      "Use punctuation naturally. Do not invent inaudible words.",
     ].filter(Boolean).join("\n");
 
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
@@ -82,9 +84,44 @@ Deno.serve(async (req) => {
     const first = candidates[0] as Record<string, unknown> | undefined;
     const content = first?.content as Record<string, unknown> | undefined;
     const parts = Array.isArray(content?.parts) ? content.parts : [];
-    const transcript = parts.map((part) => part && typeof part === "object" && "text" in part ? String((part as { text: unknown }).text) : "").join("").trim();
+    const modelText = parts.map((part) => part && typeof part === "object" && "text" in part ? String((part as { text: unknown }).text) : "").join("").trim();
+    if (!modelText) return json({ success: false, error: "The model returned an empty transcript." }, 502);
+
+    let transcript = modelText;
+    let cues: Array<{ startMs: number; endMs: number; text: string }> = [];
+    const cleaned = modelText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    try {
+      const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+      if (typeof parsed.transcript === "string") transcript = parsed.transcript.trim();
+      if (Array.isArray(parsed.cues)) {
+        cues = parsed.cues.filter((cue): cue is { startMs: number; endMs: number; text: string } =>
+          Boolean(cue && typeof cue === "object" &&
+            Number.isInteger((cue as Record<string, unknown>).startMs) &&
+            Number.isInteger((cue as Record<string, unknown>).endMs) &&
+            Number((cue as Record<string, unknown>).startMs) >= 0 &&
+            Number((cue as Record<string, unknown>).endMs) > Number((cue as Record<string, unknown>).startMs) &&
+            typeof (cue as Record<string, unknown>).text === "string" &&
+            String((cue as Record<string, unknown>).text).trim().length > 0)
+        ).slice(0, 5000);
+      }
+    } catch {
+      // Preserve compatibility with plain-text model responses; callers can
+      // distinguish transcript-only output from a timed subtitle track.
+    }
     if (!transcript) return json({ success: false, error: "The model returned an empty transcript." }, 502);
-    return json({ success: true, transcript, mimeType, bytes: bytes.length, model: "gemini-3.8-flash" });
+    const durationMs = Number(body?.audioDurationMs);
+    if (Number.isFinite(durationMs) && durationMs > 0) {
+      cues = cues.filter((cue) => cue.endMs <= durationMs);
+    }
+    return json({
+      success: true,
+      transcript,
+      cues,
+      timedSubtitlesAvailable: cues.length > 0,
+      mimeType,
+      bytes: bytes.length,
+      model: "gemini-3.8-flash",
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Speech-to-text failed.";
     const status = /15 MB|base64|empty|MIME/i.test(message) ? 400 : 500;
