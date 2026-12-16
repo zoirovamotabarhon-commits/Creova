@@ -320,8 +320,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#0F172A",
-    padding: 20,
-    paddingTop: 60,
   },
 
   title: {
@@ -339,7 +337,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
 
-  contentContainer: { paddingBottom: 48 },
+  contentContainer: { paddingHorizontal: 20, paddingTop: 60, paddingBottom: 48 },
   sectionTitle: { color: "#E2E8F0", fontSize: 16, fontWeight: "800", marginTop: 22, marginBottom: 10 },
   voiceGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   voiceOption: { minWidth: "30%", flexGrow: 1, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: "#334155", backgroundColor: "#1E293B" },
