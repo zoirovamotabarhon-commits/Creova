@@ -23,6 +23,7 @@ import {
 } from "expo-video";
 
 import { getVideoCost } from "../services/featureCosts";
+import { VIDEO_SUBTITLE_LANGUAGES, parseSrtSubtitles, type SubtitlePosition, type VideoSubtitleLanguage } from "../services/videoStudio/subtitles";
 import { createGenerationId } from "../services/generation";
 
 import {
@@ -81,6 +82,10 @@ export default function AIVideoScreen() {
   const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(false);
   const [pendingGenerationId, setPendingGenerationId] = useState<string | null>(null);
+  const [subtitlesEnabled, setSubtitlesEnabled] = useState(false);
+  const [subtitleLanguage, setSubtitleLanguage] = useState<VideoSubtitleLanguage>("uz");
+  const [subtitlePosition, setSubtitlePosition] = useState<SubtitlePosition>("bottom");
+  const [subtitleSrt, setSubtitleSrt] = useState("");
 
   const mountedRef = useRef(true);
   const pollingTimerRef =
@@ -242,6 +247,36 @@ export default function AIVideoScreen() {
 
   const handleGenerate = async () => {
     const cleanPrompt = prompt.trim();
+    let subtitleSettings:
+      | {
+          enabled: true;
+          language: VideoSubtitleLanguage;
+          cues: ReturnType<typeof parseSrtSubtitles>;
+          style: { position: SubtitlePosition };
+        }
+      | undefined;
+
+    if (subtitlesEnabled) {
+      if (durationSeconds <= 15) {
+        Alert.alert("Subtitrlar", "Subtitrli eksport uchun 1 daqiqa yoki undan uzun Video Studio formatini tanlang.");
+        return;
+      }
+      try {
+        const cues = parseSrtSubtitles(subtitleSrt, durationSeconds * 1000);
+        subtitleSettings = {
+          enabled: true,
+          language: subtitleLanguage,
+          cues,
+          style: { position: subtitlePosition },
+        };
+      } catch (error) {
+        Alert.alert(
+          "Subtitr fayli noto‘g‘ri",
+          error instanceof Error ? error.message : "SRT subtitrlarini tekshirib bo‘lmadi.",
+        );
+        return;
+      }
+    }
 
     if (aspectRatio === "1:1") {
       Alert.alert(
@@ -276,6 +311,7 @@ export default function AIVideoScreen() {
         durationSeconds,
         aspectRatio,
         generationId: requestGenerationId,
+        subtitleSettings,
       });
 
       if (!mountedRef.current) return;
@@ -445,6 +481,105 @@ export default function AIVideoScreen() {
         )}
       </View>
 
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>4. Subtitrlar (48 til)</Text>
+        <Text style={styles.helper}>
+          SRT formatidagi vaqt belgili subtitr matnini kiriting. Subtitrlar MP4 fayliga kuydiriladi; 1 daqiqadan 15 daqiqagacha ishlaydi.
+        </Text>
+        {durationSeconds <= 15 ? (
+          <Text style={styles.helper}>
+            Subtitrli eksportni sozlash uchun 1 daqiqa yoki undan uzun davomiylikni tanlang.
+          </Text>
+        ) : (
+          <>
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: subtitlesEnabled, disabled: loading }}
+              disabled={loading}
+              onPress={() => {
+                setSubtitlesEnabled((value) => !value);
+                setPendingGenerationId(null);
+              }}
+              style={[styles.subtitleToggle, subtitlesEnabled && styles.optionSelected]}
+            >
+              <Text style={styles.optionText}>
+                {subtitlesEnabled ? "✓ Subtitrlarni MP4 ga joylash" : "Subtitrlarni yoqish"}
+              </Text>
+            </Pressable>
+            {subtitlesEnabled && (
+              <>
+                <Text style={styles.subtitleLabel}>Subtitr tili</Text>
+                <View style={styles.languageGrid}>
+                  {VIDEO_SUBTITLE_LANGUAGES.map((language) => {
+                    const selected = subtitleLanguage === language.code;
+                    return (
+                      <Pressable
+                        key={language.code}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected, disabled: loading }}
+                        disabled={loading}
+                        onPress={() => {
+                          setSubtitleLanguage(language.code);
+                          setPendingGenerationId(null);
+                        }}
+                        style={[styles.languageOption, selected && styles.optionSelected]}
+                      >
+                        <Text style={[styles.languageText, selected && styles.optionTextSelected]}>
+                          {language.name}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <Text style={styles.subtitleLabel}>Subtitr joylashuvi</Text>
+                <View style={styles.optionRow}>
+                  {([
+                    ["bottom", "Pastda"],
+                    ["top", "Yuqorida"],
+                    ["center", "Markazda"],
+                  ] as const).map(([position, label]) => (
+                    <Pressable
+                      key={position}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: subtitlePosition === position }}
+                      disabled={loading}
+                      onPress={() => {
+                        setSubtitlePosition(position);
+                        setPendingGenerationId(null);
+                      }}
+                      style={[styles.durationOption, subtitlePosition === position && styles.optionSelected]}
+                    >
+                      <Text style={[styles.optionText, subtitlePosition === position && styles.optionTextSelected]}>
+                        {label}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <Text style={styles.subtitleLabel}>SRT matni</Text>
+                <TextInput
+                  style={styles.subtitleInput}
+                  placeholder={"1\\n00:00:00,000 --> 00:00:03,000\\nSalom, CREOVA!\\n\\n2\\n00:00:03,500 --> 00:00:06,000\\nIkkinchi satr"}
+                  placeholderTextColor="#8290A5"
+                  value={subtitleSrt}
+                  onChangeText={(value) => {
+                    setSubtitleSrt(value);
+                    setPendingGenerationId(null);
+                  }}
+                  multiline
+                  editable={!loading}
+                  textAlignVertical="top"
+                  maxLength={200000}
+                />
+                <Text style={styles.helper}>
+                  Avtomatik nutqni matnga aylantirish va tarjima hozircha pullik API ruxsati talab qilgani sababli o‘chiq. Tayyor SRT faylini yuklab, tanlangan 48 tildan birida videoga joylash mumkin.
+                </Text>
+              </>
+            )}
+          </>
+        )}
+      </View>
+
       <Pressable
         accessibilityRole="button"
         style={[styles.generateButton, loading && styles.buttonDisabled]}
@@ -582,6 +717,53 @@ const styles = StyleSheet.create({
   section: {
     marginBottom: 24,
   },
+
+  subtitleToggle: {
+    borderWidth: 1,
+    borderColor: "#2A3650",
+    backgroundColor: "#141D31",
+    borderRadius: 12,
+    padding: 14,
+    marginTop: 12,
+  },
+  subtitleLabel: {
+    color: "#D5DFF0",
+    fontSize: 13,
+    fontWeight: "800",
+    marginTop: 14,
+    marginBottom: 8,
+  },
+  languageGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 7,
+  },
+  languageOption: {
+    borderWidth: 1,
+    borderColor: "#2A3650",
+    backgroundColor: "#141D31",
+    borderRadius: 9,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+  },
+  languageText: {
+    color: "#B9C5D8",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  subtitleInput: {
+    minHeight: 150,
+    maxHeight: 280,
+    borderWidth: 1,
+    borderColor: "#2A3650",
+    borderRadius: 12,
+    backgroundColor: "#141D31",
+    color: "#FFFFFF",
+    padding: 12,
+    fontSize: 13,
+    lineHeight: 20,
+  },
+
   sectionTitle: {
     color: "#F2F5FC",
     fontSize: 16,
