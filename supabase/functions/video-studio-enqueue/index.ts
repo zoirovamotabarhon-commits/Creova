@@ -96,7 +96,8 @@ Deno.serve(async (req) => {
         plannedClipCount: job.planned_clip_count,
         targetDurationSeconds: job.target_duration_seconds,
         coinCost: Number(metadata.coinCost ?? 0),
-        paidGenerationStarted: false,
+        providerGenerationStarted: false,
+        coinsCharged: false,
         idempotentReplay: true,
       });
     }
@@ -114,7 +115,7 @@ Deno.serve(async (req) => {
     if (result.success !== true) {
       return json({ success: false, error: "Video Studio job could not be queued." }, 500);
     }
-    return json({ ...result, paidGenerationStarted: false });
+    return json({ ...result, providerGenerationStarted: false, coinsCharged: true });
   } catch (error) {
     console.error("video-studio-enqueue failed:", error);
     return json({ success: false, error: error instanceof Error ? error.message : "Could not enqueue Video Studio job." }, 500);
