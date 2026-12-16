@@ -486,6 +486,8 @@ async function storeAssetAndGetSignedUrl(
 
 const GEMINI_API_KEY =
   Deno.env.get("GEMINI_API_KEY") ?? "";
+const VOICE_GENERATION_ENABLED =
+  Deno.env.get("VOICE_GENERATION_ENABLED") === "true";
 
 // gemini-3.8-flash-tts supports 130+ languages (flash-lite: 100+, it lacks Thai, Swedish,
 // Finnish, Slovenian, Lithuanian, Tajik and Swahili), so the full model is the default.
@@ -1071,6 +1073,16 @@ Deno.serve(
               "Voice text is too long.",
           },
           400,
+        );
+      }
+
+      if (!VOICE_GENERATION_ENABLED) {
+        return json(
+          {
+            success: false,
+            error: "Paid voice generation is disabled until its per-use cost limit is approved and configured.",
+          },
+          503,
         );
       }
 
