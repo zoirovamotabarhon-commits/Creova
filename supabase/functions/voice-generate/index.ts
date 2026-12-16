@@ -661,121 +661,23 @@ async function ensureBucket() {
 }
 
 
-function extractAudioBase64(
-  data: unknown,
-): string | null {
-  if (
-    !data ||
-    typeof data !==
-      "object"
-  ) {
-    return null;
+function extractAudioBase64(data: unknown): string | null {
+  if (!data || typeof data !== "object") return null;
+  const response = data as {
+    output_audio?: { data?: unknown };
+    steps?: Array<{ type?: unknown; content?: Array<{ type?: unknown; data?: unknown }> }>;
+  };
+  if (typeof response.output_audio?.data === "string" && response.output_audio.data.length > 0) {
+    return response.output_audio.data;
   }
-
-  const candidates =
-    (
-      data as {
-        candidates?: unknown;
-      }
-    ).candidates;
-
-  if (
-    !Array.isArray(
-      candidates,
-    )
-  ) {
-    return null;
-  }
-
-  for (
-    const candidate of candidates
-  ) {
-    if (
-      !candidate ||
-      typeof candidate !==
-        "object"
-    ) {
-      continue;
-    }
-
-    const content =
-      (
-        candidate as {
-          content?: unknown;
-        }
-      ).content;
-
-    if (
-      !content ||
-      typeof content !==
-        "object"
-    ) {
-      continue;
-    }
-
-    const parts =
-      (
-        content as {
-          parts?: unknown;
-        }
-      ).parts;
-
-    if (
-      !Array.isArray(parts)
-    ) {
-      continue;
-    }
-
-    for (
-      const part of parts
-    ) {
-      if (
-        !part ||
-        typeof part !==
-          "object"
-      ) {
-        continue;
-      }
-
-      const inlineData =
-        (
-          part as {
-            inlineData?: unknown;
-          }
-        ).inlineData;
-
-      if (
-        !inlineData ||
-        typeof inlineData !==
-          "object"
-      ) {
-        continue;
-      }
-
-      const mimeType =
-        (
-          inlineData as {
-            mimeType?: unknown;
-          }
-        ).mimeType;
-
-      const base64 =
-        (
-          inlineData as {
-            data?: unknown;
-          }
-        ).data;
-
-      if (
-        typeof base64 ===
-          "string" &&
-        base64.length > 0
-      ) {
-        return base64;
+  for (const step of response.steps ?? []) {
+    if (step?.type !== "model_output" || !Array.isArray(step.content)) continue;
+    for (const part of step.content) {
+      if (part?.type === "audio" && typeof part.data === "string" && part.data.length > 0) {
+        return part.data;
       }
     }
   }
-
   return null;
 }
 
@@ -791,61 +693,39 @@ async function generateSpeech(
     );
   }
 
-  const endpoint =
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      GEMINI_TTS_MODEL,
-    )}:generateContent`;
+  const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
 
-  const apiResponse =
-    await fetch(
-      endpoint,
-      {
-        method:
-          "POST",
+  const style = [
+    `Use a ${voiceAge}-year-old ${voiceGender === "male" ? "masculine" : voiceGender === "female" ? "feminine" : "gender-neutral"} vocal presentation.`,
+    GEMINI_TTS_STYLE,
+    "Read naturally and clearly. Preserve the transcript exactly.",
+  ].join(" ");
 
-        headers: {
-          "Content-Type":
-            "application/json",
-
-          "x-goog-api-key":
-            GEMINI_API_KEY,
-        },
-
-        body: JSON.stringify({
-          contents: [
-            {
-              role:
-                "user",
-
-              parts: [
-                {
-                  text: [
-                    "Read the following text aloud exactly as written.",
-                    `Use a ${voiceAge}-year-old ${voiceGender === "male" ? "masculine" : voiceGender === "female" ? "feminine" : "gender-neutral"} vocal presentation.`,
-                    `Delivery: ${GEMINI_TTS_STYLE}. Do not add, omit, or translate words.`,
-                    text,
-                  ].join("\\n\\n"),
-                },
-              ],
-            },
-          ],
-
-          generationConfig: {
-            responseModalities: [
-              "AUDIO",
-            ],
-
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: {
-                  voiceName,
-                },
-              },
-            },
-          },
-        }),
+  const apiResponse = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": GEMINI_API_KEY,
+    },
+    body: JSON.stringify({
+      model: GEMINI_TTS_MODEL,
+      input: [{
+        type: "user_input",
+        content: [{
+          type: "text",
+          text,
+          annotations: [{
+            type: "speech_metadata",
+            style,
+          }],
+        }],
+      }],
+      response_format: { type: "audio" },
+      generation_config: {
+        speech_config: [{ voice: voiceName }],
       },
-    );
+    }),
+  });
 
   const raw =
     await apiResponse.text();
