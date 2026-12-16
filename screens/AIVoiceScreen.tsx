@@ -18,10 +18,46 @@ import { useTranslation } from "react-i18next";
 
 import { generateVoice } from "../services/voice";
 
+const GEMINI_VOICES = [
+  { name: "Achernar", description: "Yumshoq" },
+  { name: "Achird", description: "Do‘stona" },
+  { name: "Algenib", description: "Dag‘al tembr" },
+  { name: "Algieba", description: "Mayin" },
+  { name: "Alnilam", description: "Qat’iy" },
+  { name: "Aoede", description: "Yengil" },
+  { name: "Autonoe", description: "Yorqin" },
+  { name: "Callirrhoe", description: "Sokin" },
+  { name: "Charon", description: "Ma’lumot beruvchi" },
+  { name: "Despina", description: "Mayin" },
+  { name: "Enceladus", description: "Nafasli" },
+  { name: "Erinome", description: "Tiniq" },
+  { name: "Fenrir", description: "Hayajonli" },
+  { name: "Gacrux", description: "Yetuk" },
+  { name: "Iapetus", description: "Aniq" },
+  { name: "Kore", description: "Qat’iy" },
+  { name: "Laomedeia", description: "Jo‘shqin" },
+  { name: "Leda", description: "Yosh ohang" },
+  { name: "Orus", description: "Qat’iy" },
+  { name: "Puck", description: "Ko‘tarinki" },
+  { name: "Pulcherrima", description: "Ifodali" },
+  { name: "Rasalgethi", description: "Ma’lumot beruvchi" },
+  { name: "Sadachbia", description: "Jonli" },
+  { name: "Sadaltager", description: "Bilimdon" },
+  { name: "Schedar", description: "Bir maromda" },
+  { name: "Sulafat", description: "Iliq" },
+  { name: "Umbriel", description: "Sokin" },
+  { name: "Vindemiatrix", description: "Muloyim" },
+  { name: "Zephyr", description: "Yorqin" },
+  { name: "Zubenelgenubi", description: "Oddiy" },
+] as const;
+
 export default function AIVoiceScreen() {
   const { t } = useTranslation();
 
   const [text, setText] = useState("");
+  const [voiceName, setVoiceName] = useState<string>("Sulafat");
+  const [voiceGender, setVoiceGender] = useState<"male" | "female" | "neutral">("neutral");
+  const [voiceAge, setVoiceAge] = useState(35);
   const [audioUrl, setAudioUrl] =
     useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -90,7 +126,7 @@ export default function AIVoiceScreen() {
       setAudioUrl(null);
 
       const result =
-        await generateVoice(cleanText);
+        await generateVoice(cleanText, { voiceName, voiceGender, voiceAge });
 
       if (!result.success) {
         Alert.alert(
@@ -179,7 +215,7 @@ export default function AIVoiceScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>
         🎤 {t("aiVoice.title")}
       </Text>
@@ -272,7 +308,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
 
-  input: {
+  contentContainer: { paddingBottom: 48 },\n  sectionTitle: { color: "#E2E8F0", fontSize: 16, fontWeight: "800", marginTop: 22, marginBottom: 10 },\n  voiceGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },\n  voiceOption: { minWidth: "30%", flexGrow: 1, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: "#334155", backgroundColor: "#1E293B" },\n  voiceOptionSelected: { borderColor: "#60A5FA", backgroundColor: "#1D3B65" },\n  voiceName: { color: "#CBD5E1", fontSize: 13, fontWeight: "800" },\n  voiceNameSelected: { color: "#FFFFFF" },\n  voiceDescription: { color: "#94A3B8", fontSize: 11, marginTop: 3 },\n  choiceRow: { flexDirection: "row", gap: 8 },\n  choice: { flex: 1, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: "#334155", alignItems: "center" },\n  choiceSelected: { borderColor: "#60A5FA", backgroundColor: "#1D3B65" },\n  choiceText: { color: "#E2E8F0", fontWeight: "700" },\n  ageRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 28 },\n  ageButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#334155", alignItems: "center", justifyContent: "center" },\n  ageButtonText: { color: "#FFFFFF", fontSize: 24, fontWeight: "700" },\n  ageValue: { color: "#FFFFFF", fontSize: 20, fontWeight: "800" },\n  voiceDisclaimer: { color: "#94A3B8", fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 8 },\n  input: {
     minHeight: 150,
     backgroundColor: "#1E293B",
     borderWidth: 1,
