@@ -2,10 +2,43 @@ import {
   createClient,
 } from "https://esm.sh/@supabase/supabase-js@2";
 
-import {
-  checkRateLimit,
-  rateLimitResponse,
-} from "../_shared/rateLimiter.ts";
+async function checkRateLimit(
+  supabase: any,
+  userId: string,
+  action: string,
+  limit: number,
+  windowSeconds: number,
+): Promise<{ allowed: boolean; remaining: number }> {
+  const { data, error } = await supabase.rpc("check_and_increment_rate_limit", {
+    p_user_id: userId,
+    p_action: action,
+    p_limit: limit,
+    p_window_seconds: windowSeconds,
+  });
+  if (error) {
+    console.error("Rate limiter error:", error);
+    return { allowed: false, remaining: 0 };
+  }
+  const result = Array.isArray(data) ? data[0] : data;
+  return {
+    allowed: Boolean(result?.allowed),
+    remaining: Number(result?.remaining ?? 0),
+  };
+}
+
+function rateLimitResponse(result: { allowed: boolean; remaining: number }): Response {
+  return new Response(JSON.stringify({
+    success: false,
+    error: "Rate limit exceeded. Please try again later.",
+    remaining: result.remaining,
+  }), {
+    status: 429,
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+    },
+  });
+}
 
 const SUPABASE_URL =
   Deno.env.get(
@@ -373,6 +406,19 @@ Deno.serve(
           {
             success: false,
             error: "Paid music generation is disabled until its per-song cost limit is approved and configured.",
+          },
+          503,
+        );
+      }
+
+      if (
+        body.type === "voice" &&
+        Deno.env.get("VOICE_GENERATION_ENABLED") !== "true"
+      ) {
+        return jsonResponse(
+          {
+            success: false,
+            error: "Paid voice generation is disabled until its per-use cost limit is approved and configured.",
           },
           503,
         );
