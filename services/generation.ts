@@ -43,7 +43,7 @@ export interface GenerationResult<T = unknown> {
   error?: string;
 }
 
-function createGenerationId(): string {
+export function createGenerationId(): string {
   if (
     typeof globalThis.crypto?.randomUUID ===
     "function"
