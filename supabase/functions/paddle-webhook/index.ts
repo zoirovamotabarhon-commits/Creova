@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 import { matchesPaddleCoinPrice, PADDLE_COIN_PACKAGES, type PaddleCoinPackage } from "../_shared/coinPackages.ts";
+import { verifyPaddleSignature } from "../_shared/paddleSignature.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("PADDLE_WEBHOOK_SECRET") ?? "";
@@ -34,38 +35,6 @@ function getSecretKey(): string {
   }
 }
 
-function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-async function verifyPaddleSignature(rawBody: string, header: string): Promise<boolean> {
-  const parts = header.split(";").map((part) => part.trim());
-  const timestamp = parts.find((part) => part.startsWith("ts="))?.slice(3);
-  const signatures = parts.filter((part) => part.startsWith("h1=")).map((part) => part.slice(3));
-  if (!timestamp || !/^\d+$/.test(timestamp) || signatures.length === 0) return false;
-
-  // Accept a five-minute timestamp tolerance to accommodate webhook delivery and retries.
-  const ageSeconds = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
-  if (!Number.isSafeInteger(ageSeconds) || ageSeconds > 300) return false;
-
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(WEBHOOK_SECRET),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const digest = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(`${timestamp}:${rawBody}`),
-  );
-  const expected = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  return signatures.some((signature) => constantTimeEqual(signature.toLowerCase(), expected));
-}
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ success: false, error: "Method not allowed." }, 405);
@@ -74,7 +43,7 @@ Deno.serve(async (req) => {
   try {
     const rawBody = await req.text();
     const signature = req.headers.get("Paddle-Signature") ?? "";
-    if (!await verifyPaddleSignature(rawBody, signature)) {
+    if (!await verifyPaddleSignature(rawBody, signature, WEBHOOK_SECRET)) {
       return json({ success: false, error: "Invalid Paddle signature." }, 401);
     }
 
