@@ -22,6 +22,8 @@ import {
   useVideoPlayer,
 } from "expo-video";
 
+import { getVideoCost } from "../services/featureCosts";
+
 import {
   generateVideo,
   getVideoStatus,
@@ -363,6 +365,9 @@ export default function AIVideoScreen() {
         </View>
         <Text style={styles.helper}>
           Hozir ulangan Gemini video modeli bitta klipni 3–15 soniya oralig‘ida yaratadi.
+        </Text>
+        <Text style={styles.helper}>
+          Narxi: {getVideoCost(durationSeconds)} coin · 650 coin / daqiqa. Yakuniy yechim serverda hisoblanadi.
         </Text>
       </View>
 
