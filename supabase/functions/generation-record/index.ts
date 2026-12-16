@@ -346,6 +346,25 @@ Deno.serve(
 
       // Do not debit coins while a paid provider feature is disabled.
       // These gates stay off until the relevant per-use cost limits are approved.
+      // Regular video-generate handles only a single 3–15 second clip.
+      // Long-form requests must use video-studio-enqueue, which charges and queues atomically.
+      if (body.type === "video") {
+        const durationSeconds = Number(metadata.durationSeconds);
+        if (
+          !Number.isInteger(durationSeconds) ||
+          durationSeconds < 3 ||
+          durationSeconds > 15
+        ) {
+          return jsonResponse(
+            {
+              success: false,
+              error: "generation-record accepts only 3–15 second video clips. Use Video Studio enqueue for longer videos.",
+            },
+            400,
+          );
+        }
+      }
+
       if (
         body.type === "music" &&
         Deno.env.get("MUSIC_GENERATION_ENABLED") !== "true"
