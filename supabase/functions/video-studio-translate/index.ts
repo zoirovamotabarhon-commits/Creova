@@ -225,6 +225,57 @@ Deno.serve(async (req) => {
       text: translated[index],
     }));
 
+    // Persist the translated, timestamp-preserving cues into the owning Studio
+    // job so the queue worker can pass them to the final MP4 renderer.
+    const { data: studioJob, error: studioJobError } = await admin
+      .from("video_studio_jobs")
+      .select("id,status,render_manifest")
+      .eq("generation_id", generationId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (studioJobError) throw studioJobError;
+    if (!studioJob) {
+      return json({
+        success: false,
+        error: "Video Studio job not found; translated subtitles were not saved.",
+      }, 404);
+    }
+    if (!["queued", "processing"].includes(String(studioJob.status))) {
+      return json({
+        success: false,
+        error: "Subtitles can only be attached before the render is completed.",
+      }, 409);
+    }
+
+    const existingManifest = studioJob.render_manifest &&
+      typeof studioJob.render_manifest === "object" &&
+      !Array.isArray(studioJob.render_manifest)
+      ? studioJob.render_manifest as Record<string, unknown>
+      : {};
+    const style = body.subtitleStyle &&
+      typeof body.subtitleStyle === "object" &&
+      !Array.isArray(body.subtitleStyle)
+      ? body.subtitleStyle
+      : {};
+    const nextManifest = {
+      ...existingManifest,
+      subtitles: {
+        enabled: true,
+        language: targetLanguage,
+        sourceLanguage,
+        cues: translatedCues,
+        style,
+      },
+    };
+    const { error: saveError } = await admin
+      .from("video_studio_jobs")
+      .update({ render_manifest: nextManifest })
+      .eq("id", studioJob.id)
+      .eq("user_id", user.id)
+      .in("status", ["queued", "processing"]);
+    if (saveError) throw saveError;
+
     return json({
       success: true,
       generationId,
