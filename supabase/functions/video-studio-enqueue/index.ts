@@ -48,6 +48,55 @@ Deno.serve(async (req) => {
     const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
     const duration = Number(body?.targetDurationSeconds);
     const aspect = body?.aspectRatio ?? "16:9";
+    const rawSubtitleSettings = body?.subtitleSettings;
+    const subtitleSettings = rawSubtitleSettings && typeof rawSubtitleSettings === "object" && !Array.isArray(rawSubtitleSettings)
+      ? rawSubtitleSettings as Record<string, unknown>
+      : { enabled: false };
+    const subtitleEnabled = subtitleSettings.enabled === true;
+    const supportedSubtitleLanguages = new Set(["ar", "az", "bg", "bn", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "he", "hi", "hr", "hu", "hy", "id", "it", "ja", "ka", "kk", "ko", "ky", "lt", "lv", "ms", "nl", "no", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "sw", "tg", "th", "tr", "uk", "ur", "uz", "vi", "zh"]);
+    let validatedSubtitleSettings: Record<string, unknown> = {
+      enabled: false,
+      language: "uz",
+      cues: [],
+    };
+
+    if (subtitleEnabled) {
+      const language = typeof subtitleSettings.language === "string" ? subtitleSettings.language.toLowerCase() : "";
+      const cues = subtitleSettings.cues;
+      const style = subtitleSettings.style && typeof subtitleSettings.style === "object" && !Array.isArray(subtitleSettings.style)
+        ? subtitleSettings.style as Record<string, unknown>
+        : {};
+      const position = style.position ?? "bottom";
+      if (!supportedSubtitleLanguages.has(language)) {
+        return json({ success: false, error: "Unsupported subtitle language." }, 400);
+      }
+      if (!["bottom", "top", "center", "custom"].includes(String(position))) {
+        return json({ success: false, error: "Unsupported subtitle position." }, 400);
+      }
+      if (!Array.isArray(cues) || cues.length === 0 || cues.length > 10000) {
+        return json({ success: false, error: "Provide 1–10,000 timed subtitle cues." }, 400);
+      }
+      let previousEnd = 0;
+      for (const item of cues) {
+        if (!item || typeof item !== "object") {
+          return json({ success: false, error: "Invalid subtitle cue." }, 400);
+        }
+        const cue = item as Record<string, unknown>;
+        if (!Number.isInteger(cue.startMs) || !Number.isInteger(cue.endMs) ||
+            Number(cue.startMs) < previousEnd || Number(cue.endMs) <= Number(cue.startMs) ||
+            Number(cue.endMs) > duration * 1000 ||
+            typeof cue.text !== "string" || !cue.text.trim() || cue.text.length > 5000) {
+          return json({ success: false, error: "Subtitle cues must be valid, ordered, non-overlapping and within the video duration." }, 400);
+        }
+        previousEnd = Number(cue.endMs);
+      }
+      validatedSubtitleSettings = {
+        enabled: true,
+        language,
+        cues,
+        style: { position },
+      };
+    }
 
     if (!/^[0-9a-f-]{36}$/i.test(generationId)) {
       return json({ success: false, error: "A valid generationId is required." }, 400);
@@ -108,6 +157,7 @@ Deno.serve(async (req) => {
       p_prompt: prompt,
       p_target_duration_seconds: duration,
       p_aspect_ratio: aspect,
+      p_subtitle_settings: validatedSubtitleSettings,
     });
     if (error) throw error;
 
