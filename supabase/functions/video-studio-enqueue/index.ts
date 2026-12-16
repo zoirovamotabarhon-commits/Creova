@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+import { normalizeVideoSubtitleStyle } from "../_shared/videoSubtitleStyle.ts";
 
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ?? "";
@@ -63,15 +64,17 @@ Deno.serve(async (req) => {
     if (subtitleEnabled) {
       const language = typeof subtitleSettings.language === "string" ? subtitleSettings.language.toLowerCase() : "";
       const cues = subtitleSettings.cues;
-      const style = subtitleSettings.style && typeof subtitleSettings.style === "object" && !Array.isArray(subtitleSettings.style)
-        ? subtitleSettings.style as Record<string, unknown>
-        : {};
-      const position = style.position ?? "bottom";
       if (!supportedSubtitleLanguages.has(language)) {
         return json({ success: false, error: "Unsupported subtitle language." }, 400);
       }
-      if (!["bottom", "top", "center", "custom"].includes(String(position))) {
-        return json({ success: false, error: "Unsupported subtitle position." }, 400);
+      let normalizedStyle;
+      try {
+        normalizedStyle = normalizeVideoSubtitleStyle(subtitleSettings.style);
+      } catch (styleError) {
+        return json({
+          success: false,
+          error: styleError instanceof Error ? styleError.message : "Invalid subtitle style.",
+        }, 400);
       }
       if (!Array.isArray(cues) || cues.length === 0 || cues.length > 10000) {
         return json({ success: false, error: "Provide 1–10,000 timed subtitle cues." }, 400);
@@ -94,7 +97,7 @@ Deno.serve(async (req) => {
         enabled: true,
         language,
         cues,
-        style: { position },
+        style: normalizedStyle,
       };
     }
 
