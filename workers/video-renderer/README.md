@@ -29,7 +29,7 @@ The unit tests cover the 15-minute/60-clip manifest, maximum duration, clip cove
 docker build -t creova-video-renderer .
 ```
 
-The container includes Node 22, FFmpeg and DejaVu fonts. It renders supplied clips; it does not itself generate the 120 source clips or transcribe audio.
+The container includes Node 22, FFmpeg and DejaVu fonts. It renders supplied clips; it does not itself generate the source clips or transcribe audio.
 
 ## HTTP worker contract
 
@@ -48,7 +48,7 @@ Never put the service-role key or renderer secret in the mobile app, source code
 
 The durable queue schema is in `supabase/migrations/20261129_video_studio_jobs.sql`. The additive `supabase/migrations/20261206_video_studio_max_duration_15_minutes.sql` migration caps jobs at 900 seconds and 60 clips. It defines parent jobs, per-clip state, owner-scoped client reads, atomic job leasing and worker heartbeats. The additive `supabase/migrations/20261130_video_studio_queue_recovery.sql` adds per-clip leases, a service-role-only clip claim RPC, and a service-role-only reaper that marks exhausted jobs and generation records failed. The live database migration was applied and its schema/privileges were verified.
 
-The `videos` bucket is private and allows MP4 only. The live project was checked on 2026-11-30: its bucket-level upload limit is currently **200 MiB**, not 5 GiB. The attempted SQL change to 5 GiB was rejected by Supabase because the database role does not own `storage.buckets`. The migration `20261129_video_studio_storage_limit.sql` is therefore not proof that the live limit changed. The project-wide Storage upload cap may also be lower. Increase both limits in the Supabase Dashboard, if the plan permits, before relying on exports larger than 200 MiB. Until then, large exports can fail during upload.
+The `videos` bucket is private and accepts MP4 and WebM source files. The live project was checked on 2026-11-30: its bucket-level upload limit is currently **200 MiB**, not 5 GiB. The attempted SQL change to 5 GiB was rejected by Supabase because the database role does not own `storage.buckets`. The migration `20261129_video_studio_storage_limit.sql` is therefore not proof that the live limit changed. The project-wide Storage upload cap may also be lower. Increase both limits in the Supabase Dashboard, if the plan permits, before relying on exports larger than 200 MiB. Until then, large exports can fail during upload.
 
 ## Translation and transcription
 
@@ -82,10 +82,10 @@ The script creates a dedicated runtime service account and grants it access only
 
 ## Remaining production work
 
-The queue, clip dispatcher and renderer source are now connected in code. The deployed `video-studio-worker` advances one clip per invocation, persists Gemini interaction IDs, retries failed clips, refunds exhausted failed jobs, and hands completed clip manifests to the renderer. Production is still not end-to-end active: the worker secret and provider/renderer secrets are not configured here, no recurring scheduler invokes it, Cloud Run is not deployed, and no live 15-minute render or Android device test has passed. The app UI still exposes short clips. Paid generation remains disabled until a per-video cost cap is explicitly approved.
+The queue, clip dispatcher and renderer source are connected in code. The deployed `video-studio-worker` advances one clip per invocation, persists Gemini interaction IDs, retries failed clips, refunds exhausted failed jobs, and hands completed clip manifests to the renderer. The mobile app now offers 3–15 second clips and 1–15 minute long-form durations; long-form requests use the atomic billed enqueue RPC. Pricing is 650 coins per minute (rounded up per second), enforced by the database rather than trusted client input. Production is still not end-to-end active: worker/provider/renderer secrets and the recurring scheduler still need configuration, Cloud Run is not deployed, and no live render or Android device test has passed. Paid generation remains fail-closed until the user separately authorizes activation after the renderer and scheduler are verified.
 
 ## Queue dispatcher and recovery
 
 The internal `video-studio-worker` Edge Function is the queue dispatcher. It claims one clip at a time through the service-role-only `claim_video_studio_clip` RPC, submits/polls Gemini background interactions, stores each completed source clip under the user's private `videos/{userId}/{generationId}/clips/` prefix, retries transient failures up to each clip's `max_attempts`, and hands a complete signed-URL manifest to the renderer. Failed jobs close the generation and issue an idempotency-checked coin refund.
 
-The function is intentionally fail-closed. It requires `VIDEO_STUDIO_WORKER_SECRET`, `VIDEO_STUDIO_ENABLED=true`, `GEMINI_API_KEY`, `VIDEO_RENDERER_URL`, and `VIDEO_RENDERER_SECRET`. Invoke it with POST and the `x-video-studio-worker-secret` header. One invocation advances at most one clip or one render handoff; a trusted scheduler must invoke it repeatedly until the queue is empty. **Do not set `VIDEO_STUDIO_ENABLED=true` until the user approves the per-video provider cost cap.** Cloud Scheduler/Cloud Run scheduling and a live end-to-end render remain deployment steps; this source commit alone does not activate paid generation.
+The function is intentionally fail-closed. It requires `VIDEO_STUDIO_WORKER_SECRET`, `VIDEO_STUDIO_ENABLED=true`, `GEMINI_API_KEY`, `VIDEO_RENDERER_URL`, and `VIDEO_RENDERER_SECRET`. Invoke it with POST and the `x-video-studio-worker-secret` header. One invocation advances at most one clip or one render handoff; a trusted scheduler must invoke it repeatedly until the queue is empty. **Do not set `VIDEO_STUDIO_ENABLED=true` until the renderer, scheduler, provider secrets and budget alerts are verified and the user explicitly authorizes paid generation.** The 650-coins-per-minute price has been approved in code, but that does not authorize starting billable provider requests.
