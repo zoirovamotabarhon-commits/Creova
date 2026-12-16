@@ -8,7 +8,8 @@ export const FEATURE_COSTS: Readonly<
   chat: 1,
   code: 2,
   image: 5,
-  video: 15,
+  // Default video price is the one-minute base; actual charges are duration-based server-side.
+  video: 650,
   music: 10,
   voice: 5,
   // Image analysis is free; plan quotas are enforced by vision-analyze.
@@ -30,4 +31,14 @@ export function hasEnoughCoins(
     balance >=
       getFeatureCost(type)
   );
+}
+
+
+export const VIDEO_COIN_PRICE_PER_MINUTE = 650;
+
+export function getVideoCost(durationSeconds: number): number {
+  if (!Number.isInteger(durationSeconds) || durationSeconds < 1 || durationSeconds > 900) {
+    return 0;
+  }
+  return Math.ceil((durationSeconds * VIDEO_COIN_PRICE_PER_MINUTE) / 60);
 }
