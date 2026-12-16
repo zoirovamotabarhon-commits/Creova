@@ -58,8 +58,8 @@ Deno.serve(async (req) => {
     if (!Number.isInteger(duration) || duration < 3 || duration > 900) {
       return json({ success: false, error: "Video duration must be between 3 and 900 seconds." }, 400);
     }
-    if (aspect !== "16:9" && aspect !== "9:16" && aspect !== "1:1") {
-      return json({ success: false, error: "Aspect ratio must be 16:9, 9:16 or 1:1." }, 400);
+    if (aspect !== "16:9" && aspect !== "9:16") {
+      return json({ success: false, error: "Gemini video generation supports 16:9 or 9:16 aspect ratios." }, 400);
     }
 
     // A retry with the same generation ID returns the original job instead of charging twice.
