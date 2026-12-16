@@ -493,15 +493,16 @@ const GEMINI_TTS_MODEL =
   Deno.env.get("GEMINI_TTS_MODEL") ??
   "gemini-3.8-flash-tts";
 
-// Female assistant voice ("Sulafat" is Warm). To get a custom persona (for example a warm,
-// friendly young woman) create it in Google AI Studio -> Voice design and put its
-// voice_... id into the GEMINI_TTS_VOICE secret.
-const GEMINI_TTS_VOICE =
-  Deno.env.get("GEMINI_TTS_VOICE") ?? "Sulafat";
-
-// Turn-level delivery. Do not put age or gender here: those come from the voice itself.
-const GEMINI_TTS_STYLE =
-  Deno.env.get("GEMINI_TTS_STYLE") ?? "warm, friendly and calm";
+// Gemini 3.8 Flash TTS prebuilt studio voice allowlist.
+const GEMINI_TTS_VOICES = new Set([
+  "Achernar", "Achird", "Algenib", "Algieba", "Alnilam", "Aoede", "Autonoe",
+  "Callirrhoe", "Charon", "Despina", "Enceladus", "Erinome", "Fenrir", "Gacrux",
+  "Iapetus", "Kore", "Laomedeia", "Leda", "Orus", "Puck", "Pulcherrima",
+  "Rasalgethi", "Sadachbia", "Sadaltager", "Schedar", "Sulafat", "Umbriel",
+  "Vindemiatrix", "Zephyr", "Zubenelgenubi",
+]);
+const DEFAULT_TTS_VOICE = "Sulafat";
+const GEMINI_TTS_STYLE = Deno.env.get("GEMINI_TTS_STYLE") ?? "natural, clear and expressive";
 
 const SUPABASE_URL =
   Deno.env.get("SUPABASE_URL") ?? "";
@@ -813,11 +814,12 @@ async function generateSpeech(
 
               parts: [
                 {
-                  text,
-                  // speech_metadata exists only in the Gemini 3.8 TTS API
-                  ...(GEMINI_TTS_MODEL.startsWith("gemini-3.8") && GEMINI_TTS_STYLE
-                    ? { speech_metadata: { style: GEMINI_TTS_STYLE } }
-                    : {}),
+                  text: [
+                    "Read the following text aloud exactly as written.",
+                    `Use a ${voiceAge}-year-old ${voiceGender === "male" ? "masculine" : voiceGender === "female" ? "feminine" : "gender-neutral"} vocal presentation.`,
+                    `Delivery: ${GEMINI_TTS_STYLE}. Do not add, omit, or translate words.`,
+                    text,
+                  ].join("\\n\\n"),
                 },
               ],
             },
@@ -830,8 +832,9 @@ async function generateSpeech(
 
             speechConfig: {
               voiceConfig: {
-                voice:
-                  GEMINI_TTS_VOICE,
+                prebuiltVoiceConfig: {
+                  voiceName,
+                },
               },
             },
           },
