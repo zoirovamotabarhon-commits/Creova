@@ -1,6 +1,8 @@
 import { invokeEdgeFunction } from "./edgeFunctions";
+import { supabase } from "./supabase";
 import {
   createGeneration,
+  createGenerationId,
   getGeneration,
   recoverGeneration,
 } from "./generation";
@@ -38,15 +40,15 @@ function validateOptions(options: VideoOptions) {
   if (
     !Number.isInteger(durationSeconds) ||
     durationSeconds < 3 ||
-    durationSeconds > 15
+    durationSeconds > 900
   ) {
     throw new Error(
-      "Hozirgi video modeli bitta klipni 3–15 soniya oralig‘ida yaratadi.",
+      "Video davomiyligi 3 soniyadan 15 daqiqagacha bo‘lishi kerak.",
     );
   }
 
   if (aspectRatio !== "16:9" && aspectRatio !== "9:16") {
-    throw new Error("Qisqa video formati 16:9 yoki 9:16 bo‘lishi kerak.");
+    throw new Error("Video formati 16:9 yoki 9:16 bo‘lishi kerak.");
   }
 
   return { durationSeconds, aspectRatio };
@@ -76,6 +78,62 @@ export async function generateVideo(
         error instanceof Error
           ? error.message
           : "Video settings are invalid.",
+    };
+  }
+
+  if (normalizedOptions.durationSeconds > 15) {
+    const generationId = createGenerationId();
+    const { data, error } = await invokeEdgeFunction<{
+      success: boolean;
+      generationId?: string;
+      jobId?: string;
+      status?: string;
+      plannedClipCount?: number;
+      targetDurationSeconds?: number;
+      coinCost?: number;
+      error?: string;
+    }>("video-studio-enqueue", {
+      body: {
+        generationId,
+        prompt: cleanPrompt,
+        targetDurationSeconds: normalizedOptions.durationSeconds,
+        aspectRatio: normalizedOptions.aspectRatio,
+      },
+    });
+
+    if (error || !data?.success) {
+      // Recover an enqueue whose response was lost after the atomic database commit.
+      const recovered = await getGeneration(generationId);
+      const recoveredMetadata = recovered.data?.metadata ?? {};
+      if (
+        recovered.success &&
+        typeof recoveredMetadata.videoStudioJobId === "string"
+      ) {
+        return {
+          success: true,
+          generationId,
+          videoId: generationId,
+          status: recovered.data?.status ?? "queued",
+          progress: 0,
+          durationSeconds: normalizedOptions.durationSeconds,
+          aspectRatio: normalizedOptions.aspectRatio,
+        };
+      }
+      return {
+        success: false,
+        generationId,
+        error: error?.message ?? data?.error ?? "Video Studio job could not be queued.",
+      };
+    }
+
+    return {
+      success: true,
+      generationId,
+      videoId: generationId,
+      status: data.status ?? "queued",
+      progress: 0,
+      durationSeconds: data.targetDurationSeconds ?? normalizedOptions.durationSeconds,
+      aspectRatio: normalizedOptions.aspectRatio,
     };
   }
 
@@ -190,6 +248,44 @@ export async function getVideoStatus(
   }
 
   const metadata = generation.data.metadata ?? {};
+  const studioJobId =
+    typeof metadata.videoStudioJobId === "string"
+      ? metadata.videoStudioJobId
+      : undefined;
+
+  if (studioJobId) {
+    const { data: job } = await supabase
+      .from("video_studio_jobs")
+      .select("status,completed_clip_count,planned_clip_count,target_duration_seconds,aspect_ratio")
+      .eq("id", studioJobId)
+      .eq("user_id", generation.data.userId)
+      .maybeSingle();
+
+    const status = job?.status ?? generation.data.status;
+    if (status === "failed" || status === "cancelled") {
+      await recoverGeneration(generationId);
+    }
+    const planned = Number(job?.planned_clip_count ?? metadata.plannedClipCount ?? 0);
+    const completed = Number(job?.completed_clip_count ?? 0);
+    const progress = status === "completed"
+      ? 100
+      : planned > 0
+        ? Math.min(95, Math.round((completed / planned) * 95))
+        : 0;
+
+    return {
+      success: true,
+      generationId,
+      videoId: generationId,
+      videoUrl: generation.data.resultUrl ?? undefined,
+      status,
+      progress,
+      durationSeconds: Number(job?.target_duration_seconds ?? metadata.targetDurationSeconds ?? metadata.durationSeconds ?? 0),
+      aspectRatio: (job?.aspect_ratio ?? metadata.aspectRatio) as VideoAspectRatio | undefined,
+      error: generation.data.errorMessage ?? undefined,
+    };
+  }
+
   const storedInteractionId =
     typeof metadata.interactionId === "string"
       ? metadata.interactionId
