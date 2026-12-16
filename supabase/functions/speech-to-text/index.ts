@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
     const encoded = btoa(binary);
     const prompt = [
       "Transcribe the supplied audio verbatim and align each spoken phrase to the audio timeline.",
-      "Return one JSON object only, without markdown, with this exact shape: {\\"transcript\\": string, \\"cues\\": [{\\"startMs\\": integer, \\"endMs\\": integer, \\"text\\": string}]}",
+      'Return one JSON object only, without markdown, with this exact shape: {"transcript": string, "cues": [{"startMs": integer, "endMs": integer, "text": string}]}',
       "Cue times must be milliseconds from the start of the supplied audio. Cues must be chronological, non-overlapping, and cover spoken phrases without adding invented speech.",
       "Keep each cue short enough for readable subtitles (normally 2–8 seconds). Do not create cues for silence.",
       language ? "Audio language: " + language + ". Preserve the original language." : "Detect the spoken language automatically.",
