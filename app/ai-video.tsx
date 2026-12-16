@@ -50,6 +50,7 @@ const ASPECT_RATIOS: {
 }[] = [
   { label: "16:9 · Gorizontal", value: "16:9" },
   { label: "9:16 · Vertikal", value: "9:16" },
+  { label: "1:1 · Kvadrat (sinov)", value: "1:1" },
 ];
 
 function normalizeProgress(value: unknown): number {
@@ -242,6 +243,14 @@ export default function AIVideoScreen() {
   const handleGenerate = async () => {
     const cleanPrompt = prompt.trim();
 
+    if (aspectRatio === "1:1") {
+      Alert.alert(
+        "1:1 format sinov rejimida",
+        "Kvadrat format interfeysga qo‘shildi, ammo hozirgi Gemini video modeli faqat 16:9 va 9:16 eksportini qo‘llaydi. 1:1 tanlanganda coin yechilmaydi va so‘rov yuborilmaydi.",
+      );
+      return;
+    }
+
     if (!cleanPrompt) {
       Alert.alert("CREOVA", "Video uchun prompt kiriting.");
       return;
@@ -429,6 +438,11 @@ export default function AIVideoScreen() {
             </Pressable>
           );
         })}
+        {aspectRatio === "1:1" && (
+          <Text style={styles.helper}>
+            1:1 interfeysda tanlanadi, lekin Gemini eksporti hozircha 16:9 va 9:16 bilan cheklangan. Sinov rejimida coin sarflanmaydi.
+          </Text>
+        )}
       </View>
 
       <Pressable
