@@ -101,12 +101,18 @@ export function validateRenderManifest(manifest) {
     if (!Array.isArray(subtitles.cues) || subtitles.cues.length > 10000) {
       throw new Error("Subtitle cues must be an array of at most 10000 items.");
     }
+    if (subtitles.cues.length > 10000) {
+      throw new Error("Subtitle cues must be an array of at most 10000 items.");
+    }
+    let previousCueEndMs = 0;
     for (const cue of subtitles.cues) {
-      if (!Number.isFinite(cue.startMs) || !Number.isFinite(cue.endMs) ||
-          cue.startMs < 0 || cue.endMs <= cue.startMs ||
-          typeof cue.text !== "string" || !cue.text.trim()) {
-        throw new Error("A subtitle cue has invalid timing or text.");
+      if (!Number.isInteger(cue.startMs) || !Number.isInteger(cue.endMs) ||
+          cue.startMs < previousCueEndMs || cue.endMs <= cue.startMs ||
+          cue.endMs > duration * 1000 ||
+          typeof cue.text !== "string" || !cue.text.trim() || cue.text.length > 5000) {
+        throw new Error("A subtitle cue has invalid, overlapping, or out-of-range timing or text.");
       }
+      previousCueEndMs = cue.endMs;
     }
   }
 
