@@ -23,6 +23,7 @@ const FEATURE_ROUTES: Record<
   "AI Music": "/ai-music",
   "AI Voice": "/ai-voice",
   "AI Code": "/ai-code",
+  "AI Vision": "/ai-vision",
 };
 
 export default function DashboardScreen() {
@@ -84,6 +85,15 @@ export default function DashboardScreen() {
           style={styles.profileButtonText}
         >
           Профиль
+        </Text>
+      </Pressable>
+
+      <Pressable
+        style={styles.coinShopButton}
+        onPress={() => router.push("/coin-shop")}
+      >
+        <Text style={styles.coinShopButtonText}>
+          Coin sotib olish
         </Text>
       </Pressable>
 
@@ -191,6 +201,21 @@ const styles = StyleSheet.create({
   },
 
   profileButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+
+  coinShopButton: {
+    height: 50,
+    backgroundColor: "#0F766E",
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 12,
+  },
+
+  coinShopButtonText: {
     color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "700",
