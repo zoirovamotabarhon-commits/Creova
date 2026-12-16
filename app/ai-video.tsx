@@ -174,6 +174,7 @@ export default function AIVideoScreen() {
         if (nextStatus === "completed") {
           stopPolling();
           setLoading(false);
+          setPendingGenerationId(null);
 
           if (result.videoUrl) {
             Alert.alert("CREOVA", "Video tayyor bo‘ldi.");
@@ -189,6 +190,7 @@ export default function AIVideoScreen() {
         if (nextStatus === "failed" || nextStatus === "cancelled") {
           stopPolling();
           setLoading(false);
+          setPendingGenerationId(null);
           Alert.alert(
             "Video yaratilmadi",
             result.error ?? "Video yaratish muvaffaqiyatsiz tugadi.",
@@ -279,7 +281,6 @@ export default function AIVideoScreen() {
         return;
       }
 
-      setPendingGenerationId(null);
       setGenerationId(result.generationId);
       setVideoId(result.videoId);
       setStatus(result.status ?? "processing");
