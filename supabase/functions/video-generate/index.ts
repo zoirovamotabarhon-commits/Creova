@@ -351,6 +351,7 @@ async function ensureVideoBucket() {
 }
 
 async function saveVideo(
+  userId: string,
   generationId: string,
   interactionId: string,
   videoBase64: string,
@@ -370,7 +371,7 @@ async function saveVideo(
   await ensureVideoBucket();
 
   const extension = normalizedMime === "video/webm" ? "webm" : "mp4";
-  const storagePath = generationId + "." + extension;
+  const storagePath = userId + "/" + generationId + "." + extension;
 
   const { error: uploadError } = await admin()
     .storage
@@ -700,6 +701,7 @@ Deno.serve(async (req) => {
       }
 
       const saved = await saveVideo(
+        userId,
         generationId,
         interactionId,
         videoContent.base64,
