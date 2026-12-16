@@ -232,6 +232,7 @@ export async function createGeneration(
     string,
     unknown
   > = {},
+  requestedGenerationId?: string,
 ): Promise<
   GenerationResult<GenerationRecord>
 > {
@@ -287,7 +288,14 @@ export async function createGeneration(
   }
 
   const generationId =
-    createGenerationId();
+    requestedGenerationId?.trim() || createGenerationId();
+
+  if (!/^[0-9a-f-]{36}$/i.test(generationId)) {
+    return {
+      success: false,
+      error: "Invalid generation ID.",
+    };
+  }
 
   const {
     data,
