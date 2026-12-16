@@ -224,6 +224,36 @@ export default function AIVoiceScreen() {
         {t("aiVoice.subtitle")}
       </Text>
 
+      <Text style={styles.sectionTitle}>Ovoz tanlash · 30 ta Gemini ovozi</Text>
+      <View style={styles.voiceGrid}>
+        {GEMINI_VOICES.map((voice) => {
+          const selected = voiceName === voice.name;
+          return (
+            <Pressable key={voice.name} disabled={loading} onPress={() => setVoiceName(voice.name)} style={[styles.voiceOption, selected && styles.voiceOptionSelected]}>
+              <Text style={[styles.voiceName, selected && styles.voiceNameSelected]}>{voice.name}</Text>
+              <Text style={styles.voiceDescription}>{voice.description}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Text style={styles.sectionTitle}>Ovoz xarakteri</Text>
+      <View style={styles.choiceRow}>
+        {([{ value: "male", label: "Erkakcha" }, { value: "female", label: "Ayolcha" }, { value: "neutral", label: "Farqi yo‘q" }] as const).map((option) => (
+          <Pressable key={option.value} disabled={loading} onPress={() => setVoiceGender(option.value)} style={[styles.choice, voiceGender === option.value && styles.choiceSelected]}>
+            <Text style={styles.choiceText}>{option.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <Text style={styles.sectionTitle}>Taxminiy ovoz yoshi: {voiceAge} yosh</Text>
+      <View style={styles.ageRow}>
+        <Pressable disabled={loading || voiceAge <= 5} onPress={() => setVoiceAge((age) => Math.max(5, age - 5))} style={styles.ageButton}><Text style={styles.ageButtonText}>−</Text></Pressable>
+        <Text style={styles.ageValue}>{voiceAge}</Text>
+        <Pressable disabled={loading || voiceAge >= 90} onPress={() => setVoiceAge((age) => Math.min(90, age + 5))} style={styles.ageButton}><Text style={styles.ageButtonText}>+</Text></Pressable>
+      </View>
+      <Text style={styles.voiceDisclaimer}>Yosh va erkak/ayol xarakteri Gemini’ga beriladigan uslub ko‘rsatmasidir. Natija tanlangan tayyor ovozning tabiiy tembriga ham bog‘liq; aniq yosh yoki jins kafolatlanmaydi.</Text>
+
       <TextInput
         style={styles.input}
         placeholder={t("aiVoice.textPlaceholder")}
@@ -281,7 +311,7 @@ export default function AIVoiceScreen() {
           </Pressable>
         </View>
       )}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -308,7 +338,24 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
 
-  contentContainer: { paddingBottom: 48 },\n  sectionTitle: { color: "#E2E8F0", fontSize: 16, fontWeight: "800", marginTop: 22, marginBottom: 10 },\n  voiceGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },\n  voiceOption: { minWidth: "30%", flexGrow: 1, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: "#334155", backgroundColor: "#1E293B" },\n  voiceOptionSelected: { borderColor: "#60A5FA", backgroundColor: "#1D3B65" },\n  voiceName: { color: "#CBD5E1", fontSize: 13, fontWeight: "800" },\n  voiceNameSelected: { color: "#FFFFFF" },\n  voiceDescription: { color: "#94A3B8", fontSize: 11, marginTop: 3 },\n  choiceRow: { flexDirection: "row", gap: 8 },\n  choice: { flex: 1, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: "#334155", alignItems: "center" },\n  choiceSelected: { borderColor: "#60A5FA", backgroundColor: "#1D3B65" },\n  choiceText: { color: "#E2E8F0", fontWeight: "700" },\n  ageRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 28 },\n  ageButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#334155", alignItems: "center", justifyContent: "center" },\n  ageButtonText: { color: "#FFFFFF", fontSize: 24, fontWeight: "700" },\n  ageValue: { color: "#FFFFFF", fontSize: 20, fontWeight: "800" },\n  voiceDisclaimer: { color: "#94A3B8", fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 8 },\n  input: {
+  contentContainer: { paddingBottom: 48 },
+  sectionTitle: { color: "#E2E8F0", fontSize: 16, fontWeight: "800", marginTop: 22, marginBottom: 10 },
+  voiceGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  voiceOption: { minWidth: "30%", flexGrow: 1, padding: 10, borderRadius: 10, borderWidth: 1, borderColor: "#334155", backgroundColor: "#1E293B" },
+  voiceOptionSelected: { borderColor: "#60A5FA", backgroundColor: "#1D3B65" },
+  voiceName: { color: "#CBD5E1", fontSize: 13, fontWeight: "800" },
+  voiceNameSelected: { color: "#FFFFFF" },
+  voiceDescription: { color: "#94A3B8", fontSize: 11, marginTop: 3 },
+  choiceRow: { flexDirection: "row", gap: 8 },
+  choice: { flex: 1, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: "#334155", alignItems: "center" },
+  choiceSelected: { borderColor: "#60A5FA", backgroundColor: "#1D3B65" },
+  choiceText: { color: "#E2E8F0", fontWeight: "700" },
+  ageRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 28 },
+  ageButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#334155", alignItems: "center", justifyContent: "center" },
+  ageButtonText: { color: "#FFFFFF", fontSize: 24, fontWeight: "700" },
+  ageValue: { color: "#FFFFFF", fontSize: 20, fontWeight: "800" },
+  voiceDisclaimer: { color: "#94A3B8", fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 8 },
+  input: {
     minHeight: 150,
     backgroundColor: "#1E293B",
     borderWidth: 1,
