@@ -340,7 +340,7 @@ Deno.serve(async (req: Request) => {
       return reply({ success: false, error: "Worker authentication is unavailable." }, 503);
     }
     if (secretValid !== true) return reply({ success: false, error: "Unauthorized." }, 401);
-    if (!ENABLED) return reply({ success: false, error: "Video Studio worker is disabled. Paid generation has not started." }, 503);
+    if (!ENABLED) return reply({ success: true, state: "disabled", message: "Video Studio worker is safely idle. Paid generation has not started." }, 200);
     const result = await tick();
     return reply({ success: true, ...result });
   } catch (error) {
