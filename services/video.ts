@@ -7,7 +7,7 @@ import {
   recoverGeneration,
 } from "./generation";
 
-export type VideoAspectRatio = "16:9" | "9:16";
+export type VideoAspectRatio = "16:9" | "9:16" | "1:1";
 
 export interface VideoOptions {
   durationSeconds?: number;
@@ -46,6 +46,10 @@ function validateOptions(options: VideoOptions) {
     throw new Error(
       "Video davomiyligi 3 soniyadan 15 daqiqagacha bo‘lishi kerak.",
     );
+  }
+
+  if (aspectRatio === "1:1") {
+    throw new Error("1:1 kvadrat format interfeysda mavjud, ammo hozirgi video provayder eksportni faqat 16:9 va 9:16 formatlarda qo‘llaydi.");
   }
 
   if (aspectRatio !== "16:9" && aspectRatio !== "9:16") {
