@@ -107,7 +107,7 @@ export function validateRenderManifest(manifest) {
           cue.startMs < previousCueEndMs || cue.endMs <= cue.startMs ||
           cue.endMs > duration * 1000 ||
           typeof cue.text !== "string" || !cue.text.trim() || cue.text.length > 5000) {
-        throw new Error("A subtitle cue has invalid timing, overlaps another cue, or is outside the render duration.");
+        throw new Error("A subtitle cue has invalid timing, overlapping cues, or out-of-range timing or text.");
       }
       previousCueEndMs = cue.endMs;
     }
