@@ -160,7 +160,9 @@ export default function AIVideoScreen() {
         if (!result.success) {
           stopPolling();
           setLoading(false);
-          setStatus(result.status ?? "failed");
+          // A status request can fail because of a temporary network issue.
+          // Keep the last known state so the user can retry without generating
+          // another job or charging coins again.
 
           Alert.alert(
             "Video xatosi",
@@ -351,6 +353,15 @@ export default function AIVideoScreen() {
           ? error.message
           : "Video yaratishda kutilmagan xatolik yuz berdi.",
       );
+    }
+  };
+
+  const handleRetryStatus = async () => {
+    if (!generationId || !videoId || loading) return;
+    setLoading(true);
+    const finished = await checkVideoStatus(generationId, videoId);
+    if (!finished && mountedRef.current) {
+      scheduleNextCheck(generationId, videoId);
     }
   };
 
@@ -653,6 +664,16 @@ export default function AIVideoScreen() {
             </Pressable>
           )}
 
+          {status !== "completed" && status !== "failed" && status !== "cancelled" && !loading && generationId && videoId && (
+            <Pressable
+              accessibilityRole="button"
+              style={styles.retryButton}
+              onPress={() => void handleRetryStatus()}
+            >
+              <Text style={styles.downloadButtonText}>Holatni qayta tekshirish</Text>
+            </Pressable>
+          )}
+
           <Text style={styles.videoId} numberOfLines={2}>
             Generation ID: {generationId ?? videoId}
           </Text>
@@ -890,6 +911,15 @@ const styles = StyleSheet.create({
   video: {
     width: "100%",
     height: 240,
+  },
+  retryButton: {
+    marginTop: 12,
+    minHeight: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#4566B5",
+    alignItems: "center",
+    justifyContent: "center",
   },
   downloadButton: {
     marginTop: 12,
