@@ -15,7 +15,7 @@ export interface VoiceResponse {
 }
 
 const DEFAULT_VOICE = "Sulafat";
-const DEFAULT_GENDER: VoiceOptions["voiceGender"] = "neutral";
+const DEFAULT_GENDER: NonNullable<VoiceOptions["voiceGender"]> = "neutral";
 const DEFAULT_AGE = 35;
 
 export async function generateVoice(
