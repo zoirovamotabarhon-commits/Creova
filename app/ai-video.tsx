@@ -85,6 +85,9 @@ export default function AIVideoScreen() {
   const [subtitlesEnabled, setSubtitlesEnabled] = useState(false);
   const [subtitleLanguage, setSubtitleLanguage] = useState<VideoSubtitleLanguage>("uz");
   const [subtitlePosition, setSubtitlePosition] = useState<SubtitlePosition>("bottom");
+  const [subtitleFontSize, setSubtitleFontSize] = useState(42);
+  const [subtitleTextColor, setSubtitleTextColor] = useState("#FFFFFF");
+  const [subtitleBackgroundOpacity, setSubtitleBackgroundOpacity] = useState(0.55);
   const [subtitleSrt, setSubtitleSrt] = useState("");
 
   const mountedRef = useRef(true);
@@ -254,7 +257,13 @@ export default function AIVideoScreen() {
           enabled: true;
           language: VideoSubtitleLanguage;
           cues: ReturnType<typeof parseSrtSubtitles>;
-          style: { position: SubtitlePosition };
+          style: {
+            position: SubtitlePosition;
+            fontSize: number;
+            textColor: string;
+            backgroundColor: string;
+            backgroundOpacity: number;
+          };
         }
       | undefined;
 
@@ -269,7 +278,13 @@ export default function AIVideoScreen() {
           enabled: true,
           language: subtitleLanguage,
           cues,
-          style: { position: subtitlePosition },
+          style: {
+            position: subtitlePosition,
+            fontSize: subtitleFontSize,
+            textColor: subtitleTextColor,
+            backgroundColor: "#000000",
+            backgroundOpacity: subtitleBackgroundOpacity,
+          },
         };
       } catch (error) {
         Alert.alert(
@@ -562,6 +577,78 @@ export default function AIVideoScreen() {
                       style={[styles.durationOption, subtitlePosition === position && styles.optionSelected]}
                     >
                       <Text style={[styles.optionText, subtitlePosition === position && styles.optionTextSelected]}>
+                        {label}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <Text style={styles.subtitleLabel}>Shrift o‘lchami: {subtitleFontSize}</Text>
+                <View style={styles.optionRow}>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={loading || subtitleFontSize <= 24}
+                    onPress={() => {
+                      setSubtitleFontSize((size) => Math.max(24, size - 2));
+                      setPendingGenerationId(null);
+                    }}
+                    style={styles.durationOption}
+                  >
+                    <Text style={styles.optionText}>A−</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={loading || subtitleFontSize >= 72}
+                    onPress={() => {
+                      setSubtitleFontSize((size) => Math.min(72, size + 2));
+                      setPendingGenerationId(null);
+                    }}
+                    style={styles.durationOption}
+                  >
+                    <Text style={styles.optionText}>A+</Text>
+                  </Pressable>
+                </View>
+                <Text style={styles.subtitleLabel}>Matn rangi</Text>
+                <View style={styles.optionRow}>
+                  {([
+                    ["#FFFFFF", "Oq"],
+                    ["#FFFF00", "Sariq"],
+                  ] as const).map(([color, label]) => (
+                    <Pressable
+                      key={color}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: subtitleTextColor === color }}
+                      disabled={loading}
+                      onPress={() => {
+                        setSubtitleTextColor(color);
+                        setPendingGenerationId(null);
+                      }}
+                      style={[styles.durationOption, subtitleTextColor === color && styles.optionSelected]}
+                    >
+                      <Text style={[styles.optionText, subtitleTextColor === color && styles.optionTextSelected]}>
+                        {label}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <Text style={styles.subtitleLabel}>Orqa fon shaffofligi: {Math.round(subtitleBackgroundOpacity * 100)}%</Text>
+                <View style={styles.optionRow}>
+                  {([
+                    [0.35, "Yengil"],
+                    [0.55, "O‘rtacha"],
+                    [0.75, "To‘q"],
+                  ] as const).map(([opacity, label]) => (
+                    <Pressable
+                      key={opacity}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: subtitleBackgroundOpacity === opacity }}
+                      disabled={loading}
+                      onPress={() => {
+                        setSubtitleBackgroundOpacity(opacity);
+                        setPendingGenerationId(null);
+                      }}
+                      style={[styles.durationOption, subtitleBackgroundOpacity === opacity && styles.optionSelected]}
+                    >
+                      <Text style={[styles.optionText, subtitleBackgroundOpacity === opacity && styles.optionTextSelected]}>
                         {label}
                       </Text>
                     </Pressable>
