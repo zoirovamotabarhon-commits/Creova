@@ -65,22 +65,22 @@ describe("Video Studio subtitle helpers", () => {
   });
   it("parses numbered SRT cues and preserves multiline text", () => {
     const cues = parseSrtSubtitles(
-      "1\\n00:00:00,000 --> 00:00:01,500\\nSalom\\nCREOVA\\n\\n2\\n00:00:02.000 --> 00:00:03.250\\nDunyo",
+      "1\n00:00:00,000 --> 00:00:01,500\nSalom\nCREOVA\n\n2\n00:00:02.000 --> 00:00:03.250\nDunyo",
       5000,
     );
     expect(cues).toEqual([
-      { startMs: 0, endMs: 1500, text: "Salom\\nCREOVA" },
+      { startMs: 0, endMs: 1500, text: "Salom\nCREOVA" },
       { startMs: 2000, endMs: 3250, text: "Dunyo" },
     ]);
   });
 
   it("rejects overlapping, malformed, and over-duration SRT cues", () => {
     expect(() => parseSrtSubtitles(
-      "00:00:00,000 --> 00:00:02,000\\nOne\\n\\n00:00:01,000 --> 00:00:03,000\\nTwo",
+      "00:00:00,000 --> 00:00:02,000\nOne\n\n00:00:01,000 --> 00:00:03,000\nTwo",
       5000,
     )).toThrow(/overlap/);
-    expect(() => parseSrtSubtitles("00:00:00 --> 00:00:01,000\\nBad", 5000)).toThrow(/timing/);
-    expect(() => parseSrtSubtitles("00:00:04,000 --> 00:00:06,000\\nLate", 5000)).toThrow(/beyond/);
+    expect(() => parseSrtSubtitles("00:00:00 --> 00:00:01,000\nBad", 5000)).toThrow(/timing/);
+    expect(() => parseSrtSubtitles("00:00:04,000 --> 00:00:06,000\nLate", 5000)).toThrow(/beyond/);
   });
 
 });
