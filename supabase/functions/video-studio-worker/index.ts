@@ -241,6 +241,7 @@ async function tick() {
         const created = await gemini("", { method: "POST", body: JSON.stringify({
           model: GEMINI_MODEL, input: [{ type: "text", text: clip.prompt }],
           background: true,
+          generation_config: { video_config: { task: "text_to_video" } },
           response_format: { type: "video", duration: String(duration) + "s", resolution: "720p", aspect_ratio: String(job.aspect_ratio) },
         }) });
         if (typeof created.id !== "string" || !created.id) throw new Error("Gemini returned no interaction ID.");
