@@ -23,6 +23,7 @@ import {
 } from "expo-video";
 
 import { getVideoCost } from "../services/featureCosts";
+import { createGenerationId } from "../services/generation";
 
 import {
   generateVideo,
@@ -78,6 +79,7 @@ export default function AIVideoScreen() {
   const [status, setStatus] = useState("idle");
   const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [pendingGenerationId, setPendingGenerationId] = useState<string | null>(null);
 
   const mountedRef = useRef(true);
   const pollingTimerRef =
@@ -256,9 +258,13 @@ export default function AIVideoScreen() {
     setProgress(0);
 
     try {
+      const requestGenerationId = pendingGenerationId ?? createGenerationId();
+      if (!pendingGenerationId) setPendingGenerationId(requestGenerationId);
+
       const result = await generateVideo(cleanPrompt, {
         durationSeconds,
         aspectRatio,
+        generationId: requestGenerationId,
       });
 
       if (!mountedRef.current) return;
@@ -273,6 +279,7 @@ export default function AIVideoScreen() {
         return;
       }
 
+      setPendingGenerationId(null);
       setGenerationId(result.generationId);
       setVideoId(result.videoId);
       setStatus(result.status ?? "processing");
@@ -304,6 +311,7 @@ export default function AIVideoScreen() {
   const handleReset = () => {
     stopPolling();
     setPrompt("");
+    setPendingGenerationId(null);
     setVideoId(null);
     setGenerationId(null);
     setVideoUrl(null);
@@ -331,7 +339,10 @@ export default function AIVideoScreen() {
           placeholder="Masalan: Quyosh botishida futuristik shahar, kamera sekin oldinga harakatlanadi..."
           placeholderTextColor="#8290A5"
           value={prompt}
-          onChangeText={setPrompt}
+          onChangeText={(value) => {
+            setPrompt(value);
+            setPendingGenerationId(null);
+          }}
           multiline
           editable={!loading}
           textAlignVertical="top"
@@ -354,7 +365,10 @@ export default function AIVideoScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected, disabled: loading }}
                 disabled={loading}
-                onPress={() => setDurationSeconds(seconds)}
+                onPress={() => {
+                  setDurationSeconds(seconds);
+                  setPendingGenerationId(null);
+                }}
                 style={[
                   styles.durationOption,
                   selected && styles.optionSelected,
@@ -392,7 +406,10 @@ export default function AIVideoScreen() {
               accessibilityRole="button"
               accessibilityState={{ selected, disabled: loading }}
               disabled={loading}
-              onPress={() => setAspectRatio(ratio.value)}
+              onPress={() => {
+                setAspectRatio(ratio.value);
+                setPendingGenerationId(null);
+              }}
               style={[
                 styles.ratioOption,
                 selected && styles.optionSelected,
