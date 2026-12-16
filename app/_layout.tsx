@@ -92,6 +92,11 @@ function AppNavigator() {
       return;
     }
 
+    if (isAuthenticated && pathname === "/") {
+      router.replace("/dashboard");
+      return;
+    }
+
     if (
       isAuthenticated &&
       isAuthRoute &&
@@ -217,9 +222,6 @@ function AppNavigator() {
         name="general-assistant"
       />
 
-      <Stack.Screen
-        name="(tabs)"
-      />
     </Stack>
   );
 }
