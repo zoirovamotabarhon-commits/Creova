@@ -54,7 +54,7 @@ The `videos` bucket is private and accepts MP4 and WebM source files. The live p
 
 Deploy `supabase/functions/video-studio-translate` and configure `GOOGLE_TRANSLATE_API_KEY` as a Supabase Edge Function secret. It authenticates the user, checks generation ownership, rate-limits requests, validates the 48 supported language codes and translates timestamped subtitle cues in batches of 100 while preserving their timings.
 
-The `speech-to-text` Edge Function currently returns transcript text, not timestamped cue objects. It is disabled unless `SPEECH_TO_TEXT_ENABLED=true` and its provider secret is configured. A timestamp-alignment stage is still required before translated subtitles can be burned into the final render.
+The `speech-to-text` Edge Function now requests timestamped cue objects (`startMs`, `endMs`, `text`) alongside the transcript and validates cue shape before returning them. If the model responds with plain text or omits usable cue timing, `timedSubtitlesAvailable` is false; callers must not fabricate timestamps. It remains disabled unless `SPEECH_TO_TEXT_ENABLED=true` and its provider secret is configured. The `video-studio-translate` function preserves cue timing and persists translated cues, target language and subtitle style into the owning `video_studio_jobs.render_manifest`; the worker forwards that manifest to the renderer. Translation remains disabled unless its explicit enable flag and provider key are configured.
 
 ## Cloud Run deployment
 
