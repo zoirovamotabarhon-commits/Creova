@@ -14,6 +14,19 @@ export const SUPPORTED_SUBTITLE_LANGUAGES = Object.freeze([
 const LANGUAGES = new Set(SUPPORTED_SUBTITLE_LANGUAGES);
 export const WATERMARK_TEXT = "CREOVA";
 
+// The watermark is burned into the final, concatenated timeline from t=0
+// through the requested final frame (not appended as an end card).
+export function buildWatermarkFilter(durationSeconds) {
+  if (!Number.isInteger(durationSeconds) || durationSeconds < 1 ||
+      durationSeconds > MAX_VIDEO_DURATION_SECONDS) {
+    throw new Error("Watermark duration must be between 1 and 900 seconds.");
+  }
+  return "drawtext=fontfile='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'" +
+    ":text='" + WATERMARK_TEXT + "':fontcolor=white@0.92:fontsize=28" +
+    ":box=1:boxcolor=black@0.38:boxborderw=8" +
+    ":x=w-tw-28:y=h-th-28:enable='between(t,0," + durationSeconds + ")'";
+}
+
 const DEFAULT_STYLE = {
   position: "bottom",
   fontName: "Arial",
@@ -315,13 +328,9 @@ export async function renderVideo(manifestInput, workDir, outputPath) {
     filters.push("subtitles='" + filterQuote(assPath) + "'");
   }
 
-  const fontPath = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
-  filters.push(
-    "drawtext=fontfile='" + filterQuote(fontPath) +
-      "':text='" + WATERMARK_TEXT + "':fontcolor=white@0.92:fontsize=28:" +
-      "box=1:boxcolor=black@0.38:boxborderw=8:" +
-      "x=w-tw-28:y=h-th-28",
-  );
+  // Apply after concatenation so the same continuous watermark spans every
+  // source clip and the complete exported MP4 timeline.
+  filters.push(buildWatermarkFilter(manifest.targetDurationSeconds));
 
   await run("ffmpeg", [
     "-y", "-f", "concat", "-safe", "0", "-i", concatFile,
