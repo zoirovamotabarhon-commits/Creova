@@ -377,7 +377,7 @@ export default function AIVideoScreen() {
           15 soniyadan uzun videolar server navbatida 3–15 soniyalik kliplarga bo‘linadi. Maksimal davomiylik — 15 daqiqa.
         </Text>
         <Text style={styles.helper}>
-          Narxi: {getVideoCost(durationSeconds)} coin · 650 coin / daqiqa. Yakuniy yechim serverda hisoblanadi.
+          Narxi: {getVideoCost(durationSeconds)} coin · 650 coin / daqiqa. Narx serverda tekshiriladi; balans yetarli bo‘lmasa, buyurtma qabul qilinmaydi.
         </Text>
       </View>
 
