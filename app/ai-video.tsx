@@ -683,11 +683,12 @@ export default function AIVideoScreen() {
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>Hozirgi integratsiya chegarasi</Text>
         <Text style={styles.noticeText}>
-          15 daqiqalik film, 48 tilli subtitrlarni videoga doimiy joylash,
-          ovozning jinsi/yoshini aniq tanlash va CREOVA logotipini eksport
-          fayliga kuydirish uchun alohida montaj/render xizmati kerak.
-          Bu versiya hozircha ishlaydigan qisqa klip yaratish va saqlashni
-          ta’minlaydi; ushbu qo‘shimcha funksiyalar tayyor deb ko‘rsatilmaydi.
+          Video Studio 1–15 daqiqalik navbat, SRT subtitrlarining 48 tili,
+          MP4 birlashtirish va CREOVA watermark render kodlari bilan ulangan.
+          Avtomatik nutqni matnga aylantirish va avtomatik tarjima pullik API
+          ruxsatisiz o‘chiq. Uzun video yaratish serverdagi VIDEO_STUDIO_ENABLED
+          kaliti yoqilmaguncha coin yechmasdan to‘xtatiladi. Ovozning jinsi va
+          yoshini tanlash hozircha uslub ko‘rsatmasi, haqiqiy ovoz kafolati emas.
         </Text>
       </View>
 
