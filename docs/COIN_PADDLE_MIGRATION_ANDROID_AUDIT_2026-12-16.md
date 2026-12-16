@@ -20,7 +20,7 @@ Branch: main
 - Checkout catalogue is shared by app and webhook source; all seven configured package keys have fixed price IDs and USD amounts.
 
 ## Migration reconciliation
-- GitHub main contains 44 SQL migration source files; Supabase remote migration ledger contains 22 rows (including three historical entries named `video_studio_jobs`).
+- GitHub main contains 45 SQL migration source files; Supabase remote migration ledger contains 23 rows (including three historical entries named `video_studio_jobs`).
 - Twenty-four legacy SQL files are not represented as current remote migration-ledger entries. The live schema was checked for the foundational non-Chat objects, including profiles, generation history, wallets, coin transactions, subscriptions, user roles, projects, project files, rate-limit counters, Paddle event ledger, and Video Studio job tables. The storage buckets also exist and are private.
 - These legacy files were not blindly replayed: many are foundational or historical migrations whose objects already exist, and some modify Chat. Replaying them could overwrite policies/functions or duplicate side effects.
 - Chat-related migration files and Chat tables were not modified.
@@ -30,7 +30,7 @@ Branch: main
 - Reviewed Expo app config, root navigation/auth gate, CI workflow and Android release configuration.
 - The existing GitHub Actions run for commit `3d7c6de700834c9b0eacf683285808786db72bbe` passed TypeScript, lint, unit tests, payment Edge Function type checks, renderer tests, and Android Release APK build.
 - This confirms source/build checks, not installation or manual testing on a physical Android phone.
-- CI no longer runs `npm audit fix` during builds; it now tests the exact committed lockfile for reproducible Android artifacts. A new CI run for the latest audit commits is queued at the time this report was updated.
+- CI no longer runs `npm audit fix` during builds; it now tests the exact committed lockfile for reproducible Android artifacts. The latest CI run for commit `b95df9ae2e4cd58f83c24fd4b683b57bc6774417` passed TypeScript, lint, app unit tests, Deno Paddle/package tests, payment Edge Function type checks, and renderer tests. Android Release APK build was still running at the time this report was updated.
 
 ## Remaining verification boundaries
 - A real Paddle event is still needed to prove provider-to-webhook-to-wallet delivery.
