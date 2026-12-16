@@ -101,9 +101,6 @@ export function validateRenderManifest(manifest) {
     if (!Array.isArray(subtitles.cues) || subtitles.cues.length > 10000) {
       throw new Error("Subtitle cues must be an array of at most 10000 items.");
     }
-    if (subtitles.cues.length > 10000) {
-      throw new Error("Subtitle cues must be an array of at most 10000 items.");
-    }
     let previousCueEndMs = 0;
     for (const cue of subtitles.cues) {
       if (!Number.isInteger(cue.startMs) || !Number.isInteger(cue.endMs) ||
