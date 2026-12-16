@@ -4,6 +4,7 @@ import {
   MAX_VIDEO_DURATION_SECONDS,
   SUPPORTED_SUBTITLE_LANGUAGES,
   WATERMARK_TEXT,
+  buildWatermarkFilter,
   buildAssDocument,
   formatAssTimestamp,
   validateRenderManifest,
@@ -111,4 +112,12 @@ test("keeps all 48 subtitle languages enabled in the renderer", () => {
 
 test("keeps the CREOVA export watermark text fixed", () => {
   assert.equal(WATERMARK_TEXT, "CREOVA");
+});
+
+test("burns the CREOVA watermark continuously from the first frame to the final timeline", () => {
+  const filter = buildWatermarkFilter(900);
+  assert.match(filter, /text='CREOVA'/);
+  assert.match(filter, /x=w-tw-28:y=h-th-28/);
+  assert.match(filter, /enable='between\\(t,0,900\\)'/);
+  assert.throws(() => buildWatermarkFilter(901), /between 1 and 900/);
 });
