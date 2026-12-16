@@ -72,7 +72,30 @@ begin
 
   perform pg_advisory_xact_lock(hashtextextended(v_user_id::text, 0));
 
-  select coalesce(sum(coalesce(nullif(o.metadata->>'size', '')::bigint, 0)), 0)
+  select coalesce(sum(case when coalesce(o.metadata->>'size', '') ~ '^[0-9]+, 0)
+    into v_used
+  from storage.objects o
+  where o.bucket_id = 'videos'
+    and o.archived_at is null
+    and not coalesce(o.is_delete_marker, false)
+    and public.video_storage_object_user_id(o.name) = v_user_id
+    and (tg_op <> 'UPDATE' or o.id <> new.id);
+
+  if v_used + v_new_size > v_limit then
+    raise exception 'Video storage quota exceeded: each account is limited to 5 GiB.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists enforce_video_storage_user_quota on storage.objects;
+create trigger enforce_video_storage_user_quota
+before insert or update of bucket_id, name, metadata, owner, owner_id, archived_at, is_delete_marker
+on storage.objects
+for each row execute function public.enforce_video_storage_user_quota();
+
+revoke all on function public.enforce_video_storage_user_quota() from public, anon, authenticated;
+ then (o.metadata->>'size')::bigint else 0 end), 0)
     into v_used
   from storage.objects o
   where o.bucket_id = 'videos'
