@@ -12,6 +12,7 @@ export type VideoAspectRatio = "16:9" | "9:16";
 export interface VideoOptions {
   durationSeconds?: number;
   aspectRatio?: VideoAspectRatio;
+  generationId?: string;
 }
 
 export interface VideoResponse {
@@ -82,7 +83,7 @@ export async function generateVideo(
   }
 
   if (normalizedOptions.durationSeconds > 15) {
-    const generationId = createGenerationId();
+    const generationId = options.generationId ?? createGenerationId();
     const { data, error } = await invokeEdgeFunction<{
       success: boolean;
       generationId?: string;
@@ -137,6 +138,7 @@ export async function generateVideo(
     };
   }
 
+  const generationId = options.generationId ?? createGenerationId();
   const generation = await createGeneration(
     "video",
     undefined,
@@ -146,6 +148,7 @@ export async function generateVideo(
       durationSeconds: normalizedOptions.durationSeconds,
       aspectRatio: normalizedOptions.aspectRatio,
     },
+    generationId,
   );
 
   if (!generation.success || !generation.generationId) {
