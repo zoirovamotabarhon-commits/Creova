@@ -11,7 +11,7 @@ This worker is the post-production component for long-form Video Studio jobs. It
 
 A 15-minute timeline made from 15-second clips needs at most 60 source clips. The renderer verifies that supplied clip durations cover the requested timeline. It normalizes clips to the selected canvas, frame rate, H.264 and AAC before concatenation.
 
-Subtitle styles support bottom, top, center and custom normalized coordinates, font size, text/background colors, background opacity, outline and shadow. Subtitles and the CREOVA watermark are burned into the exported picture.
+Subtitle styles support bottom, top, center and custom normalized coordinates, font size, text/background colors, background opacity, outline and shadow. Subtitles and the CREOVA watermark are burned into the exported picture. The watermark is applied to the concatenated final timeline, starts on the first frame, stays visible continuously through the final frame, and is positioned at the bottom-right; it is not an end card and is not restarted per source clip.
 
 ## Tests
 
