@@ -30,7 +30,7 @@ export default function CoinShopScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <TouchableOpacity onPress={() => router.back()}><Text style={styles.back}>‹ Back</Text></TouchableOpacity>
         <Text style={styles.title}>CREOVA Coins</Text>
-        <Text style={styles.subtitle}>Choose a coin pack. Payment is securely handled by Paddle.</Text>
+        <Text style={styles.subtitle}>Paddle Sandbox sinov rejimi: haqiqiy to‘lovlar hozircha yoqilmagan.</Text>
         {COIN_PACKAGE_OPTIONS.map((pkg) => (
           <TouchableOpacity key={pkg.key} style={styles.pack} disabled={!!busy} onPress={() => buy(pkg.key)}>
             <View><Text style={styles.coins}>{pkg.coins.toLocaleString()} Coins</Text><Text style={styles.caption}>CREOVA AI balance</Text></View>
