@@ -77,7 +77,7 @@ After the correction, Security Advisor reports:
 
 - Previous snapshot: 51 GitHub SQL files / 30 ledger rows.
 - One new migration was applied and its matching SQL source committed.
-- Expected current snapshot: 52 GitHub SQL files / 31 ledger rows; the 24 historical unmatched files remain intentionally un-replayed.
+- Verified current snapshot: 52 GitHub SQL files / 31 ledger rows; the 24 historical unmatched files remain intentionally un-replayed.
 - The ledger row `revoke_anon_storage_object_privileges_v2` still has no matching source file in GitHub. Its exact SQL was not reconstructed or fabricated.
 
 ## Decision
