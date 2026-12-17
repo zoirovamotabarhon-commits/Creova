@@ -149,6 +149,11 @@ Free audit report
 
 See docs/CREOVA_FREE_FINAL_AUDIT_2026-12-17.md for the latest security, navigation, and release-readiness audit, including checks that still require a physical device or paid provider.
 
+Additional current handover documents:
+
+- `docs/supabase-migration-review-2026-12-17.md` — file-by-file review of all 24 previously unmatched SQL migrations, live schema checks, and the latest non-Chat RLS correction.
+- `docs/CREOVA_TECHNICAL_HANDOVER_2026-12-17.md` — setup, environment/secrets, safe Supabase operations, current feature limits, Android device acceptance tests, and production release gates.
+
 ---
 
 Environment Variables
