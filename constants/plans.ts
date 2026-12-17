@@ -8,7 +8,7 @@
  *   Chat   : 10 / day
  *   Image  : 5  / day
  *   Music  : 1  / month
- *   Video  : 1  / month
+ *   Video  : 2  / day (up to 2 minutes, 0 coins)
  *
  * PREMIUM - $8.99 / month
  *   Chat   : 80  / month
@@ -109,7 +109,7 @@ export const PLANS: Readonly<
      * chat 10/day
      * image 5/day
      * music 1/month
-     * video 1/month
+     * video 2/day, max 120 seconds, 0 coins
      */
     monthlyAiLimit: 10,
 
@@ -133,8 +133,8 @@ export const PLANS: Readonly<
       },
 
       video: {
-        count: 1,
-        period: "month",
+        count: 2,
+        period: "day",
       },
       vision: { count: 10, period: "day" },
     },
