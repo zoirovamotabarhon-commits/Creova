@@ -81,7 +81,7 @@ const DEFAULT_STYLE: Required<
 > = {
   position: "bottom",
   fontName: "Arial",
-  fontSize: 36,
+  fontSize: 42,
   textColor: "#FFFFFF",
   backgroundColor: "#000000",
   backgroundOpacity: 0.55,
