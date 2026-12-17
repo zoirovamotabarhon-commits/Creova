@@ -153,6 +153,7 @@ Additional current handover documents:
 
 - `docs/supabase-migration-review-2026-12-17.md` — file-by-file review of all 24 previously unmatched SQL migrations, live schema checks, and the latest non-Chat RLS correction.
 - `docs/CREOVA_TECHNICAL_HANDOVER_2026-12-17.md` — setup, environment/secrets, safe Supabase operations, current feature limits, Android device acceptance tests, and production release gates.
+- `docs/CREOVA_EDGE_FUNCTION_SECURITY_REVIEW_2026-12-17.md` — deployed non-Chat Edge Function access controls, feature gates, and deferred Chat-backend SSRF finding.
 
 ---
 
