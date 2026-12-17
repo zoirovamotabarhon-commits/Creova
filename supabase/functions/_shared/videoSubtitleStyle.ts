@@ -69,7 +69,7 @@ export function normalizeVideoSubtitleStyle(input: unknown): NormalizedVideoSubt
 
   const fontNameValue = value.fontName === undefined ? DEFAULT_STYLE.fontName : value.fontName;
   if (typeof fontNameValue !== "string" || !fontNameValue.trim() ||
-      fontNameValue.length > 64 || /[,\\r\\n]/.test(fontNameValue)) {
+      fontNameValue.length > 64 || /[,\r\n]/.test(fontNameValue)) {
     throw new Error("Subtitle font name is invalid.");
   }
 
