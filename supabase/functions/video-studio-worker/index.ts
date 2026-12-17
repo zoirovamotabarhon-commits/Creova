@@ -40,12 +40,46 @@ function videoOutput(interaction: Obj) {
     for (const item of Array.isArray(s.content) ? s.content : []) {
       if (!item || typeof item !== "object") continue;
       const c = item as Obj;
-      if (c.type === "video" && typeof c.data === "string" && c.data) {
-        return { data: c.data, mime: typeof c.mime_type === "string" ? c.mime_type : "video/mp4" };
-      }
+      if (c.type !== "video") continue;
+      const mime = typeof c.mime_type === "string" ? c.mime_type : "video/mp4";
+      if (typeof c.data === "string" && c.data) return { data: c.data, mime };
+      if (typeof c.uri === "string" && c.uri) return { uri: c.uri, mime };
     }
   }
   return null;
+}
+async function downloadVideoOutput(output: { data?: string; uri?: string; mime: string }) {
+  if (output.data) return decodeBase64(output.data);
+  if (!output.uri || !GEMINI_KEY) throw new Error("The completed video has no downloadable output.");
+  const url = new URL(output.uri);
+  if (url.protocol !== "https:" || url.hostname !== "generativelanguage.googleapis.com" ||
+      !/^\/v1beta\/files\/[A-Za-z0-9_-]+:download$/.test(url.pathname)) {
+    throw new Error("Gemini returned an unsupported video download URL.");
+  }
+  const response = await fetch(url, { headers: { "x-goog-api-key": GEMINI_KEY } });
+  if (!response.ok) throw new Error("Gemini video download failed (" + response.status + ").");
+  const length = Number(response.headers.get("content-length") ?? 0);
+  if (length > 100 * 1024 * 1024) throw new Error("A generated clip exceeded the 100 MB limit.");
+  const buffer = new Uint8Array(await response.arrayBuffer());
+  if (!buffer.length || buffer.length > 100 * 1024 * 1024) {
+    throw new Error("A generated clip was empty or exceeded the 100 MB limit.");
+  }
+  return buffer;
+}
+async function assertRendererReady() {
+  if (!GEMINI_KEY) throw new Error("GEMINI_API_KEY is not configured.");
+  if (!RENDERER_URL || !RENDERER_SECRET) {
+    throw new Error("VIDEO_RENDERER_URL and VIDEO_RENDERER_SECRET must be configured before any paid clip generation.");
+  }
+  const base = new URL(RENDERER_URL);
+  if (base.protocol !== "https:" || base.username || base.password) {
+    throw new Error("VIDEO_RENDERER_URL must be a valid HTTPS service URL.");
+  }
+  const response = await fetch(new URL("/health", base), { signal: AbortSignal.timeout(5000) });
+  const health = await response.json().catch(() => ({})) as Obj;
+  if (!response.ok || health.ok !== true || health.service !== "creova-video-renderer") {
+    throw new Error("The CREOVA MP4 renderer health check did not pass.");
+  }
 }
 function decodeBase64(value: string) {
   if (value.length > 140_000_000) throw new Error("A generated clip exceeded the 100 MB limit.");
@@ -238,7 +272,7 @@ async function tick() {
           model: GEMINI_MODEL, input: [{ type: "text", text: clip.prompt }],
           background: true,
           generation_config: { video_config: { task: "text_to_video" } },
-          response_format: { type: "video", duration: String(duration) + "s", resolution: "720p", aspect_ratio: String(job.aspect_ratio) },
+          response_format: { type: "video", delivery: "uri", duration: String(duration) + "s", resolution: "720p", aspect_ratio: String(job.aspect_ratio) },
         }) });
         if (typeof created.id !== "string" || !created.id) throw new Error("Gemini returned no interaction ID.");
         await db.from("video_studio_job_clips").update({
@@ -248,14 +282,23 @@ async function tick() {
       }
       const interaction = await gemini("/" + encodeURIComponent(clip.provider_interaction_id), { method: "GET" });
       const status = String(interaction.status ?? "in_progress");
-      if (status === "failed" || status === "cancelled") throw new Error("Video provider reported " + status + ".");
+      if (status === "failed" || status === "cancelled") {
+        const details = Array.isArray(interaction.errors)
+          ? interaction.errors.map((item: unknown) => {
+              if (!item || typeof item !== "object") return "";
+              const value = item as Obj;
+              return [value.code, value.message].filter((part) => typeof part === "string").join(": ");
+            }).filter(Boolean).join("; ")
+          : "";
+        throw new Error("Video provider reported " + status + (details ? ": " + details : "."));
+      }
       if (status !== "completed") {
         await db.from("video_studio_job_clips").update({ status: "queued", worker_id: null, locked_at: null }).eq("id", clip.id);
         return { state: "clip_pending", jobId: job.id, clipIndex: clip.clip_index };
       }
       const output = videoOutput(interaction);
       if (!output) throw new Error("Completed provider interaction contained no video output.");
-      const bytes = decodeBase64(output.data);
+      const bytes = await downloadVideoOutput(output);
       const objectPath = String(job.user_id) + "/" + String(job.generation_id) + "/clips/" + String(clip.clip_index).padStart(2, "0") + ".mp4";
       const { error: uploadError } = await db.storage.from(BUCKET).upload(objectPath, bytes, {
         contentType: output.mime.toLowerCase().includes("webm") ? "video/webm" : "video/mp4",
@@ -341,6 +384,13 @@ Deno.serve(async (req: Request) => {
     }
     if (secretValid !== true) return reply({ success: false, error: "Unauthorized." }, 401);
     if (!ENABLED) return reply({ success: true, state: "disabled", message: "Video Studio worker is safely idle. Paid generation has not started." }, 200);
+    // Fail closed before any provider request if the final MP4 renderer is not reachable.
+    try {
+      await assertRendererReady();
+    } catch (readinessError) {
+      const message = readinessError instanceof Error ? readinessError.message : "Video provider or renderer is not ready.";
+      return reply({ success: false, state: "blocked", error: message, paidGenerationStarted: false }, 503);
+    }
     const result = await tick();
     return reply({ success: true, ...result });
   } catch (error) {
