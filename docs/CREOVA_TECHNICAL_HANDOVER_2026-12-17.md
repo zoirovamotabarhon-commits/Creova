@@ -90,7 +90,16 @@ Never commit `.env`, `.env.*`, private keys, access tokens, database passwords, 
 - Keep `VIDEO_STUDIO_ENABLED=false` until provider, renderer, cost, and end-to-end approval are complete.
 - Keep `VOICE_GENERATION_ENABLED=false` until the provider and cost are approved.
 
-## 8. Mobile-device acceptance test
+## 8. CI and dependency security snapshot
+
+Latest verified GitHub Actions run: [#49941702126](https://github.com/zoirovamotabarhon-commits/Creova/actions/runs/49941702126).
+- Typecheck/lint/test job: success.
+- Android release APK job: success; artifact name `creova-release-apk`.
+- The APK artifact is retained until 2026-12-31.
+
+The 2026-12-17 npm audit artifact reported 23 moderate findings, zero high, zero critical, and zero low across 1,488 dependency nodes. Suggested automatic fixes include major Expo/Jest Expo downgrades that conflict with the repository's Expo SDK 58 line. Do not run `npm audit fix --force`; resolve only after checking Expo SDK 58 compatibility and rerunning all tests.
+
+## 9. Mobile-device acceptance test
 
 These tests require the actual Android app installed on a physical device. A static code audit or CI build is not a substitute. Record device model, Android version, app build/version, test date, and screenshots/logs for failures.
 
@@ -106,7 +115,7 @@ These tests require the actual Android app installed on a physical device. A sta
 
 Do not mark these device tests as passed until performed on the actual device. The test matrix is ready; the physical-device execution remains outstanding.
 
-## 9. Release gate
+## 10. Release gate
 
 Before production:
 - [ ] Android preview build completes and artifact is installable.
@@ -121,7 +130,7 @@ Before production:
 - [ ] Security Advisor findings are reviewed; remaining Chat/Storage/cron/plan findings are not silently waived.
 - [ ] Secrets are in server-side secret managers and absent from the client bundle and repository.
 
-## 10. Known blockers — not code defects
+## 11. Known blockers — not code defects
 
 - Physical Android tests require a device and user-side interaction.
 - Automatic STT/48-language translation and voice generation require approved provider/API access.
