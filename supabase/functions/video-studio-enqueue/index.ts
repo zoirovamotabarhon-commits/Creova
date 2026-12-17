@@ -168,7 +168,7 @@ Deno.serve(async (req) => {
     if (result.success !== true) {
       return json({ success: false, error: "Video Studio job could not be queued." }, 500);
     }
-    return json({ ...result, providerGenerationStarted: false, coinsCharged: true });
+    return json({ ...result, providerGenerationStarted: false, coinsCharged: Number(result.coinCost ?? 0) > 0 });
   } catch (error) {
     console.error("video-studio-enqueue failed:", error);
     return json({ success: false, error: error instanceof Error ? error.message : "Could not enqueue Video Studio job." }, 500);
