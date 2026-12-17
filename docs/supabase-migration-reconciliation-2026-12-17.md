@@ -5,7 +5,7 @@
 - GitHub `main`: 51 SQL files under `supabase/migrations/`.
 - Supabase migration ledger: 30 recorded rows.
 - Matching by normalized migration name (removing a leading date prefix): 27 GitHub files match ledger names.
-- 23 GitHub SQL files have no matching migration-ledger name.
+- 24 GitHub SQL files have no matching migration-ledger name.
 - One ledger row has no matching SQL file: `revoke_anon_storage_object_privileges_v2`.
 
 The count difference is not proof that the 23 unmatched SQL files were never executed. Several may have been applied manually in SQL Editor or belong to an earlier bootstrap process. Likewise, a ledger row without a matching file does not establish its exact SQL contents.
