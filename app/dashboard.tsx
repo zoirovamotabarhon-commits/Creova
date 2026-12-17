@@ -136,6 +136,9 @@ function getDescription(
     case "AI Code":
       return "AI орқали код яратинг";
 
+    case "AI Vision":
+      return "Расмларни AI ёрдамида таҳлил қилинг";
+
     default:
       return "CREOVA AI функцияси";
   }
