@@ -52,7 +52,7 @@ describe("Video Studio subtitle helpers", () => {
       { position: "custom", customX: 0.25, customY: 0.75 },
     );
 
-    expect(top).toContain("Style: Default,Arial,36");
+    expect(top).toContain("Style: Default,Arial,42");
     expect(top).toContain(",8,48,48,48,1");
     expect(custom).toContain("{\\pos(480,810)}Custom");
   });
