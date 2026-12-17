@@ -15,7 +15,8 @@ const FEATURE_ROUTES: Record<
     "/ai-video" |
     "/ai-music" |
     "/ai-voice" |
-    "/ai-code"
+    "/ai-code" |
+    "/ai-vision"
 > = {
   "AI Chat": "/ai-chat",
   "AI Image": "/ai-image",
