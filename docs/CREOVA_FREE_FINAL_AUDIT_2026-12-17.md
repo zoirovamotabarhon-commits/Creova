@@ -1,97 +1,94 @@
 # CREOVA — bepul xavfsizlik va interfeys yakuniy auditi
 
 Sana: 2026-12-17  
-Branch: main  
-Bazaviy commit: da7aa6cd2b13781d397af4f2148424926e5cbc2d
+Branch: `main`  
+Repo: `zoirovamotabarhon-commits/Creova`
 
 ## 1. Coin xavfsizligi
 
-- Edge Function Bearer token orqali foydalanuvchini tekshiradi.
-- coin-operation faqat charge va refund amallarini qabul qiladi.
-- Refund faqat foydalanuvchining o‘z generation_history yozuvi failed yoki cancelled bo‘lganda so‘raladi.
-- DB RPC dastlabki generation debit, aynan mos summa va takroriy refundni tekshiradi.
-- Bir generation uchun takroriy debit/refund ikkinchi marta balansni o‘zgartirmaydi.
-- DB RPC SECURITY DEFINER, bo‘sh search_path va service-role tekshiruviga ega.
-- Mobil klient summa uchun safe integer va bo‘sh bo‘lmagan reference ID talab qiladi.
-- Edge Function faqat JSON number qabul qiladi; "100" kabi matn endi rad etiladi.
+- `coin-operation` Edge Function v9 deployed; JWT tekshiruvi yoqilgan.
+- Faqat qat'iy JSON number, musbat safe integer coin miqdori qabul qilinadi; `"100"` kabi string rad etiladi.
+- Reference ID bo'sh bo'lmasligi shart.
+- Refund faqat asl generation debit bilan bir xil foydalanuvchi, reference va summa uchun ishlaydi.
+- Takroriy debit/refund balansni ikkinchi marta o'zgartirmaydi.
+- DB RPC SECURITY DEFINER, bo'sh search_path va service_role-only EXECUTE bilan cheklangan.
+- 9 ta rollback-only sinov muvaffaqiyatli: duplicate debit, mismatched retry, zero amount, invalid type/reason, insufficient balance, refund without debit, mismatched refund, duplicate refund.
+- Sinovlar yakunida barcha yozuvlar rollback qilindi; real wallet balansi va Paddle to'lovi o'zgartirilmadi.
 
-### Supabase rollback sinovi
-Mavjud wallet bilan tranzaksiya ichida quyidagilar tekshirildi va test oxirida barcha yozuvlar rollback qilindi:
-1. Dastlabki 1 coin debit.
-2. Bir xil reference bilan takroriy debit.
-3. Xuddi shu reference uchun boshqa summa bilan retry rad etilishi.
-4. Nol summa rad etilishi.
-5. Noto‘g‘ri transaction type va reason rad etilishi.
-6. Balansdan katta debit rad etilishi.
-7. Dastlabki debit bo‘lmagan refund rad etilishi.
-8. Original debit summasiga mos kelmaydigan refund rad etilishi.
-9. Takroriy refund ikkinchi marta coin qo‘shmasligi.
+## 2. Supabase migratsiya va RLS auditi
 
-Haqiqiy wallet balansi o‘zgartirilmadi. Haqiqiy Paddle to‘lovi amalga oshirilmadi.
+- Avvalgi 24 ta mos kelmagan SQL fayl bittalab tekshirildi; tafsilotlar: [supabase-migration-review-2026-12-17.md](supabase-migration-review-2026-12-17.md).
+- Hech bir eski migratsiya ommaviy qayta ishga tushirilmadi.
+- Chat’ga tegishli 7 ta migratsiya, Chat jadvallari, Chat RLS va Chat Storage siyosatlari o'zgartirilmadi.
+- Non-Chat egaga tegishli 10 jadvaldagi RLS owner policy anonim JWT'ni rad etadigan shart bilan yangilandi.
+- Anonim-auth JWT simulyatsiyasida wallet ko'rinadigan qatorlar: 0.
+- Oddiy authenticated JWT simulyatsiyasida o'z wallet qatori: 1.
+- Yangi migratsiya: `20261217004658_restrict_anonymous_auth_non_chat_owner_policies`; Supabase ledgerda qayd etilgan va SQL manbasi `main` ga qo'shilgan.
 
-## 2. Interfeys va navigatsiya auditi
+### Security Advisor — yangilangan holat
 
-Avtomatik audit Expo Router fayllari, app/_layout.tsx Stack deklaratsiyalari va literal router.push/replace/navigate/href manzillarini tekshiradi.
+- Anonymous Access: 5 ogohlantirish qoldi — cron extension jadvallari (2), Chat jadvallari (2), `storage.objects` (1). Chat/Storage siyosatlari va extension cron siyosatlari bu ish doirasida o'zgartirilmadi.
+- Leaked Password Protection: 1 ogohlantirish. Hozirgi Free sozlamada bu Auth funksiyasini yoqib bo'lmaydi.
+- RLS enabled, no policy: 3 ta informational holat — `paddle_payment_events`, `rate_limit_counters`, `vision_analysis_usage`. Live grant tekshiruvida anon va authenticated uchun SELECT ruxsati yo'q; service_role uchun bor. Bu ichki jadvallarga faqat Advisor'ni yashirish uchun public policy qo'shilmadi.
 
-| Ekran | Tekshirilgan vazifa |
-|---|---|
-| Login / Register | Kirish, ro‘yxatdan o‘tish, validatsiya va xabarlar |
-| Forgot / Reset Password | Email tiklash, deep-link sessiyasi va yangi parol |
-| Dashboard | 7 AI yo‘nalishi, profil, coin shop va sozlamalar |
-| Profile | Profilni saqlash, wallet balansi va coin shop |
-| Settings | Mavzu, bildirishnoma va logout |
-| Coin Shop | Paketlar va Sandbox haqida ochiq ogohlantirish |
-| AI Chat | O‘zgartirilmadi; Chat jadvallari/policies ham tegilmagan |
-| AI Code / Code Studio | Developer Agent va route alias |
-| AI Image | Prompt, loading, xato va rasm preview |
-| AI Video | Davomiylik, format, SRT subtitr, navbat holati |
-| AI Music | Prompt va audio playback |
-| AI Voice | 30 ta ovoz, gender/age uslub tanlovi va playback |
-| AI Vision / Vision Studio | Galereya, kamera, preview va tahlil |
-| General Assistant | Hozircha placeholder; asosiy Chat route’i emas |
+## 3. Interfeys va navigatsiya
 
-### Tuzatilgan UI xatosi
-components/BottomNavigation.tsx dagi Home, AI, Profile va Settings tugmalarida onPress yo‘q edi. Endi tegishli route’larga o‘tadi, accessibility label va kamida 44 px bosish balandligi mavjud.
+Avtomatik tekshiruv quyidagilarni qamrab oladi:
+- Expo Router fayllari va Stack deklaratsiyalari;
+- literal `router.push`, `router.replace`, `router.navigate`, `href` manzillari;
+- navigatsiya audit skripti CI'ga ulangan.
 
-### Sinov chegarasi
-CI statik route/navigatsiyani, TypeScript, ESLint, unit va Deno testlarini tekshiradi. Bu haqiqiy Android telefonda tugmalarni bosib ko‘rish o‘rnini bosmaydi. Kamera/galereya ruxsatlari, audio, ekran o‘lchamlari va deep-link’lar qurilmada qo‘lda yakuniy tekshirilishi kerak.
+`components/BottomNavigation.tsx` ichidagi Home, AI, Profile va Settings tugmalarining yo'q `onPress` handlerlari tuzatildi; route, accessibility label va kamida 44 px hit area qo'shildi.
 
-## 3. Ishga tushirish va tekshirish
+Chat kodi o'zgartirilmadi.
 
-Talablar: Node.js >=22.13.0, npm va Deno 2.x.
+## 4. CI va Android APK
 
-~~~bash
-npm ci
-npm run validate:i18n
-npm run audit:navigation
-npm run typecheck
-npm run lint
-npm test -- --runInBand
-deno test supabase/functions/_shared/
-cd workers/video-renderer && npm test
-~~~
+GitHub Actions run: [#49941702126](https://github.com/zoirovamotabarhon-commits/Creova/actions/runs/49941702126)
 
-Android release build main branchga push qilinganda GitHub Actions orqali boshlanadi. APK artifact faqat Android job muvaffaqiyatli tugagandan keyin mavjud bo‘ladi.
+- Test / Typecheck / Lint: SUCCESS.
+- Build Android Release APK: SUCCESS.
+- Android release APK artifact: `creova-release-apk` (36,604,863 bytes; 2026-12-31 gacha saqlanadi).
+- CI'da i18n, navigation audit, TypeScript, ESLint, unit tests, Deno tests, payment Edge Function type-check va FFmpeg long-form renderer integration test muvaffaqiyatli.
+- APK artifactni yuqoridagi Actions run sahifasidan olish mumkin.
 
-GitHub Actions uchun public build sozlamalari:
-- EXPO_PUBLIC_SUPABASE_URL
-- EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+APK build muvaffaqiyati fizik telefonda o'rnatish va barcha ruxsatlarni sinash o'tdi degani emas.
 
-Service-role key, Paddle secret, provider API key va renderer secret mobil ilovaga yoki EXPO_PUBLIC_* o‘zgaruvchilariga kiritilmasligi kerak.
+## 5. NPM security audit
 
-## 4. Bepul rejim cheklovlari
+CI tomonidan 2026-12-17 kuni olingan `npm audit` hisoboti:
+- 23 ta moderate finding.
+- 0 high, 0 critical.
+- 0 low.
+- 1,488 dependency node hisoblangan.
 
-- Paddle Sandbox holatida; real to‘lovlar yoqilmagan.
-- VIDEO_STUDIO_ENABLED=false va VOICE_GENERATION_ENABLED=false saqlanadi.
-- Haqiqiy AI video/ovoz va avtomatik STT/translation provider xarajatini talab qiladi.
-- Yakuniy MP4 birlashtirish uchun doimiy renderer hostingi kerak; GCP/hosting yoqilmadi.
-- Supabase Free’da har bir video obyekt 200 MiB bilan cheklangan; 5 GiB foydalanuvchi kvotasi bu alohida limitni oshirmaydi.
-- Leaked Password Protection Supabase Pro talab qiladi.
-- Security Advisor anonymous-policy bo‘yicha ayrim heuristik ogohlantirishlarni ko‘rsatadi. Oldingi JWT sinovlarida anonymous foydalanuvchi coin/wallet ma’lumotlarini ko‘ra olmasligi tekshirilgan. Chat siyosatlari o‘zgartirilmadi.
-- general-assistant route placeholder; asosiy Chat route’i /ai-chat.
+Avtomatik tavsiya Expo 52 / jest-expo 56 kabi SDK 58 bilan mos kelmaydigan major downgrade'larni ham taklif qilmoqda. Shu sabab `npm audit fix --force` bajarilmadi. Expo SDK 58, React Native va Jest Expo mosligini buzmasdan xavfsiz yangilash alohida dependency matrix va test talab qiladi. Hisobot artifact: Actions run ichidagi `npm-security-audit`.
 
-## 5. Xulosa
+## 6. Hali fizik qurilmada bajarilishi kerak
 
-Coin server validatsiyasi qat’iylashtirildi, Deno testlari qo‘shildi, navigatsiya auditi CI’ga kiritildi, BottomNavigation tugmalari tuzatildi, README Expo SDK 58 va yangi tekshiruv komandalariga moslandi.
+Quyidagilarni haqiqiy Android qurilmada sinash kerak:
+- Kamera: ruxsat berish/rad etish, suratga olish, bekor qilish.
+- Galereya: rasm tanlash, bekor qilish, ruxsat holatlari.
+- Musiqa: playback, pause/resume/stop, background va tarmoq uzilishi.
+- Ovoz: yozish, bekor qilish, qayta eshitish, mikrofon ruxsati.
+- Subtitr: SRT yuklash, noto'g'ri SRT xabari, til/uslub/joylashuv, yoqish-o'chirish.
+- Tarmoq uzilishi: qayta urinish, takroriy coin yechilmasligi va refund.
 
-Bu bepul kod va xavfsizlik auditi. Pullik providerlar, real Paddle to‘lovlari, doimiy video hosting va fizik telefondagi yakuniy sinovlar bajarilmadi.
+Bu testlar bajarilmaguncha statusi PENDING bo'lib qoladi. Statik audit yoki CI build ularning o'rnini bosmaydi.
+
+## 7. Bepul rejimdagi aniq cheklovlar
+
+- Paddle Sandbox; real to'lovlar yoqilmagan.
+- `VIDEO_STUDIO_ENABLED=false` va `VOICE_GENERATION_ENABLED=false` saqlanadi.
+- 15 daqiqagacha video rejalash 60 tagacha 15 soniyalik klipga mo'ljallangan.
+- Foydalanuvchi uchun yig'ma video storage kvotasi 5 GiB trigger bilan tekshiriladi.
+- Hozirgi `videos` bucket bitta obyekt limit: 200 MiB. Project-level upload cap alohida va pastroq bo'lishi mumkin.
+- Manual SRT va avtomatik STT/48 tilga tarjima bir xil imkoniyat emas; avtomatik provider yoqilmagan.
+- Doimiy renderer hostingi va real MP4 end-to-end deploy qilinmagan.
+- Leaked Password Protection hozirgi Free sozlamada yoqilmaydi.
+
+## 8. Yakun
+
+Bepul kod darajasida coin validatsiyasi, rollback sinovlari, navigatsiya audit CI, BottomNavigation tuzatishi, non-Chat RLS tuzatishi, 24 SQL faylning file-by-file ko'rigi va texnik qo'llanmalar yangilandi. Android APK CI'da muvaffaqiyatli build qilindi.
+
+Ishga tushirishdan oldin qolgan majburiy amallar: fizik Android qurilma testlari, Expo SDK 58 bilan mos dependency security yangilash, provider/renderer hosting qarorlari va real to'lovlar uchun alohida tasdiq.
