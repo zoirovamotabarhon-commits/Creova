@@ -15,21 +15,21 @@ export async function chargeCoins(
   referenceId: string,
   description = "CREOVA generation"
 ): Promise<CoinOperationResponse> {
-  if (!Number.isInteger(amount) || amount <= 0) {
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
     return {
       success: false,
       error: "Amount must be a positive integer.",
     };
   }
 
-  const cleanReferenceId = referenceId.trim();
-
-  if (!cleanReferenceId) {
+  if (typeof referenceId !== "string" || !referenceId.trim()) {
     return {
       success: false,
       error: "Reference ID is required.",
     };
   }
+
+  const cleanReferenceId = referenceId.trim();
 
   try {
     const {

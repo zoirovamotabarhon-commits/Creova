@@ -7,7 +7,7 @@ Project Information
 - Project: CREOVA
 - Platform: React Native
 - Framework: Expo
-- Expo SDK: 57
+- Expo SDK: 58
 - Navigation: Expo Router
 - Backend: Supabase
 - Build Service: EAS Build
@@ -40,7 +40,7 @@ Technology Stack
 Frontend
 
 - React Native
-- Expo SDK 57
+- Expo SDK 58
 - Expo Router
 - TypeScript
 
@@ -129,7 +129,25 @@ Run ESLint:
 
 npm run lint
 
-Before starting an EAS build, the project should be checked for blocking TypeScript and lint errors.
+Audit app navigation targets:
+
+npm run audit:navigation
+
+Run unit tests:
+
+npm test -- --runInBand
+
+Run Deno Edge Function helper tests:
+
+deno test supabase/functions/_shared/
+
+Before starting an Android build, run all checks above.
+
+---
+
+Free audit report
+
+See docs/CREOVA_FREE_FINAL_AUDIT_2026-12-17.md for the latest security, navigation, and release-readiness audit, including checks that still require a physical device or paid provider.
 
 ---
 

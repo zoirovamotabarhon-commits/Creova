@@ -40,6 +40,9 @@ jobs:
       - name: Validate i18n locale files
         run: npm run validate:i18n
 
+      - name: Audit application routes and navigation targets
+        run: npm run audit:navigation
+
       - name: Type check
         run: npm run typecheck
 
@@ -55,7 +58,7 @@ jobs:
           deno-version: v2.x
 
       - name: Test Paddle signature and coin package validation
-        run: deno test supabase/functions/_shared/paddleSignature_test.ts supabase/functions/_shared/coinPackages_test.ts supabase/functions/_shared/videoSubtitleStyle_test.ts
+        run: deno test supabase/functions/_shared/paddleSignature_test.ts supabase/functions/_shared/coinPackages_test.ts supabase/functions/_shared/videoSubtitleStyle_test.ts supabase/functions/_shared/coinOperationValidation_test.ts
 
       - name: Type-check payment Edge Functions
         run: deno check supabase/functions/paddle-checkout/index.ts supabase/functions/paddle-webhook/index.ts supabase/functions/coin-operation/index.ts supabase/functions/generation-record/index.ts supabase/functions/music-generate/index.ts supabase/functions/image-generate/index.ts supabase/functions/video-generate/index.ts supabase/functions/voice-generate/index.ts supabase/functions/generation-update/index.ts supabase/functions/video-studio-enqueue/index.ts supabase/functions/video-studio-worker/index.ts

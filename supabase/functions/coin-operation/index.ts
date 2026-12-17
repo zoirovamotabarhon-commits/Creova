@@ -3,6 +3,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {
   createClient,
 } from "npm:@supabase/supabase-js@2.57.0";
+import { isCoinOperation, isUuid, parseCoinAmount } from "../_shared/coinOperationValidation.ts";
 
 const SUPABASE_URL =
   Deno.env.get("SUPABASE_URL") ?? "";
@@ -108,26 +109,6 @@ async function requireUser(
   return data.user;
 }
 
-function isUuid(
-  value: unknown,
-): value is string {
-  return (
-    typeof value === "string" &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-      value,
-    )
-  );
-}
-
-function isOperation(
-  value: unknown,
-): value is "charge" | "refund" {
-  return (
-    value === "charge" ||
-    value === "refund"
-  );
-}
-
 Deno.serve(
   async (req) => {
     if (
@@ -195,7 +176,7 @@ Deno.serve(
       const operation =
         body.operation;
 
-      if (!isOperation(operation)) {
+      if (!isCoinOperation(operation)) {
         return json(
           {
             success: false,
@@ -206,13 +187,9 @@ Deno.serve(
         );
       }
 
-      const amount =
-        Number(body.amount);
+      const amount = parseCoinAmount(body.amount);
 
-      if (
-        !Number.isSafeInteger(amount) ||
-        amount <= 0
-      ) {
+      if (amount === null) {
         return json(
           {
             success: false,
