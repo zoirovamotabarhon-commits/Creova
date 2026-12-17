@@ -267,12 +267,22 @@ async function tick() {
   if (clip) {
     try {
       const duration = Number(clip.duration_seconds);
+      const finalAspect = String(job.aspect_ratio);
+      // Gemini Omni supports 16:9 and 9:16 source clips. For a square export,
+      // generate a landscape source and let FFmpeg pad it onto a 1:1 canvas.
+      const providerAspect = finalAspect === "1:1" ? "16:9" : finalAspect;
+      const providerPrompt = finalAspect === "1:1"
+        ? String(clip.prompt).replace(
+            "Aspect ratio: 1:1.",
+            "Source aspect ratio: 16:9. Keep the main subject centered in a square-safe composition; the final renderer will fit it to a 1:1 canvas."
+          )
+        : String(clip.prompt);
       if (typeof clip.provider_interaction_id !== "string" || !clip.provider_interaction_id) {
         const created = await gemini("", { method: "POST", body: JSON.stringify({
-          model: GEMINI_MODEL, input: [{ type: "text", text: clip.prompt }],
+          model: GEMINI_MODEL, input: [{ type: "text", text: providerPrompt }],
           background: true,
           generation_config: { video_config: { task: "text_to_video" } },
-          response_format: { type: "video", delivery: "uri", duration: String(duration) + "s", resolution: "720p", aspect_ratio: String(job.aspect_ratio) },
+          response_format: { type: "video", delivery: "uri", duration: String(duration) + "s", resolution: "720p", aspect_ratio: providerAspect },
         }) });
         if (typeof created.id !== "string" || !created.id) throw new Error("Gemini returned no interaction ID.");
         await db.from("video_studio_job_clips").update({
