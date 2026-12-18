@@ -351,7 +351,13 @@ async function processClaimedClip(db: ReturnType<typeof admin>, job: Obj, clip: 
     return { state: "clip_completed", jobId: job.id, clipIndex: clip.clip_index };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Clip generation failed.";
-    await failJob(job, clip, message);
+    // An empty Gradio error event is a provider-side failure with no actionable
+    // transient detail. Do not burn the remaining free test quota retrying it.
+    if (message.includes("Hugging Face video generation failed: null")) {
+      await failJob(job, { ...clip, attempt_count: clip.max_attempts ?? 5 }, message);
+    } else {
+      await failJob(job, clip, message);
+    }
     return { state: "clip_retry_or_failed", jobId: job.id, clipIndex: clip.clip_index, error: message };
   }
 }
