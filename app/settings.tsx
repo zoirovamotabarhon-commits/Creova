@@ -440,7 +440,7 @@ const styles =
       height: 1,
     },
 
-    logoutButton: {
+    deleteButton: {\n      minHeight: 52,\n      marginTop: 24,\n      borderRadius: 12,\n      borderWidth: 1,\n      borderColor: "#D92D20",\n      alignItems: "center",\n      justifyContent: "center",\n    },\n\n    deleteText: {\n      fontSize: 15,\n      fontWeight: "700",\n      color: "#B42318",\n    },\n\n    logoutButton: {
       minHeight: 52,
       marginTop: 24,
       borderRadius: 12,
