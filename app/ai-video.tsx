@@ -464,7 +464,7 @@ export default function AIVideoScreen() {
           Sinov rejimida 1–2 daqiqalik videolar Hugging Face orqali 3–8 soniyalik kliplarga bo‘linadi. 3–15 daqiqalik rejim ishlab chiqarish faollashtirilganda ochiladi.
         </Text>
         <Text style={styles.helper}>
-          {durationSeconds > 15 && durationSeconds <= 120 ? "Sinov rejimi: 0 coin. Ushbu loyiha uchun jami 3 ta bepul sinov limiti bor." : durationSeconds > 120 ? "2 daqiqadan uzun videolar hozircha o‘chiq." : `Narxi: ${getVideoCost(durationSeconds)} coin.`}
+          {durationSeconds > 15 && durationSeconds <= 120 ? "Sinov rejimi: 0 coin. 30 kun ichida loyiha bo‘yicha jami 3 ta urinish limiti bor." : durationSeconds > 120 ? "2 daqiqadan uzun videolar hozircha o‘chiq." : `Narxi: ${getVideoCost(durationSeconds)} coin.`}
         </Text>
       </View>
 
