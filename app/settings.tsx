@@ -30,6 +30,7 @@ import {
 
 import {
   logout,
+  deleteAccount,
 } from "../services/auth";
 
 const DEFAULT_NOTIFICATIONS =
@@ -60,6 +61,12 @@ export default function SettingsScreen() {
   const [
     logoutLoading,
     setLogoutLoading,
+  ] =
+    useState(false);
+
+  const [
+    deleteLoading,
+    setDeleteLoading,
   ] =
     useState(false);
 
@@ -126,6 +133,37 @@ export default function SettingsScreen() {
         );
       }
     };
+
+  const confirmDeleteAccount = async () => {
+    if (deleteLoading) return;
+    setDeleteLoading(true);
+    try {
+      const result = await deleteAccount();
+      if (!result.success) {
+        Alert.alert("CREOVA", result.message);
+        return;
+      }
+      router.replace("/login");
+      Alert.alert("CREOVA", "Hisobingiz va unga bog‘langan ma’lumotlar o‘chirildi.");
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      "Hisobni butunlay o‘chirish",
+      "Hisobingiz, generatsiya tarixi, coin yozuvlari va saqlangan media fayllaringiz o‘chiriladi. Bu amalni ortga qaytarib bo‘lmaydi.",
+      [
+        { text: "Bekor qilish", style: "cancel" },
+        {
+          text: "Hisobni o‘chirish",
+          style: "destructive",
+          onPress: () => { void confirmDeleteAccount(); },
+        },
+      ],
+    );
+  };
 
   const handleLogout =
     async () => {
@@ -344,6 +382,23 @@ export default function SettingsScreen() {
 
       <Pressable
         style={[
+          styles.deleteButton,
+          deleteLoading && styles.disabledButton,
+        ]}
+        onPress={handleDeleteAccount}
+        disabled={deleteLoading}
+      >
+        {deleteLoading ? (
+          <ActivityIndicator color="#B42318" />
+        ) : (
+          <Text style={styles.deleteText}>
+            Hisobni butunlay o‘chirish
+          </Text>
+        )}
+      </Pressable>
+
+      <Pressable
+        style={[
           styles.logoutButton,
           {
             borderColor:
@@ -440,7 +495,23 @@ const styles =
       height: 1,
     },
 
-    deleteButton: {\n      minHeight: 52,\n      marginTop: 24,\n      borderRadius: 12,\n      borderWidth: 1,\n      borderColor: "#D92D20",\n      alignItems: "center",\n      justifyContent: "center",\n    },\n\n    deleteText: {\n      fontSize: 15,\n      fontWeight: "700",\n      color: "#B42318",\n    },\n\n    logoutButton: {
+    deleteButton: {\n      minHeight: 52,\n      marginTop: 24,\n      borderRadius: 12,\n      borderWidth: 1,\n      borderColor: "#D92D20",\n      alignItems: "center",\n      justifyContent: "center",\n    },\n\n    deleteText: {\n      fontSize: 15,\n      fontWeight: "700",\n      color: "#B42318",\n    },\n\n    deleteButton: {
+      minHeight: 52,
+      marginTop: 24,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: "#D92D20",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    deleteText: {
+      fontSize: 15,
+      fontWeight: "700",
+      color: "#B42318",
+    },
+
+    logoutButton: {
       minHeight: 52,
       marginTop: 24,
       borderRadius: 12,
