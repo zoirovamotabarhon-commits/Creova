@@ -25,15 +25,6 @@ Deno.serve(async (req) => {
     if (!URL || !SERVICE_KEY) {
       return json({ success: false, error: "Supabase server configuration is missing." }, 500);
     }
-    // This gate is deliberately checked before any coin debit.
-    if (!ENABLED) {
-      return json({
-        success: false,
-        error: "Video Studio long-form generation is temporarily disabled. No coins were charged and no paid generation was started.",
-        paidGenerationStarted: false,
-      }, 503);
-    }
-
     const authorization = req.headers.get("Authorization") ?? "";
     if (!authorization.startsWith("Bearer ")) {
       return json({ success: false, error: "Authentication required." }, 401);
@@ -114,6 +105,23 @@ Deno.serve(async (req) => {
       return json({ success: false, error: "Supported final aspect ratios are 16:9, 9:16 or 1:1." }, 400);
     }
 
+    // While production Video Studio remains disabled, allow only a restricted
+    // no-coin test for project admins, capped at two minutes. Normal users still
+    // require the production feature flag and the charged atomic enqueue RPC.
+    const { data: adminRole, error: adminRoleError } = await client.from("user_roles")
+      .select("user_id").eq("user_id", auth.user.id).eq("role", "admin").maybeSingle();
+    if (adminRoleError) throw adminRoleError;
+    const freeTestMode = !ENABLED && Boolean(adminRole) && duration <= 120;
+    if (!ENABLED && !freeTestMode) {
+      return json({
+        success: false,
+        error: adminRole
+          ? "The no-coin admin test is limited to 120 seconds."
+          : "Video Studio is not enabled yet. No coins were charged and no provider generation was started.",
+        paidGenerationStarted: false,
+      }, 503);
+    }
+
     // A retry with the same generation ID returns the original job instead of charging twice.
     const { data: existing, error: existingError } = await client
       .from("generation_history")
@@ -154,21 +162,24 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { data, error } = await client.rpc("create_video_studio_job_with_charge", {
-      p_generation_id: generationId,
-      p_user_id: auth.user.id,
-      p_prompt: prompt,
-      p_target_duration_seconds: duration,
-      p_aspect_ratio: aspect,
-      p_subtitle_settings: validatedSubtitleSettings,
-    });
+    const { data, error } = await client.rpc(
+      freeTestMode ? "create_video_studio_free_test_job" : "create_video_studio_job_with_charge",
+      {
+        p_generation_id: generationId,
+        p_user_id: auth.user.id,
+        p_prompt: prompt,
+        p_target_duration_seconds: duration,
+        p_aspect_ratio: aspect,
+        p_subtitle_settings: validatedSubtitleSettings,
+      },
+    );
     if (error) throw error;
 
     const result = data && typeof data === "object" ? data as Record<string, unknown> : {};
     if (result.success !== true) {
       return json({ success: false, error: "Video Studio job could not be queued." }, 500);
     }
-    return json({ ...result, providerGenerationStarted: false, coinsCharged: Number(result.coinCost ?? 0) > 0 });
+    return json({ ...result, providerGenerationStarted: false, coinsCharged: Number(result.coinCost ?? 0) > 0, freeTestMode });
   } catch (error) {
     console.error("video-studio-enqueue failed:", error);
     return json({ success: false, error: error instanceof Error ? error.message : "Could not enqueue Video Studio job." }, 500);
