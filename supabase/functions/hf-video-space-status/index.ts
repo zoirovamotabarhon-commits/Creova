@@ -4,6 +4,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const HF_TOKEN = Deno.env.get("HF_TOKEN") ?? Deno.env.get("HUGGINGFACE_API_KEY") ?? "";
 const SPACE_ID = "KingNish/wan2-2-fast";
 const SPACE = "https://kingnish-wan2-2-fast.hf.space";
+const RENDERER_URL = "https://creova-video-renderer-91ja.onrender.com";
+const RENDERER_SECRET = Deno.env.get("VIDEO_RENDERER_SECRET") ?? "";
+const VIDEO_STUDIO_ENABLED = Deno.env.get("VIDEO_STUDIO_ENABLED") === "true";
 const headers = {
   "Content-Type": "application/json",
   "Cache-Control": "no-store",
@@ -64,6 +67,27 @@ Deno.serve(async (req: Request) => {
     }
 
     const hasTextToVideo = Boolean(generate);
+    let rendererReachable = false;
+    let rendererAuthenticated = false;
+    let rendererHttpStatus: number | null = null;
+    let rendererError: string | null = null;
+    if (RENDERER_SECRET) {
+      try {
+        const rendererResponse = await fetch(RENDERER_URL + "/ready", {
+          headers: { Authorization: "Bearer " + RENDERER_SECRET },
+          signal: AbortSignal.timeout(12000),
+        });
+        rendererHttpStatus = rendererResponse.status;
+        const rendererBody = await rendererResponse.json().catch(() => ({})) as Record<string, unknown>;
+        rendererReachable = rendererResponse.status !== 502 && rendererResponse.status !== 503;
+        rendererAuthenticated = rendererResponse.ok && rendererBody.ok === true && rendererBody.authenticated === true;
+        if (!rendererAuthenticated) rendererError = typeof rendererBody.error === "string" ? rendererBody.error : "Renderer authentication check failed.";
+      } catch (rendererCheckError) {
+        rendererError = rendererCheckError instanceof Error ? rendererCheckError.message : "Renderer check failed.";
+      }
+    } else {
+      rendererError = "VIDEO_RENDERER_SECRET is missing from Supabase Edge Function secrets.";
+    }
     return reply({
       success: hasTextToVideo,
       tokenConfigured: true,
@@ -74,9 +98,16 @@ Deno.serve(async (req: Request) => {
       apiEndpoints: endpoints,
       textToVideoEndpoint: hasTextToVideo ? "/generate_video" : null,
       textToVideoInputs: hasTextToVideo ? 10 : null,
+      rendererConfigured: Boolean(RENDERER_SECRET),
+      rendererReachable,
+      rendererAuthenticated,
+      rendererHttpStatus,
+      rendererError,
+      videoStudioEnabled: VIDEO_STUDIO_ENABLED,
+      noCoinTestMode: !VIDEO_STUDIO_ENABLED,
       inferenceStarted: false,
       message: hasTextToVideo
-        ? "Space is reachable and exposes the text-to-video endpoint. No generation has been started."
+        ? "Hugging Face and its text-to-video endpoint are available. Renderer readiness is reported separately. No generation has been started."
         : "Space is reachable, but the expected text-to-video endpoint was not found.",
     }, hasTextToVideo ? 200 : 502);
   } catch (error) {
