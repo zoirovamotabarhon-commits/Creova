@@ -261,3 +261,47 @@ export async function getCurrentSession() {
 
   return data.session;
 }
+
+
+/**
+ * Permanently delete the signed-in user's CREOVA account and server-side data.
+ * The Edge Function verifies the current JWT and performs the privileged cleanup.
+ */
+export async function deleteAccount(): Promise<AuthResponse> {
+  try {
+    const { data: { session }, error: sessionError } =
+      await supabase.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+      return {
+        success: false,
+        message: "Hisobni o‘chirish uchun qayta tizimga kiring.",
+      };
+    }
+
+    const { data, error } = await supabase.functions.invoke(
+      "delete-account",
+      { body: {} },
+    );
+
+    if (error || data?.success !== true) {
+      return {
+        success: false,
+        message: "Hisobni o‘chirish yakunlanmadi. Qayta urinib ko‘ring yoki maxfiylik bo‘yicha yordamga murojaat qiling.",
+      };
+    }
+
+    // The server has removed the Auth user; clear this device's local session.
+    await supabase.auth.signOut({ scope: "local" });
+
+    return {
+      success: true,
+      message: "Hisob va unga bog‘langan ma’lumotlar o‘chirildi.",
+    };
+  } catch {
+    return {
+      success: false,
+      message: "Hisobni o‘chirishda xatolik yuz berdi. Qayta urinib ko‘ring.",
+    };
+  }
+}
