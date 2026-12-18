@@ -66,7 +66,7 @@ Google Play “sharing” ta’rifida ishlab chiquvchi ko‘rsatmasi bilan faqat
 - `delete-account` Edge Function: storage’dagi foydalanuvchi fayllarini papkalar bo‘yicha o‘chirish, Paddle event ledger FK blokini bartaraf etish va Auth user’ni oxirida o‘chirish tartibi qo‘shildi.
 - Supabase’da `delete-account` Edge Function version **10**, ACTIVE, `verify_jwt=true` deploy qilindi.
 - Ilova Settings sahifasiga qayta tasdiqlanadigan account deletion tugmasi qo‘shildi; muvaffaqiyatli o‘chirishdan so‘ng local session tozalanadi.
-- Privacy Policy yangilandi va tashqi `delete-account.html` so‘rov sahifasi qo‘shildi.
+- Privacy Policy yangilandi: https://creova-privacy-policy.onrender.com/\n- Tashqi account deletion sahifasi: https://creova-privacy-policy.onrender.com/delete-account.html\n- Render static site’ning eng so‘nggi deploy’i API’da `live` deb tasdiqlandi; web fetch orqali kontentni mustaqil ochish bu sessiyada tekshirilmagan.
 - Chat funksiyasi, Chat Edge Functions, Chat jadvallari va Chat RLS siyosatlari o‘zgartirilmadi. Account deletion paytida faqat shu foydalanuvchining chat fayllari ham boshqa media bilan birga tozalanadi.
 
 ## 6. Play Console uchun aniq holat
