@@ -299,6 +299,16 @@ const server = createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/health") {
     return send(res, 200, { ok: true, service: "creova-video-renderer" });
   }
+  if (req.method === "GET" && req.url === "/ready") {
+    try {
+      assertConfiguration();
+      if (!assertWorkerAuth(req)) return send(res, 401, { ok: false, service: "creova-video-renderer", error: "Unauthorized." });
+      return send(res, 200, { ok: true, authenticated: true, service: "creova-video-renderer" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Renderer is not configured.";
+      return send(res, 503, { ok: false, service: "creova-video-renderer", error: message });
+    }
+  }
   if (req.method !== "POST" || req.url !== "/render") {
     return send(res, 404, { success: false, error: "Not found." });
   }
