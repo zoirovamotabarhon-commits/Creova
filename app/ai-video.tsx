@@ -40,6 +40,7 @@ const DURATIONS = [
   { seconds: 10, label: "10 soniya" },
   { seconds: 15, label: "15 soniya" },
   { seconds: 60, label: "1 daqiqa" },
+  { seconds: 120, label: "2 daqiqa" },
   { seconds: 180, label: "3 daqiqa" },
   { seconds: 300, label: "5 daqiqa" },
   { seconds: 600, label: "10 daqiqa" },
@@ -295,10 +296,10 @@ export default function AIVideoScreen() {
       }
     }
 
-    if (aspectRatio === "1:1") {
+    if (aspectRatio === "1:1" && durationSeconds <= 15) {
       Alert.alert(
         "1:1 format sinov rejimida",
-        "Kvadrat format interfeysga qo‘shildi, ammo hozirgi Gemini video modeli faqat 16:9 va 9:16 eksportini qo‘llaydi. 1:1 tanlanganda coin yechilmaydi va so‘rov yuborilmaydi.",
+        "1:1 kvadrat format Hugging Face Video Studio’da 1 daqiqalik yoki uzunroq videolar uchun ishlaydi. 3–15 soniyalik qisqa video rejimi hozircha 16:9 va 9:16 formatlarni qo‘llaydi.",
       );
       return;
     }
@@ -435,8 +436,8 @@ export default function AIVideoScreen() {
               <Pressable
                 key={seconds}
                 accessibilityRole="button"
-                accessibilityState={{ selected, disabled: loading }}
-                disabled={loading}
+                accessibilityState={{ selected, disabled: loading || seconds > 120 }}
+                disabled={loading || seconds > 120}
                 onPress={() => {
                   setDurationSeconds(seconds);
                   setPendingGenerationId(null);
@@ -460,10 +461,10 @@ export default function AIVideoScreen() {
           })}
         </View>
         <Text style={styles.helper}>
-          15 soniyadan uzun videolar server navbatida 3–15 soniyalik kliplarga bo‘linadi. Maksimal davomiylik — 15 daqiqa.
+          Sinov rejimida 1–2 daqiqalik videolar Hugging Face orqali 3–8 soniyalik kliplarga bo‘linadi. 3–15 daqiqalik rejim ishlab chiqarish faollashtirilganda ochiladi.
         </Text>
         <Text style={styles.helper}>
-          Narxi: {getVideoCost(durationSeconds)} coin · 650 coin / daqiqa. Narx serverda tekshiriladi; balans yetarli bo‘lmasa, buyurtma qabul qilinmaydi.
+          {durationSeconds > 15 && durationSeconds <= 120 ? "Sinov rejimi: 0 coin. Ushbu loyiha uchun jami 3 ta bepul sinov limiti bor." : durationSeconds > 120 ? "2 daqiqadan uzun videolar hozircha o‘chiq." : `Narxi: ${getVideoCost(durationSeconds)} coin.`}
         </Text>
       </View>
 
@@ -502,7 +503,7 @@ export default function AIVideoScreen() {
         })}
         {aspectRatio === "1:1" && (
           <Text style={styles.helper}>
-            1:1 interfeysda tanlanadi, lekin Gemini eksporti hozircha 16:9 va 9:16 bilan cheklangan. Sinov rejimida coin sarflanmaydi.
+            1:1 kvadrat format 1–2 daqiqalik Hugging Face Video Studio sinovida qo‘llanadi.
           </Text>
         )}
       </View>
@@ -682,7 +683,7 @@ export default function AIVideoScreen() {
         accessibilityRole="button"
         style={[styles.generateButton, loading && styles.buttonDisabled]}
         onPress={() => void handleGenerate()}
-        disabled={loading}
+        disabled={loading || durationSeconds > 120}
       >
         {loading ? (
           <ActivityIndicator color="#FFFFFF" />
@@ -770,12 +771,7 @@ export default function AIVideoScreen() {
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>Hozirgi integratsiya chegarasi</Text>
         <Text style={styles.noticeText}>
-          Video Studio 1–15 daqiqalik navbat, SRT subtitrlarining 48 tili,
-          MP4 birlashtirish va CREOVA watermark render kodlari bilan ulangan.
-          Avtomatik nutqni matnga aylantirish va avtomatik tarjima pullik API
-          ruxsatisiz o‘chiq. Uzun video yaratish serverdagi VIDEO_STUDIO_ENABLED
-          kaliti yoqilmaguncha coin yechmasdan to‘xtatiladi. Ovozning jinsi va
-          yoshini tanlash hozircha uslub ko‘rsatmasi, haqiqiy ovoz kafolati emas.
+          Hozircha 1–2 daqiqalik video sinovi 0 coin bilan ishlaydi; loyiha bo‘yicha 3 ta sinov limiti bor. 3–15 daqiqalik pullik rejim alohida ruxsatgacha o‘chiq. Hugging Face Wan 2.2 video kliplarini yaratadi, Render esa MP4, subtitr va CREOVA watermarkni birlashtiradi. Avtomatik nutqni matnga aylantirish va tarjima alohida API ruxsatisiz o‘chiq.
         </Text>
       </View>
 
