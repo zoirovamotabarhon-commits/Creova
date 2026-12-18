@@ -27,37 +27,19 @@ Ayrim AI funksiyalari, tillar, video eksport va generatsiya imkoniyatlari xizmat
 
 CREOVA AI’dan foydalanishda yuborilgan matn, media fayllar va hisob ma’lumotlari xizmatni taqdim etish, xavfsizlik va tranzaksiyalarni yuritish uchun qayta ishlanishi mumkin. Batafsil ma’lumot Maxfiylik siyosatida beriladi.
 
-## 2. Data Safety — Play Console uchun ishchi deklaratsiya
+## 2. Data Safety — kod va live Supabase auditi
 
-Quyidagi jadval yakuniy Google Play javobi emas. Play Console’da har bir savolni real production build, yoqilgan funksiyalar, provayder shartlari va haqiqiy ma’lumot oqimi bilan solishtirib tasdiqlash shart.
+To‘liq deklaratsiya va har bir Google Play data type bo‘yicha tayyor javoblar:
+[docs/GOOGLE_PLAY_DATA_SAFETY_2026-12-18.md](./GOOGLE_PLAY_DATA_SAFETY_2026-12-18.md)
 
-| Ma’lumot turi | Hozirgi tekshiruvga ko‘ra | Maqsad / ehtiyot chorasi |
-|---|---|---|
-| Email / account identifier | Auth orqali ishlatiladi | Hisob, login, qo‘llab-quvvatlash |
-| User content (prompts, images, audio, video) | AI va media funksiyalarida ishlatiladi | Foydalanuvchi so‘rovini bajarish; tegishli provayderga yuborilishi mumkin |
-| App activity / generation records | Generatsiya tarixi va holati saqlanadi | Funksiyani bajarish, limit va xatolarni kuzatish |
-| Financial info / purchase history | Coin ledger va Paddle event metadata mavjud | Xarid va coin hisobini yuritish; karta ma’lumotlari bo‘yicha provayder oqimini alohida tekshirish |
-| Diagnostics | Backend va hosting loglari mavjud | Xatolar, xavfsizlik va barqarorlik |
+Kod, live DB, Storage bucket’lar va oxirgi 24 soatlik Edge loglar bo‘yicha tasdiqlangan ma’lumotlar:
+- Email, user ID, optional name; messages/prompts; photos/videos; audio; files/docs; app interactions/generation history; purchase history; diagnostics; IP loglaridan taxminiy location.
+- Supabase Storage bucket’lari: `generation-assets`, `videos`, `chat-files`; barchasi private.
+- Edge loglarda IP, user-agent, taxminiy shahar/hudud/mamlakat va request timestamp bor; aniq GPS oqimi topilmadi.
+- Tekshirilgan mobil dependency ro‘yxatida reklama/analytics SDK topilmadi.
+- Gemini, Google Cloud Translation, Paddle va Render integratsiyalari kodda mavjud; har birining haqiqiy production holati va shartlari alohida tekshiriladi.
 
-**Minimal yosh bo‘yicha operator qarori:** CREOVA AI uchun minimal foydalanish yoshi 18+ etib tasdiqlandi. Play Console’dagi target audience va content rating sozlamalari shu qarorga moslashtirilsin.
-
-### Koddan tekshirilgan SDK va provayder inventari (2026-12-18)
-
-- Mobil `package.json` tarkibida Supabase JS, Expo audio, image-picker, document-picker, video va localization modullari bor. Tekshirilgan dependency ro‘yxatida reklama yoki analytics SDK aniqlanmadi; bu boshqa build konfiguratsiyasi yoki server loglarida analytics yo‘qligini mutlaq isbotlamaydi.
-- `app.json` mikrofon (ovozli xabar), kamera va galereya ruxsatlari uchun izohlarni belgilaydi. Foydalanuvchi yuborgan media fayllari kontent ma’lumotlari sifatida baholanishi kerak.
-- Backend kodida Supabase Auth/Database/Storage, Google Gemini API (rasm, musiqa, video, ovoz va speech-to-text yo‘llari), Google Cloud Translation API (video subtitr tarjimasi), Paddle checkout/webhook (hozir sandbox rejimi) va Render video-renderer integratsiyasi ko‘rinadi.
-- Koddagi provayder endpointi mavjudligi uning production’da yoqilganini yoki har bir build’da ishlatilganini anglatmaydi. Feature flaglar, production secrets mavjudligi, so‘rov loglari va foydalanuvchi oqimi bilan har birini tekshirish kerak. API kalitlari yoki secret qiymatlari ushbu hujjatga kiritilmaydi.
-- Hozircha Play Data Safety uchun ehtiyotkor ishchi tasnif: account identifiers; user content (prompts, photos, audio, video); app activity/generation records; purchase history/financial transaction metadata; diagnostics/log data. Qaysi band “collected”, “shared”, “ephemeral processing” yoki “optional” deb belgilanadi — real release trafik va provayder shartlari bilan tasdiqlanmaguncha yakuniy deb belgilanmaydi.
-
-**Tasdiqlanmagan Data Safety bandlari (Play Console’da javob berishdan oldin aniqlansin):**
-- ma’lumotlar “collected” va/yoki “shared” toifasiga qaysi holatda kirishi;
-- barcha AI provayderlari va ularning hududlari;
-- ma’lumotlarni shifrlash holati va SDK/traffic tekshiruvi;
-- foydalanuvchiga o‘chirish so‘rovi yuborish usuli va zaxira nusxalarida saqlanish muddati;
-- Play Console target audience va content rating sozlamalari 18+ qaroriga mosligi;
-- aniq retention muddatlari.
-
-**Muhim:** Data Safety formasini taxmin bilan to‘ldirmang. Har bir javob production ilovadagi real data flow bilan tasdiqlanishi kerak.
+**Data Safety bo‘yicha yakuniy bloklovchi:** Gemini API key qaysi Google Cloud project’ga tegishli va unda faol Cloud Billing bor-yo‘qligi Supabase MCP orqali ko‘rinmaydi. Unpaid/free-tier bo‘lsa, Google prompt/fayl/javoblardan mahsulotni yaxshilashda foydalanishi va inson ko‘rigi mumkin — tegishli kontent uchun Shared = Yes. Paid Services bo‘lsa, faqat service-provider sharti bajarilganda Shared = No bo‘lishi mumkin. Google shartlari EEA/CH/UK foydalanuvchilariga API client taqdim etilganda Paid Services talab qiladi. Taxmin bilan forma yuborilmaydi.
 
 ## 3. Maxfiylik siyosati
 
@@ -72,7 +54,7 @@ Play Console’ga topshirishdan oldin:
 - [x] Minimal yosh operator tomonidan 18+ etib tasdiqlandi; Play Console target audience/content rating bilan moslashtirilsin.
 - [ ] AI va to‘lov provayderlari ro‘yxatini production konfiguratsiyaga moslang.
 - [ ] Hisobni o‘chirish va ma’lumotni saqlash muddatini real oqim bilan tekshiring.
-- [ ] HTML sahifani ommaviy HTTPS manzilda joylashtiring (GitHub Pages yoki boshqa sayt); repository ichidagi faylning o‘zi hali Play Console’da public policy URL borligini anglatmaydi.
+- [x] Privacy Policy va tashqi account deletion sahifalari Render static site uchun repo’da joylashtirildi; deploy/live URL tekshiruvi yakuniy tasdiqdan oldin bajariladi.
 
 ## 4. Coin xavfsizligi — 2026-12-18 tekshiruvi
 
@@ -117,8 +99,8 @@ Bu CI build muvaffaqiyati; fizik Android qurilmada o‘rnatish, login, kamera/ga
 | Coin refund/idempotency | Kod va DB agregat tekshiruvi yaxshi; fizik E2E pending |
 | Android Release APK | Oxirgi CI’da muvaffaqiyatli; yangi commit CI qayta tasdiqlashi kerak |
 | Play listing matni | Loyiha tayyor |
-| Privacy policy | Minimal yosh 18+ tasdiqlandi; HTML yangilandi; public hosting va production data flow tekshiruvi kerak |
-| Data Safety | Ishchi jadval yangilandi; barcha SDK/provayder va production data flow bilan yakuniy tasdiq pending |
+| Privacy policy | 18+ va provider/data-flow bandlari yangilandi; public site deploy tekshiruvi kerak |
+| Data Safety | Kod/live DB/log audit va tayyor deklaratsiya mavjud; Gemini Billing holati va Play Console submit pending |
 | Fizik telefon testi | Pending |
 | Live Paddle / pullik AI | O‘chirilgan; ruxsatsiz yoqilmaydi |
 | Chat | O‘zgartirilmagan |
