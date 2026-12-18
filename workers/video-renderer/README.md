@@ -9,7 +9,7 @@ This worker is the post-production component for long-form Video Studio jobs. It
 - `clips`: local MP4 paths and actual durations; each source clip is at most 15 seconds.
 - `subtitles`: optional language, timestamped cues and style.
 
-A 15-minute timeline made from 15-second clips needs at most 60 source clips. The renderer verifies that supplied clip durations cover the requested timeline. It normalizes clips to the selected canvas, frame rate, H.264 and AAC before concatenation.
+Hugging Face Wan 2.2 produces clips up to 8 seconds; a 15-minute timeline therefore needs at most 113 clips. The renderer accepts up to 120 source clips. The renderer verifies that supplied clip durations cover the requested timeline. It normalizes clips to the selected canvas, frame rate, H.264 and AAC before concatenation.
 
 Subtitle styles support bottom, top, center and custom normalized coordinates, font size, text/background colors, background opacity, outline and shadow. Subtitles and the CREOVA watermark are burned into the exported picture. The watermark is applied to the concatenated final timeline, starts on the first frame, stays visible continuously through the final frame, and is positioned at the bottom-right; it is not an end card and is not restarted per source clip.
 
@@ -21,7 +21,7 @@ Run from this directory:
 npm test
 ```
 
-The unit tests cover the 15-minute/60-clip manifest, maximum duration, clip coverage, all three aspect ratios, subtitle cue validation, ASS positioning and timestamp formatting. They do not call Gemini, Google Translate, Supabase Storage or run a real FFmpeg render.
+The unit tests cover the 15-minute/113-clip manifest, maximum duration, the 120-clip safety ceiling, clip coverage, all three aspect ratios, subtitle cue validation, ASS positioning and timestamp formatting. They do not call Gemini, Google Translate, Supabase Storage or run a real FFmpeg render.
 
 ## Container
 
@@ -56,9 +56,9 @@ Deploy `supabase/functions/video-studio-translate` and configure `GOOGLE_TRANSLA
 
 The `speech-to-text` Edge Function now requests timestamped cue objects (`startMs`, `endMs`, `text`) alongside the transcript and validates cue shape before returning them. If the model responds with plain text or omits usable cue timing, `timedSubtitlesAvailable` is false; callers must not fabricate timestamps. It remains disabled unless `SPEECH_TO_TEXT_ENABLED=true` and its provider secret is configured. The `video-studio-translate` function preserves cue timing and persists translated cues, target language and subtitle style into the owning `video_studio_jobs.render_manifest`; the worker forwards that manifest to the renderer. Translation remains disabled unless its explicit enable flag and provider key are configured.
 
-## Cloud Run deployment
+## Optional Cloud Run deployment
 
-The helper `deploy-cloud-run.sh` deploys the renderer to `northamerica-northeast1` (Montreal).
+The current renderer is deployed to Render in Frankfurt. The optional `deploy-cloud-run.sh` path is not used and requires a separately approved Google Cloud project and billing.
 
 Prerequisites:
 
@@ -82,10 +82,10 @@ The script creates a dedicated runtime service account and grants it access only
 
 ## Remaining production work
 
-The queue, clip dispatcher and renderer source are connected in code. The deployed `video-studio-worker` advances one clip per invocation, persists Gemini interaction IDs, retries failed clips, refunds exhausted failed jobs, and hands completed clip manifests to the renderer. The mobile app now offers 3–15 second clips and 1–15 minute long-form durations; long-form requests use the atomic billed enqueue RPC. Pricing is 650 coins per minute (rounded up per second), enforced by the database rather than trusted client input. Production is still not end-to-end active: worker/provider/renderer secrets and the recurring scheduler still need configuration, Cloud Run is not deployed, and no live render or Android device test has passed. Paid generation remains fail-closed until the user separately authorizes activation after the renderer and scheduler are verified.
+The queue, clip dispatcher and renderer source are connected in code. The deployed `video-studio-worker` now submits and polls Hugging Face Gradio `generate_video` jobs, persists `hf:` event IDs, retries failed clips, refunds exhausted failed jobs, and hands completed clip manifests to the Render-hosted renderer. Legacy Gemini interactions are polled only for backward compatibility. The mobile app now offers 3–15 second clips and 1–15 minute long-form durations; long-form requests use the atomic billed enqueue RPC. Pricing is 650 coins per minute (rounded up per second), enforced by the database rather than trusted client input. The Render service `creova-video-renderer-91ja` is deployed and live; its `/health` endpoint is checked before final handoff. The pg_cron scheduler is active every minute and its Vault token is present. The current worker and renderer deployments are active. End-to-end video generation remains deliberately disabled until the feature flag and test billing mode are explicitly authorized; no live inference or Android video test has been started. Paid generation remains fail-closed until the user separately authorizes activation after the renderer and scheduler are verified.
 
 ## Queue dispatcher and recovery
 
 The internal `video-studio-worker` Edge Function is the queue dispatcher. It claims one clip at a time through the service-role-only `claim_video_studio_clip` RPC, submits/polls Gemini background interactions, stores each completed source clip under the user's private `videos/{userId}/{generationId}/clips/` prefix, retries transient failures up to each clip's `max_attempts`, and hands a complete signed-URL manifest to the renderer. Failed jobs close the generation and issue an idempotency-checked coin refund.
 
-The function is intentionally fail-closed. It requires `VIDEO_STUDIO_ENABLED=true`, `GEMINI_API_KEY`, `VIDEO_RENDERER_URL`, and `VIDEO_RENDERER_SECRET`. The scheduler authentication token is stored in Supabase Vault as `creova_video_studio_worker_token` (it is not an Edge Function environment variable); pg_cron sends it in `x-video-studio-worker-secret`. Before processing any job, the worker checks the renderer's public `GET /health` endpoint and verifies that the provider key and renderer credentials are configured. If any check fails, it returns `503` before submitting a provider request. One invocation advances at most one clip or one render handoff; the trusted scheduler invokes it every minute. **Do not set `VIDEO_STUDIO_ENABLED=true` until Cloud Run is deployed, `/health` passes, the scheduler and provider secrets are verified, and the user explicitly authorizes paid generation.** Gemini Omni 1.2 video generation is available through the Gemini API on Paid Tier 1; a no-coin Free-plan generation is not free of provider costs. The 650-coins-per-minute price is approved in code, but that does not authorize starting billable provider requests.
+The function is intentionally fail-closed. It requires `VIDEO_STUDIO_ENABLED=true`, `HF_TOKEN` (or `HUGGINGFACE_API_KEY`), and `VIDEO_RENDERER_SECRET`; the renderer URL is pinned to the verified live Render service. The scheduler authentication token is stored in Supabase Vault as `creova_video_studio_worker_token` (it is not an Edge Function environment variable); the active pg_cron job sends it in `x-video-studio-worker-secret` every minute. The scheduled request timeout is 120 seconds. Before processing the queue, the worker verifies that the Hugging Face token and renderer credentials are configured. It checks the renderer's public `GET /health` endpoint only when all clips are ready for final MP4 handoff. If any check fails, it returns `503` before submitting a provider request. One invocation advances at most one clip or one render handoff; the trusted scheduler invokes it every minute. **Keep `VIDEO_STUDIO_ENABLED=false` until a temporary no-coin test path or normal coin billing is explicitly approved.** Hugging Face's public ZeroGPU Space is shared and rate-limited; availability and queue time are not guaranteed. No provider inference has been initiated by the deployment. The 650-coins-per-minute price is approved in code, but that does not authorize starting billable provider requests.
