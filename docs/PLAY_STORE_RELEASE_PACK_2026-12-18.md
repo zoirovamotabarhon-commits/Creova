@@ -41,6 +41,14 @@ Quyidagi jadval yakuniy Google Play javobi emas. Play Console’da har bir savol
 
 **Minimal yosh bo‘yicha operator qarori:** CREOVA AI uchun minimal foydalanish yoshi 18+ etib tasdiqlandi. Play Console’dagi target audience va content rating sozlamalari shu qarorga moslashtirilsin.
 
+### Koddan tekshirilgan SDK va provayder inventari (2026-12-18)
+
+- Mobil `package.json` tarkibida Supabase JS, Expo audio, image-picker, document-picker, video va localization modullari bor. Tekshirilgan dependency ro‘yxatida reklama yoki analytics SDK aniqlanmadi; bu boshqa build konfiguratsiyasi yoki server loglarida analytics yo‘qligini mutlaq isbotlamaydi.
+- `app.json` mikrofon (ovozli xabar), kamera va galereya ruxsatlari uchun izohlarni belgilaydi. Foydalanuvchi yuborgan media fayllari kontent ma’lumotlari sifatida baholanishi kerak.
+- Backend kodida Supabase Auth/Database/Storage, Google Gemini API (rasm, musiqa, video, ovoz va speech-to-text yo‘llari), Google Cloud Translation API (video subtitr tarjimasi), Paddle checkout/webhook (hozir sandbox rejimi) va Render video-renderer integratsiyasi ko‘rinadi.
+- Koddagi provayder endpointi mavjudligi uning production’da yoqilganini yoki har bir build’da ishlatilganini anglatmaydi. Feature flaglar, production secrets mavjudligi, so‘rov loglari va foydalanuvchi oqimi bilan har birini tekshirish kerak. API kalitlari yoki secret qiymatlari ushbu hujjatga kiritilmaydi.
+- Hozircha Play Data Safety uchun ehtiyotkor ishchi tasnif: account identifiers; user content (prompts, photos, audio, video); app activity/generation records; purchase history/financial transaction metadata; diagnostics/log data. Qaysi band “collected”, “shared”, “ephemeral processing” yoki “optional” deb belgilanadi — real release trafik va provayder shartlari bilan tasdiqlanmaguncha yakuniy deb belgilanmaydi.
+
 **Tasdiqlanmagan Data Safety bandlari (Play Console’da javob berishdan oldin aniqlansin):**
 - ma’lumotlar “collected” va/yoki “shared” toifasiga qaysi holatda kirishi;
 - barcha AI provayderlari va ularning hududlari;
