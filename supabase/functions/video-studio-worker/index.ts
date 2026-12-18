@@ -300,6 +300,15 @@ async function tick() {
   let job: Obj | undefined;
   let workerId = "";
   for (const candidate of jobs ?? []) {
+    if (!ENABLED) {
+      const { data: testGeneration, error: testGenerationError } = await db.from("generation_history")
+        .select("metadata").eq("id", candidate.generation_id).eq("user_id", candidate.user_id).maybeSingle();
+      if (testGenerationError) throw testGenerationError;
+      const testMetadata = testGeneration?.metadata && typeof testGeneration.metadata === "object"
+        ? testGeneration.metadata as Obj
+        : {};
+      if (testMetadata.freeTestMode !== true) continue;
+    }
     const candidateWorkerId = "edge-" + String(candidate.id);
     if (candidate.status === "queued" || candidate.worker_id !== candidateWorkerId) {
       const { data: leased, error: leaseError } = await db.rpc("claim_video_studio_job", {
@@ -494,7 +503,6 @@ Deno.serve(async (req: Request) => {
       return reply({ success: false, error: "Worker authentication is unavailable." }, 503);
     }
     if (secretValid !== true) return reply({ success: false, error: "Unauthorized." }, 401);
-    if (!ENABLED) return reply({ success: true, state: "disabled", message: "Video Studio worker is safely idle. Paid generation has not started." }, 200);
     // Fail closed on missing secrets before touching the queue. Renderer health is
     // checked only at final handoff so a sleeping free Render instance cannot block
     // every Hugging Face clip submission/poll.
