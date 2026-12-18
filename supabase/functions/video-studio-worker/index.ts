@@ -280,6 +280,75 @@ async function finishRender(job: Obj) {
   if (manifestError) throw manifestError;
   return result;
 }
+async function processClaimedClip(db: ReturnType<typeof admin>, job: Obj, clip: Obj) {
+  try {
+    const duration = Number(clip.duration_seconds);
+    if (!Number.isFinite(duration) || duration < 1 || duration > 8) {
+      throw new Error("Hugging Face Wan 2.2 source clips must be between 1 and 8 seconds.");
+    }
+    const providerAspect = String(job.aspect_ratio);
+    const providerPrompt = String(clip.prompt);
+    let bytes: Uint8Array;
+    let mime = "video/mp4";
+    const providerId = typeof clip.provider_interaction_id === "string" ? clip.provider_interaction_id : "";
+    if (!providerId) {
+      const eventId = await submitHfVideo(providerPrompt, duration, providerAspect);
+      const { error: saveEventError } = await db.from("video_studio_job_clips").update({
+        provider_interaction_id: "hf:" + eventId, status: "queued", worker_id: null, locked_at: null, last_error: null,
+      }).eq("id", clip.id);
+      if (saveEventError) throw saveEventError;
+      return { state: "clip_submitted", provider: "huggingface", jobId: job.id, clipIndex: clip.clip_index };
+    }
+    if (providerId.startsWith("hf:")) {
+      const polled = await pollHfVideo(providerId.slice(3));
+      if (polled.state === "pending") {
+        await db.from("video_studio_job_clips").update({ status: "queued", worker_id: null, locked_at: null }).eq("id", clip.id);
+        return { state: "clip_pending", provider: "huggingface", jobId: job.id, clipIndex: clip.clip_index };
+      }
+      const file = hfVideoFileData(polled.data);
+      const downloaded = await downloadHfVideoOutput(file);
+      bytes = downloaded.bytes;
+      mime = downloaded.mime;
+    } else {
+      // Backward compatibility: finish any legacy Gemini interactions already in flight.
+      const interaction = await gemini("/" + encodeURIComponent(providerId), { method: "GET" });
+      const status = String(interaction.status ?? "in_progress");
+      if (status === "failed" || status === "cancelled") {
+        const details = Array.isArray(interaction.errors)
+          ? interaction.errors.map((item: unknown) => {
+              if (!item || typeof item !== "object") return "";
+              const value = item as Obj;
+              return [value.code, value.message].filter((part) => typeof part === "string").join(": ");
+            }).filter(Boolean).join("; ")
+          : "";
+        throw new Error("Legacy Gemini video reported " + status + (details ? ": " + details : "."));
+      }
+      if (status !== "completed") {
+        await db.from("video_studio_job_clips").update({ status: "queued", worker_id: null, locked_at: null }).eq("id", clip.id);
+        return { state: "clip_pending", provider: "legacy-gemini", jobId: job.id, clipIndex: clip.clip_index };
+      }
+      const output = videoOutput(interaction);
+      if (!output) throw new Error("Completed legacy Gemini interaction contained no video output.");
+      bytes = await downloadVideoOutput(output);
+      mime = output.mime;
+    }
+    const objectPath = String(job.user_id) + "/" + String(job.generation_id) + "/clips/" + String(clip.clip_index).padStart(2, "0") + ".mp4";
+    const { error: uploadError } = await db.storage.from(BUCKET).upload(objectPath, bytes, {
+      contentType: mime.toLowerCase().includes("webm") ? "video/webm" : "video/mp4",
+      upsert: true,
+    });
+    if (uploadError) throw uploadError;
+    const { error: updateError } = await db.from("video_studio_job_clips").update({
+      status: "completed", storage_path: objectPath, worker_id: null, locked_at: null, last_error: null,
+    }).eq("id", clip.id);
+    if (updateError) throw updateError;
+    return { state: "clip_completed", jobId: job.id, clipIndex: clip.clip_index };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Clip generation failed.";
+    await failJob(job, clip, message);
+    return { state: "clip_retry_or_failed", jobId: job.id, clipIndex: clip.clip_index, error: message };
+  }
+}
 async function tick() {
   const db = admin();
   const { error: reapError } = await db.rpc("reap_video_studio_jobs", { p_lease_seconds: 3600 });
@@ -362,83 +431,30 @@ async function tick() {
     await failJob(job, null, "Generation has an unsupported status.");
     return { state: "job_failed", jobId: job.id };
   }
-  const { data: claimed, error: claimError } = await db.rpc("claim_video_studio_clip", {
-    p_job_id: job.id, p_worker_id: workerId, p_lease_seconds: 300,
-  });
-  if (claimError) throw claimError;
-  const clip = Array.isArray(claimed) ? claimed[0] as Obj | undefined : undefined;
-  if (clip) {
-    try {
-      const duration = Number(clip.duration_seconds);
-      if (!Number.isFinite(duration) || duration < 1 || duration > 8) {
-        throw new Error("Hugging Face Wan 2.2 source clips must be between 1 and 8 seconds.");
-      }
-      const providerAspect = String(job.aspect_ratio);
-      const providerPrompt = String(clip.prompt);
-      let bytes: Uint8Array;
-      let mime = "video/mp4";
-      const providerId = typeof clip.provider_interaction_id === "string" ? clip.provider_interaction_id : "";
-      if (!providerId) {
-        const eventId = await submitHfVideo(providerPrompt, duration, providerAspect);
-        const { error: saveEventError } = await db.from("video_studio_job_clips").update({
-          provider_interaction_id: "hf:" + eventId, status: "queued", worker_id: null, locked_at: null, last_error: null,
-        }).eq("id", clip.id);
-        if (saveEventError) throw saveEventError;
-        return { state: "clip_submitted", provider: "huggingface", jobId: job.id, clipIndex: clip.clip_index };
-      }
-      if (providerId.startsWith("hf:")) {
-        const polled = await pollHfVideo(providerId.slice(3));
-        if (polled.state === "pending") {
-          await db.from("video_studio_job_clips").update({ status: "queued", worker_id: null, locked_at: null }).eq("id", clip.id);
-          return { state: "clip_pending", provider: "huggingface", jobId: job.id, clipIndex: clip.clip_index };
-        }
-        const file = hfVideoFileData(polled.data);
-        const downloaded = await downloadHfVideoOutput(file);
-        bytes = downloaded.bytes;
-        mime = downloaded.mime;
-      } else {
-        // Backward compatibility: finish any legacy Gemini interactions already in flight.
-        const interaction = await gemini("/" + encodeURIComponent(providerId), { method: "GET" });
-        const status = String(interaction.status ?? "in_progress");
-        if (status === "failed" || status === "cancelled") {
-          const details = Array.isArray(interaction.errors)
-            ? interaction.errors.map((item: unknown) => {
-                if (!item || typeof item !== "object") return "";
-                const value = item as Obj;
-                return [value.code, value.message].filter((part) => typeof part === "string").join(": ");
-              }).filter(Boolean).join("; ")
-            : "";
-          throw new Error("Legacy Gemini video reported " + status + (details ? ": " + details : "."));
-        }
-        if (status !== "completed") {
-          await db.from("video_studio_job_clips").update({ status: "queued", worker_id: null, locked_at: null }).eq("id", clip.id);
-          return { state: "clip_pending", provider: "legacy-gemini", jobId: job.id, clipIndex: clip.clip_index };
-        }
-        const output = videoOutput(interaction);
-        if (!output) throw new Error("Completed legacy Gemini interaction contained no video output.");
-        bytes = await downloadVideoOutput(output);
-        mime = output.mime;
-      }
-      const objectPath = String(job.user_id) + "/" + String(job.generation_id) + "/clips/" + String(clip.clip_index).padStart(2, "0") + ".mp4";
-      const { error: uploadError } = await db.storage.from(BUCKET).upload(objectPath, bytes, {
-        contentType: mime.toLowerCase().includes("webm") ? "video/webm" : "video/mp4",
-        upsert: true,
-      });
-      if (uploadError) throw uploadError;
-      const { error: updateError } = await db.from("video_studio_job_clips").update({
-        status: "completed", storage_path: objectPath, worker_id: null, locked_at: null, last_error: null,
-      }).eq("id", clip.id);
-      if (updateError) throw updateError;
-      const { error: countError } = await db.from("video_studio_jobs").update({
-        completed_clip_count: Number(job.completed_clip_count ?? 0) + 1,
-      }).eq("id", job.id);
-      if (countError) throw countError;
-      return { state: "clip_completed", jobId: job.id, clipIndex: clip.clip_index };
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Clip generation failed.";
-      await failJob(job, clip, message);
-      return { state: "clip_retry_or_failed", jobId: job.id, clipIndex: clip.clip_index, error: message };
-    }
+  // Claim a small batch before processing so each cron tick can advance
+  // several independent Hugging Face jobs without serially waiting on the Space.
+  const claimedClips: Obj[] = [];
+  for (let index = 0; index < 4; index++) {
+    const { data: claimed, error: claimError } = await db.rpc("claim_video_studio_clip", {
+      p_job_id: job.id, p_worker_id: workerId, p_lease_seconds: 300,
+    });
+    if (claimError) throw claimError;
+    const clip = Array.isArray(claimed) ? claimed[0] as Obj | undefined : undefined;
+    if (!clip) break;
+    claimedClips.push(clip);
+  }
+  if (claimedClips.length) {
+    const results = await Promise.all(claimedClips.map((clip) => processClaimedClip(db, job as Obj, clip)));
+    const { count: completedCount, error: countError } = await db.from("video_studio_job_clips")
+      .select("id", { count: "exact", head: true })
+      .eq("job_id", job.id)
+      .eq("status", "completed");
+    if (countError) throw countError;
+    const { error: updateCountError } = await db.from("video_studio_jobs")
+      .update({ completed_clip_count: completedCount ?? 0 })
+      .eq("id", job.id);
+    if (updateCountError) throw updateCountError;
+    return { state: "clip_batch_processed", jobId: job.id, batchSize: claimedClips.length, results };
   }
   const { data: allClips, error: allError } = await db.from("video_studio_job_clips")
     .select("status").eq("job_id", job.id);
