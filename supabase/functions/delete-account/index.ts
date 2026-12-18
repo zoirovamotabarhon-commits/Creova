@@ -23,7 +23,7 @@ function json(body: Record<string, unknown>, status = 200) {
  * Walk nested folders so Video Studio clip/final files are also removed.
  */
 async function deleteUserStorage(
-  admin: ReturnType<typeof createClient>,
+  admin: ReturnType<typeof createClient<any>>,
   bucket: string,
   userId: string,
 ) {
