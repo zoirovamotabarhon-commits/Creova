@@ -23,6 +23,9 @@ if (!fs.existsSync(settingsPath)) {
       throw new Error("Foojay resolver declaration was found but its syntax was not recognized; refusing to continue with an unpatched Gradle build.");
     }
     console.log("Foojay resolver is not declared; no patch needed.");
+  } else {
+    // CI and Render images install JDK 17 explicitly. Avoid resolving an extra
+    // settings plugin from the Gradle Plugin Portal during every clean prebuild.
     const patched = source.replace(
       pluginPattern,
       "// Foojay resolver disabled: CI/runtime JDK is provisioned explicitly.",
