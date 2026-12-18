@@ -88,12 +88,12 @@ async function pollHfVideo(eventId: string): Promise<{ state: "pending" } | { st
       const part = await reader.read();
       if (part.done) break;
       buffer += decoder.decode(part.value, { stream: true });
-      const frames = buffer.split(/\\r?\\n\\r?\\n/);
+      const frames = buffer.split(/\r?\n\r?\n/);
       buffer = frames.pop() ?? "";
       for (const frame of frames) {
         const event = frame.match(/^event:\\s*(.+)$/m)?.[1]?.trim() ?? "";
-        const payload = frame.split(/\\r?\\n/).filter((line) => line.startsWith("data:"))
-          .map((line) => line.slice(5).trim()).join("\\n");
+        const payload = frame.split(/\r?\n/).filter((line) => line.startsWith("data:"))
+          .map((line) => line.slice(5).trim()).join("\n");
         if (event === "complete") {
           let data: unknown;
           try { data = JSON.parse(payload); } catch { throw new Error("Hugging Face returned an invalid completed-video response."); }
