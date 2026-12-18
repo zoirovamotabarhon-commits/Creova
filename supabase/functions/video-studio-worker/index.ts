@@ -169,10 +169,13 @@ function assertWorkerConfigured() {
 }
 async function assertRendererReady() {
   assertWorkerConfigured();
-  const response = await fetch(new URL("/health", RENDERER_URL), { signal: AbortSignal.timeout(15000) });
+  const response = await fetch(new URL("/ready", RENDERER_URL), {
+    headers: { Authorization: "Bearer " + RENDERER_SECRET },
+    signal: AbortSignal.timeout(15000),
+  });
   const health = await response.json().catch(() => ({})) as Obj;
-  if (!response.ok || health.ok !== true || health.service !== "creova-video-renderer") {
-    throw new Error("The CREOVA MP4 renderer health check did not pass.");
+  if (!response.ok || health.ok !== true || health.authenticated !== true || health.service !== "creova-video-renderer") {
+    throw new Error("The CREOVA MP4 renderer readiness/authentication check did not pass (" + response.status + ").");
   }
 }
 function decodeBase64(value: string) {
