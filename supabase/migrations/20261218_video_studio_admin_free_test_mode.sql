@@ -205,7 +205,7 @@ BEGIN
       'aspectRatio', p_aspect_ratio,
       'orchestration', 'queued',
       'coinCost', v_coin_cost,
-      'pricingVersion', 'video-650-per-minute-v1'
+      'pricingVersion', 'video-studio-admin-free-test-v1'
     ),
     updated_at = now()
   WHERE id = p_generation_id
