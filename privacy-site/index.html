@@ -12,51 +12,60 @@
 <body>
   <h1>CREOVA AI — Maxfiylik siyosati</h1>
   <p><strong>Oxirgi yangilanish:</strong> 18-dekabr 2026</p>
-  <p><strong>Holati:</strong> Minimal yosh talabi 18+ deb belgilandi. Google Play’ga yuborishdan oldin real data flow va qolgan bandlar tekshirilishi shart.</p>
+  <p>Ushbu siyosat CREOVA AI mobil ilovasi va unga bog‘liq xizmatlarda ma’lumotlar qanday qayta ishlanishini tushuntiradi.</p>
 
   <h2>1. Mas’ul tomon va aloqa</h2>
-  <p>CREOVA AI mobil ilovasi operatori: <strong>Zoirov Olim Xolimjonovich</strong> (jismoniy shaxs). Maxfiylik bo‘yicha murojaatlar: <strong>zoirovamotabarhon@gmail.com</strong>.</p>
+  <p>CREOVA AI operatori: <strong>Zoirov Olim Xolimjonovich</strong> (jismoniy shaxs). Maxfiylik va ma’lumotlarni o‘chirish bo‘yicha aloqa: <a href="mailto:zoirovamotabarhon@gmail.com">zoirovamotabarhon@gmail.com</a>.</p>
 
-  <h2>2. Qanday ma’lumotlar qayta ishlanishi mumkin</h2>
+  <h2>2. Qayta ishlanadigan ma’lumotlar</h2>
   <ul>
-    <li><strong>Hisob ma’lumotlari:</strong> ro‘yxatdan o‘tish va kirish uchun email manzili, foydalanuvchi identifikatori va foydalanuvchi taqdim etgan profil ma’lumotlari.</li>
-    <li><strong>Foydalanuvchi kontenti:</strong> AI funksiyalaridan foydalanishda yuborilgan matnli so‘rovlar, rasm, audio va video fayllar hamda yaratilgan natijalar.</li>
-    <li><strong>Tranzaksiya va foydalanish ma’lumotlari:</strong> coin balansiga oid yozuvlar, xarid/to‘lov identifikatorlari va holatlari, generatsiya turi va texnik holati.</li>
-    <li><strong>Texnik ma’lumotlar:</strong> xizmatni himoyalash, xatolarni aniqlash va ishlashini ta’minlash uchun zarur bo‘lgan so‘rov va diagnostika ma’lumotlari.</li>
+    <li><strong>Hisob ma’lumotlari:</strong> ro‘yxatdan o‘tish va kirish uchun email, ichki foydalanuvchi identifikatori hamda foydalanuvchi ixtiyoriy kiritgan ism/profil ma’lumotlari.</li>
+    <li><strong>Foydalanuvchi kontenti:</strong> AI funksiyalariga yuborilgan matnli promptlar, rasmlar, audio, video va ilovada biriktirilgan fayllar; shuningdek, yaratilgan matn, rasm, audio va video natijalari.</li>
+    <li><strong>Ilova faoliyati:</strong> generatsiya turi, holati, vaqt belgilari, coin balansiga oid yozuvlar, sarf va qaytarish operatsiyalari.</li>
+    <li><strong>Xarid tarixi:</strong> coin paketi, tranzaksiya va Paddle event identifikatorlari, xarid holati va sanasi. CREOVA server kodi to‘liq bank karta raqami yoki CVC kodini saqlamaydi; checkout to‘lov provayderi tomonidan amalga oshiriladi.</li>
+    <li><strong>Diagnostika va xavfsizlik:</strong> xizmat xatolari, texnik so‘rovlar, vaqt belgilari va xavfsizlikni tekshirish uchun zarur log ma’lumotlari.</li>
   </ul>
-  <p>Ilova funksiyalari va provayderlari o‘zgarishi mumkin. Har bir ma’lumot turi haqiqiy reliz konfiguratsiyasi bilan solishtirilishi kerak.</p>
+  <p>Rasm, mikrofon va galereya ruxsatlari faqat tegishli foydalanuvchi funksiyasini ishlatganda so‘raladi. Ilova aniq GPS joylashuvi yoki kontaktlar ro‘yxatini so‘ramaydi.</p>
 
-  <h2>3. Ma’lumotlardan foydalanish maqsadi</h2>
+  <h2>3. Ma’lumotlardan foydalanish</h2>
   <ul>
-    <li>foydalanuvchi hisobini yaratish va himoyalash;</li>
-    <li>foydalanuvchi so‘roviga binoan AI natijalarini yaratish va saqlash;</li>
-    <li>coin sarfi, xarid holati va xizmat limitlarini hisobga olish;</li>
-    <li>nosozliklarni aniqlash, firibgarlik va ruxsatsiz foydalanishning oldini olish;</li>
+    <li>hisob yaratish, kirish va profilni boshqarish;</li>
+    <li>foydalanuvchi buyurtma qilgan AI natijalarini yaratish, saqlash va ko‘rsatish;</li>
+    <li>generatsiya tarixi, coin balanslari, xaridlar va qaytarishlarni yuritish;</li>
+    <li>xatolarni tuzatish, xizmat xavfsizligi va firibgarlikning oldini olish;</li>
     <li>foydalanuvchi murojaatlari va qonuniy majburiyatlarni bajarish.</li>
   </ul>
 
-  <h2>4. Uchinchi tomon xizmatlari bilan almashish</h2>
-  <p>CREOVA AI ayrim ma’lumotlarni xizmatni taqdim etish uchun infratuzilma va provayderlarga uzatishi mumkin. Bunga hisob va fayllarni saqlash/autentifikatsiya uchun Supabase, AI so‘rovlarini bajarish uchun tegishli AI provayderlari, hamda to‘lovni qayta ishlash uchun Paddle kabi xizmatlar kirishi mumkin. Qaysi funksiya qaysi provayderdan foydalanishi relizda yoqilgan funksiyalarga bog‘liq.</p>
-  <p>To‘lov kartasi ma’lumotlari ilovaning o‘zida saqlanadi deb va’da berilmaydi. To‘lov provayderining amaldagi checkout oqimi va ma’lumot siyosati Play Market’ga topshirishdan oldin alohida tasdiqlanishi shart.</p>
+  <h2>4. Xizmat ko‘rsatuvchi provayderlar va uzatish</h2>
+  <p>Funksiyadan foydalanilganda tegishli ma’lumotlar xizmatni bajarish uchun quyidagi provayderlarga uzatilishi mumkin:</p>
+  <ul>
+    <li><strong>Supabase:</strong> hisob autentifikatsiyasi, ma’lumotlar bazasi va fayllarni saqlash;</li>
+    <li><strong>Google Gemini API:</strong> foydalanuvchi yuborgan prompt va media asosida AI natijalari, ovoz transkripsiyasi yoki boshqa yoqilgan AI vazifalari;</li>
+    <li><strong>Google Cloud Translation:</strong> subtitr matnini tarjima qilish funksiyasi yoqilganida subtitr matnlari;</li>
+    <li><strong>Render:</strong> yoqilgan video-render jarayonida video kliplar va render uchun zarur texnik manifest;</li>
+    <li><strong>Paddle:</strong> coin checkout va xaridni tasdiqlash uchun tranzaksiya hamda paket identifikatorlari.</li>
+  </ul>
+  <p>Bu provayderlar ma’lumotlarni tegishli xizmatni bajarish doirasida qayta ishlaydi. Ayrim provayderlar foydalanuvchi mamlakatidan tashqarida joylashgan bo‘lishi mumkin. Provayderlarning mustaqil checkout, xavfsizlik va qonuniy saqlash yozuvlari ularning o‘z siyosatlariga bo‘ysunadi.</p>
 
   <h2>5. Saqlash va xavfsizlik</h2>
-  <p>Ma’lumotlar xizmatni ko‘rsatish, hisobni yuritish, xavfsizlik, nizolarni hal qilish va qonuniy talablarni bajarish uchun zarur muddat davomida saqlanishi mumkin. CREOVA AI ma’lumotlarni himoyalash uchun kirishni cheklash, server tomonidagi ruxsat tekshiruvlari va uzatish paytida himoyalangan aloqa kabi choralarni qo‘llashga mo‘ljallangan. Internet orqali uzatish yoki elektron saqlashning hech bir usuli mutlaq xavfsizlikni kafolatlamaydi.</p>
+  <p>Hisob va unga bog‘liq ilova ma’lumotlari hisob faol bo‘lgan davrda xizmatni ko‘rsatish uchun saqlanadi. Hisob o‘chirilganda asosiy CREOVA hisob yozuvlari, unga bog‘langan ilova ma’lumotlari va foydalanuvchi papkasidagi saqlangan media fayllari o‘chiriladi. Paddle’ning mustaqil tranzaksiya yozuvlari hamda provayderlarning zaxira nusxalari va operatsion loglari tegishli provayderlarning saqlash muddatlari yoki qonuniy talablariga muvofiq qolishi mumkin.</p>
+  <p>CREOVA serverlari bilan aloqa tekshirilgan API yo‘llarida HTTPS/TLS orqali amalga oshiriladi. Ma’lumotlarga kirish autentifikatsiya, server tomonidagi ruxsat tekshiruvlari va yopiq Storage bucket’lari bilan cheklanadi. Internet orqali uzatish yoki elektron saqlashning hech bir usuli mutlaq xavfsizlikni kafolatlamaydi.</p>
 
-  <h2>6. Hisob va ma’lumotlarni o‘chirish</h2>
-  <p>Ilovada hisobni o‘chirish funksiyasi mavjud bo‘lishi rejalashtirilgan. Hisobni o‘chirish so‘rovi tegishli hisob ma’lumotlari va unga bog‘liq ma’lumotlarni o‘chirish jarayonini boshlaydi. Xavfsizlik, moliyaviy hisob-kitob yoki qonuniy majburiyatlar sababli ayrim yozuvlar qonunda ruxsat etilgan muddatgacha saqlanishi mumkin. Google Play’dagi hisobni o‘chirish URL’i va ilova ichidagi oqim relizdan oldin amalda tekshirilishi kerak.</p>
+  <h2 id="account-deletion">6. Hisob va ma’lumotlarni o‘chirish</h2>
+  <p><strong>Ilova ichida:</strong> CREOVA AI → Settings/Sozlamalar → <em>Hisobni butunlay o‘chirish</em>. Tasdiqlangandan so‘ng hisob, unga bog‘langan asosiy ma’lumotlar va foydalanuvchi media fayllarini o‘chirish jarayoni bajariladi. Amalni ortga qaytarib bo‘lmaydi.</p>
+  <p><strong>Ilovaga kira olmasangiz:</strong> <a href="delete-account.html">CREOVA AI hisobini o‘chirish sahifasiga</a> o‘ting yoki <a href="mailto:zoirovamotabarhon@gmail.com?subject=CREOVA%20AI%20account%20deletion">zoirovamotabarhon@gmail.com</a> manziliga “CREOVA AI — hisobni o‘chirish” mavzusi bilan murojaat yuboring. So‘rovni aniqlash uchun hisobingizga tegishli email manzilini ko‘rsating.</p>
+  <p>Hisobni o‘chirish asosiy CREOVA ma’lumotlari va Storage fayllarini o‘chiradi. Paddle yoki boshqa provayderlarning mustaqil yozuvlari, xavfsizlik loglari va zaxira nusxalari provayder siyosati yoki qonuniy majburiyatlarga muvofiq saqlanishi mumkin.</p>
 
   <h2>7. Bolalar maxfiyligi</h2>
-  <p><strong>CREOVA AI’dan foydalanish uchun minimal yosh — 18 yosh.</strong> Xizmat bolalarga yo‘naltirilmagan va 18 yoshga to‘lmagan shaxslar uchun mo‘ljallanmagan. Agar operator foydalanuvchi 18 yoshga to‘lmaganini aniqlasa, bunday foydalanuvchidan xizmatdan foydalanishni to‘xtatishni va hisobni o‘chirish bo‘yicha murojaat qilishni so‘raydi. Ushbu yosh cheklovi Google Play’dagi target audience, content rating va tegishli yurisdiksiyalar talablariga mos ravishda alohida sozlanishi kerak.</p>
+  <p><strong>CREOVA AI’dan foydalanish uchun minimal yosh — 18 yosh.</strong> Xizmat 18 yoshga to‘lmagan shaxslar uchun mo‘ljallanmagan va bolalarga yo‘naltirilmagan.</p>
 
   <h2>8. Xalqaro uzatish</h2>
-  <p>Infratuzilma yoki AI/to‘lov provayderlari ma’lumotlarni foydalanuvchi mamlakatidan tashqarida qayta ishlashi mumkin. Bunday holatlarda tegishli provayder shartlari va amaldagi ma’lumotlarni himoya qilish talablari qo‘llanadi.</p>
+  <p>Supabase, Google, Render yoki Paddle infratuzilmasi orqali ma’lumotlar foydalanuvchi mamlakatidan tashqarida qayta ishlanishi mumkin. Tegishli provayder shartlari va amaldagi ma’lumotlarni himoya qilish talablari qo‘llanadi.</p>
 
   <h2>9. Siyosatdagi o‘zgarishlar</h2>
-  <p>Ushbu siyosat xizmat, provayder yoki qonunchilikdagi o‘zgarishlarga mos ravishda yangilanishi mumkin. Yangilangan sana ushbu sahifada ko‘rsatiladi.</p>
+  <p>Siyosat xizmat, provayder yoki qonunchilikdagi o‘zgarishlarga mos ravishda yangilanishi mumkin. Eng so‘nggi sana ushbu sahifada ko‘rsatiladi.</p>
 
   <h2>10. Murojaat</h2>
-  <p>Maxfiylik, ma’lumotlarga kirish yoki o‘chirish bo‘yicha savollar uchun: <strong>zoirovamotabarhon@gmail.com</strong>.</p>
-  <hr>
-  <p><small>Ushbu siyosat loyihasi operator nomi va aloqa emailini o‘z ichiga oladi. Google Play Console’ga yuborishdan oldin barcha bandlarni production ilovaning haqiqiy data flow’i bilan tekshiring va sahifani ochiq HTTPS manzilda joylashtiring. Operatorning telefon raqami va yashash manzili ushbu ommaviy sahifaga kiritilmagan.</small></p>
+  <p>Maxfiylik, ma’lumotlarga kirish yoki o‘chirish bo‘yicha savollar: <a href="mailto:zoirovamotabarhon@gmail.com">zoirovamotabarhon@gmail.com</a>.</p>
 </body>
 </html>
