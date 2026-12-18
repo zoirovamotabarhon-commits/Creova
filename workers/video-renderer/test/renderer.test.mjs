@@ -20,16 +20,16 @@ const base = {
 };
 
 test("accepts a 15-minute render made from 15-second clips", () => {
-  const clips = Array.from({ length: 60 }, (_, index) => ({
+  const clips = Array.from({ length: 113 }, (_, index) => ({
     path: "/tmp/clip-" + index + ".mp4",
-    durationSeconds: 15,
+    durationSeconds: 8,
   }));
   const result = validateRenderManifest({
     targetDurationSeconds: MAX_VIDEO_DURATION_SECONDS,
     clips,
     aspectRatio: "16:9",
   });
-  assert.equal(result.clips.length, 60);
+  assert.equal(result.clips.length, 113);
   assert.equal(result.targetDurationSeconds, 900);
 });
 
@@ -82,8 +82,8 @@ test("formats subtitle timestamps to centiseconds", () => {
   assert.equal(formatAssTimestamp(1500), "0:00:01.50");
 });
 
-test("rejects manifests with more than 60 source clips", () => {
-  const clips = Array.from({ length: 61 }, (_, index) => ({
+test("rejects manifests with more than 120 source clips", () => {
+  const clips = Array.from({ length: 121 }, (_, index) => ({
     path: "/tmp/clip-" + index + ".mp4",
     durationSeconds: 1,
   }));
@@ -91,7 +91,7 @@ test("rejects manifests with more than 60 source clips", () => {
     targetDurationSeconds: 120,
     clips,
     aspectRatio: "16:9",
-  }), /between 1 and 60 video clips/);
+  }), /between 1 and 120 video clips/);
 });
 
 test("keeps all 48 subtitle languages enabled in the renderer", () => {
