@@ -4,6 +4,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ?? "";
 const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
+const HF_TOKEN = Deno.env.get("HF_TOKEN") ?? Deno.env.get("HUGGINGFACE_API_KEY") ?? "";
+const HF_SPACE = "https://kingnish-wan2-2-fast.hf.space";
+const HF_API = HF_SPACE + "/gradio_api";
 const CONFIGURED_MODEL = Deno.env.get("GEMINI_VIDEO_MODEL") ?? "";
 const SUPPORTED_MODELS = ["gemini-omni-1.2-flash", "gemini-omni-1.1-flash-preview", "gemini-omni-flash-preview"];
 const GEMINI_MODEL = SUPPORTED_MODELS.includes(CONFIGURED_MODEL) ? CONFIGURED_MODEL : "gemini-omni-1.2-flash";
@@ -48,6 +51,97 @@ function videoOutput(interaction: Obj) {
   }
   return null;
 }
+const HF_NEGATIVE_PROMPT = "low quality, blurry, static image, distorted anatomy, extra fingers, deformed face, watermark, text, logo, compression artifacts";
+async function submitHfVideo(prompt: string, durationSeconds: number, aspectRatio: string) {
+  if (!HF_TOKEN) throw new Error("Hugging Face token is not configured.");
+  const height = aspectRatio === "9:16" ? 896 : aspectRatio === "1:1" ? 768 : 512;
+  const width = aspectRatio === "9:16" ? 512 : aspectRatio === "1:1" ? 768 : 896;
+  const duration = Math.max(1, Math.min(8, durationSeconds));
+  const response = await fetch(HF_API + "/call/generate_video", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + HF_TOKEN },
+    body: JSON.stringify({ data: [null, prompt, height, width, HF_NEGATIVE_PROMPT, duration, 0, 4, 42, true] }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const raw = await response.text();
+  let data: Obj = {};
+  try { data = raw ? JSON.parse(raw) as Obj : {}; } catch { data = { raw }; }
+  if (!response.ok || typeof data.event_id !== "string" || !data.event_id) {
+    const detail = typeof data.error === "string" ? data.error : "HTTP " + response.status;
+    throw new Error("Hugging Face could not queue the video clip: " + detail);
+  }
+  return data.event_id;
+}
+async function pollHfVideo(eventId: string): Promise<{ state: "pending" } | { state: "completed"; data: unknown }> {
+  const response = await fetch(HF_API + "/call/generate_video/" + encodeURIComponent(eventId), {
+    headers: { Authorization: "Bearer " + HF_TOKEN, Accept: "text/event-stream" },
+    signal: AbortSignal.timeout(25000),
+  });
+  if (!response.ok || !response.body) {
+    throw new Error("Hugging Face clip status request failed (" + response.status + ").");
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      buffer += decoder.decode(part.value, { stream: true });
+      const frames = buffer.split(/\\r?\\n\\r?\\n/);
+      buffer = frames.pop() ?? "";
+      for (const frame of frames) {
+        const event = frame.match(/^event:\\s*(.+)$/m)?.[1]?.trim() ?? "";
+        const payload = frame.split(/\\r?\\n/).filter((line) => line.startsWith("data:"))
+          .map((line) => line.slice(5).trim()).join("\\n");
+        if (event === "complete") {
+          let data: unknown;
+          try { data = JSON.parse(payload); } catch { throw new Error("Hugging Face returned an invalid completed-video response."); }
+          return { state: "completed", data };
+        }
+        if (event === "error") throw new Error("Hugging Face video generation failed: " + payload.slice(0, 1000));
+      }
+    }
+  } catch (error) {
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+      return { state: "pending" };
+    }
+    throw error;
+  } finally {
+    try { await reader.cancel(); } catch { /* stream already closed */ }
+  }
+  return { state: "pending" };
+}
+function hfVideoFileData(value: unknown): { url: string; mime: string } {
+  const outputs = Array.isArray(value) ? value : [value];
+  let file: unknown = outputs[0];
+  if (file && typeof file === "object" && "video" in file) file = (file as Obj).video;
+  if (typeof file === "string") return { url: file, mime: "video/mp4" };
+  if (!file || typeof file !== "object") throw new Error("Hugging Face completed without a video file.");
+  const item = file as Obj;
+  let rawUrl = typeof item.url === "string" ? item.url : "";
+  if (!rawUrl && typeof item.path === "string") {
+    rawUrl = HF_SPACE + "/gradio_api/file=" + encodeURIComponent(item.path);
+  }
+  if (!rawUrl) throw new Error("Hugging Face returned no downloadable video URL.");
+  const url = new URL(rawUrl, HF_SPACE);
+  if (url.protocol !== "https:" || url.host !== new URL(HF_SPACE).host) {
+    throw new Error("Hugging Face returned an unexpected video download host.");
+  }
+  return { url: url.toString(), mime: typeof item.mime_type === "string" ? item.mime_type : "video/mp4" };
+}
+async function downloadHfVideoOutput(file: { url: string; mime: string }) {
+  const response = await fetch(file.url, {
+    headers: { Authorization: "Bearer " + HF_TOKEN },
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) throw new Error("Hugging Face video download failed (" + response.status + ").");
+  const length = Number(response.headers.get("content-length") ?? 0);
+  if (length > 100 * 1024 * 1024) throw new Error("A generated clip exceeded the 100 MB limit.");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (!bytes.length || bytes.length > 100 * 1024 * 1024) throw new Error("Hugging Face returned an empty or oversized video.");
+  return { bytes, mime: file.mime || response.headers.get("content-type") || "video/mp4" };
+}
 async function downloadVideoOutput(output: { data?: string; uri?: string; mime: string }) {
   if (output.data) return decodeBase64(output.data);
   if (!output.uri || !GEMINI_KEY) throw new Error("The completed video has no downloadable output.");
@@ -67,15 +161,15 @@ async function downloadVideoOutput(output: { data?: string; uri?: string; mime: 
   return buffer;
 }
 async function assertRendererReady() {
-  if (!GEMINI_KEY) throw new Error("GEMINI_API_KEY is not configured.");
+  if (!HF_TOKEN) throw new Error("HF_TOKEN or HUGGINGFACE_API_KEY is not configured.");
   if (!RENDERER_URL || !RENDERER_SECRET) {
-    throw new Error("VIDEO_RENDERER_URL and VIDEO_RENDERER_SECRET must be configured before any paid clip generation.");
+    throw new Error("VIDEO_RENDERER_URL and VIDEO_RENDERER_SECRET must be configured before Video Studio can run.");
   }
   const base = new URL(RENDERER_URL);
   if (base.protocol !== "https:" || base.username || base.password) {
     throw new Error("VIDEO_RENDERER_URL must be a valid HTTPS service URL.");
   }
-  const response = await fetch(new URL("/health", base), { signal: AbortSignal.timeout(5000) });
+  const response = await fetch(new URL("/health", base), { signal: AbortSignal.timeout(20000) });
   const health = await response.json().catch(() => ({})) as Obj;
   if (!response.ok || health.ok !== true || health.service !== "creova-video-renderer") {
     throw new Error("The CREOVA MP4 renderer health check did not pass.");
@@ -277,41 +371,53 @@ async function tick() {
             "Source aspect ratio: 16:9. Keep the main subject centered in a square-safe composition; the final renderer will fit it to a 1:1 canvas."
           )
         : String(clip.prompt);
-      if (typeof clip.provider_interaction_id !== "string" || !clip.provider_interaction_id) {
-        const created = await gemini("", { method: "POST", body: JSON.stringify({
-          model: GEMINI_MODEL, input: [{ type: "text", text: providerPrompt }],
-          background: true,
-          generation_config: { video_config: { task: "text_to_video" } },
-          response_format: { type: "video", delivery: "uri", duration: String(duration) + "s", resolution: "720p", aspect_ratio: providerAspect },
-        }) });
-        if (typeof created.id !== "string" || !created.id) throw new Error("Gemini returned no interaction ID.");
-        await db.from("video_studio_job_clips").update({
-          provider_interaction_id: created.id, status: "queued", worker_id: null, locked_at: null, last_error: null,
+      let bytes: Uint8Array;
+      let mime = "video/mp4";
+      const providerId = typeof clip.provider_interaction_id === "string" ? clip.provider_interaction_id : "";
+      if (!providerId) {
+        const eventId = await submitHfVideo(providerPrompt, duration, providerAspect);
+        const { error: saveEventError } = await db.from("video_studio_job_clips").update({
+          provider_interaction_id: "hf:" + eventId, status: "queued", worker_id: null, locked_at: null, last_error: null,
         }).eq("id", clip.id);
-        return { state: "clip_submitted", jobId: job.id, clipIndex: clip.clip_index, providerInteractionId: created.id };
+        if (saveEventError) throw saveEventError;
+        return { state: "clip_submitted", provider: "huggingface", jobId: job.id, clipIndex: clip.clip_index };
       }
-      const interaction = await gemini("/" + encodeURIComponent(clip.provider_interaction_id), { method: "GET" });
-      const status = String(interaction.status ?? "in_progress");
-      if (status === "failed" || status === "cancelled") {
-        const details = Array.isArray(interaction.errors)
-          ? interaction.errors.map((item: unknown) => {
-              if (!item || typeof item !== "object") return "";
-              const value = item as Obj;
-              return [value.code, value.message].filter((part) => typeof part === "string").join(": ");
-            }).filter(Boolean).join("; ")
-          : "";
-        throw new Error("Video provider reported " + status + (details ? ": " + details : "."));
+      if (providerId.startsWith("hf:")) {
+        const polled = await pollHfVideo(providerId.slice(3));
+        if (polled.state === "pending") {
+          await db.from("video_studio_job_clips").update({ status: "queued", worker_id: null, locked_at: null }).eq("id", clip.id);
+          return { state: "clip_pending", provider: "huggingface", jobId: job.id, clipIndex: clip.clip_index };
+        }
+        const file = hfVideoFileData(polled.data);
+        const downloaded = await downloadHfVideoOutput(file);
+        bytes = downloaded.bytes;
+        mime = downloaded.mime;
+      } else {
+        // Backward compatibility: finish any legacy Gemini interactions already in flight.
+        const interaction = await gemini("/" + encodeURIComponent(providerId), { method: "GET" });
+        const status = String(interaction.status ?? "in_progress");
+        if (status === "failed" || status === "cancelled") {
+          const details = Array.isArray(interaction.errors)
+            ? interaction.errors.map((item: unknown) => {
+                if (!item || typeof item !== "object") return "";
+                const value = item as Obj;
+                return [value.code, value.message].filter((part) => typeof part === "string").join(": ");
+              }).filter(Boolean).join("; ")
+            : "";
+          throw new Error("Legacy Gemini video reported " + status + (details ? ": " + details : "."));
+        }
+        if (status !== "completed") {
+          await db.from("video_studio_job_clips").update({ status: "queued", worker_id: null, locked_at: null }).eq("id", clip.id);
+          return { state: "clip_pending", provider: "legacy-gemini", jobId: job.id, clipIndex: clip.clip_index };
+        }
+        const output = videoOutput(interaction);
+        if (!output) throw new Error("Completed legacy Gemini interaction contained no video output.");
+        bytes = await downloadVideoOutput(output);
+        mime = output.mime;
       }
-      if (status !== "completed") {
-        await db.from("video_studio_job_clips").update({ status: "queued", worker_id: null, locked_at: null }).eq("id", clip.id);
-        return { state: "clip_pending", jobId: job.id, clipIndex: clip.clip_index };
-      }
-      const output = videoOutput(interaction);
-      if (!output) throw new Error("Completed provider interaction contained no video output.");
-      const bytes = await downloadVideoOutput(output);
       const objectPath = String(job.user_id) + "/" + String(job.generation_id) + "/clips/" + String(clip.clip_index).padStart(2, "0") + ".mp4";
       const { error: uploadError } = await db.storage.from(BUCKET).upload(objectPath, bytes, {
-        contentType: output.mime.toLowerCase().includes("webm") ? "video/webm" : "video/mp4",
+        contentType: mime.toLowerCase().includes("webm") ? "video/webm" : "video/mp4",
         upsert: true,
       });
       if (uploadError) throw uploadError;
