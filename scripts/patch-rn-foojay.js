@@ -3,7 +3,6 @@ const path = require("node:path");
 // React Native 0.88 / Expo SDK 58: CI provisions JDK 17 explicitly, so avoid a network-resolved Foojay settings plugin.
 const reactNativeRoot = path.join(process.cwd(), "node_modules", "react-native");
 
-// React Native 0.88 / Expo SDK 58: retain the Gradle 9-compatible Foojay resolver.
 const settingsPath = path.join(
   process.cwd(),
   "node_modules",
