@@ -39,7 +39,9 @@ Quyidagi jadval yakuniy Google Play javobi emas. Play Console’da har bir savol
 | Financial info / purchase history | Coin ledger va Paddle event metadata mavjud | Xarid va coin hisobini yuritish; karta ma’lumotlari bo‘yicha provayder oqimini alohida tekshirish |
 | Diagnostics | Backend va hosting loglari mavjud | Xatolar, xavfsizlik va barqarorlik |
 
-**Tasdiqlanmagan bandlar (Play Console’da javob berishdan oldin aniqlansin):**
+**Minimal yosh bo‘yicha operator qarori:** CREOVA AI uchun minimal foydalanish yoshi 18+ etib tasdiqlandi. Play Console’dagi target audience va content rating sozlamalari shu qarorga moslashtirilsin.
+
+**Tasdiqlanmagan Data Safety bandlari (Play Console’da javob berishdan oldin aniqlansin):**
 - ma’lumotlar “collected” va/yoki “shared” toifasiga qaysi holatda kirishi;
 - barcha AI provayderlari va ularning hududlari;
 - ma’lumotlarni shifrlash holati va SDK/traffic tekshiruvi;
@@ -59,7 +61,7 @@ Play Console’ga topshirishdan oldin:
 - [x] Operator turi va ismi kiritildi: jismoniy shaxs — Zoirov Olim Xolimjonovich.
 - [x] Maxfiylik/qo‘llab-quvvatlash emaili kiritildi: zoirovamotabarhon@gmail.com.
 - [ ] Telefon va yuridik manzil Google Play Console / Payments profilida alohida, xavfsiz maydonlarda tasdiqlansin; ularni ommaviy GitHub fayllariga joylamang.
-- [ ] Minimal yosh va bolalar maxfiyligi bandini tasdiqlang.
+- [x] Minimal yosh operator tomonidan 18+ etib tasdiqlandi; Play Console target audience/content rating bilan moslashtirilsin.
 - [ ] AI va to‘lov provayderlari ro‘yxatini production konfiguratsiyaga moslang.
 - [ ] Hisobni o‘chirish va ma’lumotni saqlash muddatini real oqim bilan tekshiring.
 - [ ] HTML sahifani ommaviy HTTPS manzilda joylashtiring (GitHub Pages yoki boshqa sayt); repository ichidagi faylning o‘zi hali Play Console’da public policy URL borligini anglatmaydi.
@@ -107,8 +109,8 @@ Bu CI build muvaffaqiyati; fizik Android qurilmada o‘rnatish, login, kamera/ga
 | Coin refund/idempotency | Kod va DB agregat tekshiruvi yaxshi; fizik E2E pending |
 | Android Release APK | Oxirgi CI’da muvaffaqiyatli; yangi commit CI qayta tasdiqlashi kerak |
 | Play listing matni | Loyiha tayyor |
-| Privacy policy | HTML loyiha nusxasi yaratildi; operator/email va public hosting kerak |
-| Data Safety | Ishchi jadval tayyor; production data flow bilan tasdiqlash kerak |
+| Privacy policy | Minimal yosh 18+ tasdiqlandi; HTML yangilandi; public hosting va production data flow tekshiruvi kerak |
+| Data Safety | Ishchi jadval yangilandi; barcha SDK/provayder va production data flow bilan yakuniy tasdiq pending |
 | Fizik telefon testi | Pending |
 | Live Paddle / pullik AI | O‘chirilgan; ruxsatsiz yoqilmaydi |
 | Chat | O‘zgartirilmagan |
