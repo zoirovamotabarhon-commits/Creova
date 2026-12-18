@@ -50,7 +50,7 @@ Google Play “sharing” ta’rifida ishlab chiquvchi ko‘rsatmasi bilan faqat
   - Faol Cloud Billing bilan Paid Services rejimida Google prompt/javoblardan mahsulotlarni yaxshilash uchun foydalanmasligini va Data Processing Addendum asosida ishlashini bildiradi. Agar provayder faqat CREOVA ko‘rsatmasi bo‘yicha ishlasa, Google Play service-provider istisnosi qo‘llanishi mumkin; **Shared = No**.
   - Google shartlari EEA, Shveytsariya va Buyuk Britaniya foydalanuvchilariga API client taqdim etilganda Paid Services talab qiladi.
 
-**Aniq yakuniy “Shared” javobi uchun majburiy tekshiruv:** Google Cloud project’ning faol Billing holati va Gemini API key aynan qaysi project’ga tegishli ekanini Google Cloud Console’dan tekshirish. Supabase MCP bu secret/project billing qiymatini ko‘rsatmaydi. Taxmin bilan “Shared = No” deb belgilamang. CREOVA hozircha pullik API xarajatini avtomatik yoqmaydi.
+**Hozirgi ehtiyotkor qaror:** 2026-12-17 dagi oxirgi Google Cloud Console ko‘rinishida $300 sinov krediti / “No billing during trial” va “Create Gemini API key” varianti ko‘ringan; faol Cloud Billing yoki Gemini key aynan Paid Services project’ga bog‘langanligi tasdiqlanmagan. Shuning uchun hozircha Gemini’ga yuboriladigan Messages, Photos and videos, Audio files, Files and docs va Other user-generated content uchun **Shared = Yes** deb deklaratsiya qilish — xavfsiz ishchi javob. Faqat Google Cloud Console’da API key bog‘langan project’ning faol Cloud Billing’i tasdiqlansa va Paid Services shartlari qo‘llanishi aniqlansa, “Shared = No” variantini qayta baholash mumkin. Supabase MCP secret qiymatlari yoki Google Cloud billing statusini ko‘rsatmaydi. CREOVA pullik API xarajatini ruxsatsiz yoqmaydi.
 
 ## 4. Security / retention / deletion javoblari
 
@@ -84,7 +84,7 @@ Google Play “sharing” ta’rifida ishlab chiquvchi ko‘rsatmasi bilan faqat
 
 ## 7. Google Play Data Safety’da javob berish uchun qoida
 
-- Agar Gemini API **Unpaid Services** bo‘lsa: Gemini’ga yuboriladigan Messages, Photos and videos, Audio files, Files and docs va Other user-generated content uchun Shared = Yes; Google’ning mahsulotni yaxshilash va inson ko‘rigi shartlarini oshkor qiling.
+- Hozirgi tasdiqlangan holat bo‘yicha Paid Services isbotlanmagan: Gemini’ga yuboriladigan Messages, Photos and videos, Audio files, Files and docs va Other user-generated content uchun Shared = Yes deb tayyorlang; Google’ning mahsulotni yaxshilash va inson ko‘rigi shartlarini oshkor qiling.
 - Agar Gemini API **Paid Services** bo‘lsa va barcha provayderlar faqat CREOVA ko‘rsatmasi bilan ishlasa: Gemini/hosting provayder uzatishlari uchun service-provider istisnosini qo‘llash mumkin; Shared = No.
 - Google Cloud Billing holati aniqlanmaguncha ikkinchi variantni tanlamang.
 
