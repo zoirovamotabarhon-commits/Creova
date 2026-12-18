@@ -11,7 +11,7 @@ const CONFIGURED_MODEL = Deno.env.get("GEMINI_VIDEO_MODEL") ?? "";
 const SUPPORTED_MODELS = ["gemini-omni-1.2-flash", "gemini-omni-1.1-flash-preview", "gemini-omni-flash-preview"];
 const GEMINI_MODEL = SUPPORTED_MODELS.includes(CONFIGURED_MODEL) ? CONFIGURED_MODEL : "gemini-omni-1.2-flash";
 const ENABLED = Deno.env.get("VIDEO_STUDIO_ENABLED") === "true";
-const RENDERER_URL = Deno.env.get("VIDEO_RENDERER_URL") ?? "";
+const RENDERER_URL = "https://creova-video-renderer-91ja.onrender.com";
 const RENDERER_SECRET = Deno.env.get("VIDEO_RENDERER_SECRET") ?? "";
 const BUCKET = "videos";
 const INTERACTIONS = "https://generativelanguage.googleapis.com/v1beta/interactions";
@@ -91,7 +91,7 @@ async function pollHfVideo(eventId: string): Promise<{ state: "pending" } | { st
       const frames = buffer.split(/\r?\n\r?\n/);
       buffer = frames.pop() ?? "";
       for (const frame of frames) {
-        const event = frame.match(/^event:\\s*(.+)$/m)?.[1]?.trim() ?? "";
+        const event = frame.match(/^event:\s*(.+)$/m)?.[1]?.trim() ?? "";
         const payload = frame.split(/\r?\n/).filter((line) => line.startsWith("data:"))
           .map((line) => line.slice(5).trim()).join("\n");
         if (event === "complete") {
