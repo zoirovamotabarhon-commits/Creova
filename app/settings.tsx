@@ -6,6 +6,7 @@ import {
 import {
   ActivityIndicator,
   Alert,
+  Linking,
   Pressable,
   StyleSheet,
   Switch,
@@ -381,6 +382,17 @@ export default function SettingsScreen() {
       </View>
 
       <Pressable
+        style={styles.privacyButton}
+        onPress={() => {
+          void Linking.openURL("https://creova-privacy-policy.onrender.com/");
+        }}
+      >
+        <Text style={styles.privacyText}>
+          Maxfiylik siyosati
+        </Text>
+      </Pressable>
+
+      <Pressable
         style={[
           styles.deleteButton,
           deleteLoading && styles.disabledButton,
@@ -493,6 +505,20 @@ const styles =
 
     divider: {
       height: 1,
+    },
+
+    privacyButton: {
+      minHeight: 48,
+      marginTop: 20,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    privacyText: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: "#2563EB",
+      textDecorationLine: "underline",
     },
 
     deleteButton: {
