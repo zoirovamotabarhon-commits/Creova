@@ -15,18 +15,20 @@ if (!fs.existsSync(settingsPath)) {
   console.log("React Native Gradle settings not present; skipping Foojay compatibility patch.");
 } else {
   const source = fs.readFileSync(settingsPath, "utf8");
-  const pluginPattern = /^\s*id\(["']org\.gradle\.toolchains\.foojay-resolver-convention["']\)\s*(?:version\s+["'][^"']+["']|\.version\(["'][^"']+["']\))\s*;?\s*$/m;
+  // Match the complete declaration line rather than depending on Kotlin DSL
+  // spacing/version syntax; React Native may change the formatting between patch releases.
+  const pluginLinePattern = /^[^\r\n]*org\.gradle\.toolchains\.foojay-resolver-convention[^\r\n]*$/m;
 
-  if (!pluginPattern.test(source)) {
+  if (!pluginLinePattern.test(source)) {
     if (source.includes("org.gradle.toolchains.foojay-resolver-convention")) {
-      throw new Error("Foojay resolver declaration was found but its syntax was not recognized; refusing to continue with an unpatched Gradle build.");
+      throw new Error("Foojay resolver ID was found but its declaration spans multiple lines; refusing to continue with an unpatched Gradle build.");
     }
     console.log("Foojay resolver is not declared; no patch needed.");
   } else {
     // CI and Render images install JDK 17 explicitly. Avoid resolving an extra
     // settings plugin from the Gradle Plugin Portal during every clean prebuild.
     const patched = source.replace(
-      pluginPattern,
+      pluginLinePattern,
       "// Foojay resolver disabled: CI/runtime JDK is provisioned explicitly.",
     );
     fs.writeFileSync(settingsPath, patched);
