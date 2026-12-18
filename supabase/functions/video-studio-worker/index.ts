@@ -7,9 +7,6 @@ const GEMINI_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const HF_TOKEN = Deno.env.get("HF_TOKEN") ?? Deno.env.get("HUGGINGFACE_API_KEY") ?? "";
 const HF_SPACE = "https://kingnish-wan2-2-fast.hf.space";
 const HF_API = HF_SPACE + "/gradio_api";
-const CONFIGURED_MODEL = Deno.env.get("GEMINI_VIDEO_MODEL") ?? "";
-const SUPPORTED_MODELS = ["gemini-omni-1.2-flash", "gemini-omni-1.1-flash-preview", "gemini-omni-flash-preview"];
-const GEMINI_MODEL = SUPPORTED_MODELS.includes(CONFIGURED_MODEL) ? CONFIGURED_MODEL : "gemini-omni-1.2-flash";
 const ENABLED = Deno.env.get("VIDEO_STUDIO_ENABLED") === "true";
 const RENDERER_URL = "https://creova-video-renderer-91ja.onrender.com";
 const RENDERER_SECRET = Deno.env.get("VIDEO_RENDERER_SECRET") ?? "";
@@ -160,16 +157,19 @@ async function downloadVideoOutput(output: { data?: string; uri?: string; mime: 
   }
   return buffer;
 }
-async function assertRendererReady() {
+function assertWorkerConfigured() {
   if (!HF_TOKEN) throw new Error("HF_TOKEN or HUGGINGFACE_API_KEY is not configured.");
   if (!RENDERER_URL || !RENDERER_SECRET) {
-    throw new Error("VIDEO_RENDERER_URL and VIDEO_RENDERER_SECRET must be configured before Video Studio can run.");
+    throw new Error("The CREOVA renderer URL or shared secret is not configured.");
   }
   const base = new URL(RENDERER_URL);
   if (base.protocol !== "https:" || base.username || base.password) {
-    throw new Error("VIDEO_RENDERER_URL must be a valid HTTPS service URL.");
+    throw new Error("The CREOVA renderer URL must be a valid HTTPS service URL.");
   }
-  const response = await fetch(new URL("/health", base), { signal: AbortSignal.timeout(20000) });
+}
+async function assertRendererReady() {
+  assertWorkerConfigured();
+  const response = await fetch(new URL("/health", RENDERER_URL), { signal: AbortSignal.timeout(15000) });
   const health = await response.json().catch(() => ({})) as Obj;
   if (!response.ok || health.ok !== true || health.service !== "creova-video-renderer") {
     throw new Error("The CREOVA MP4 renderer health check did not pass.");
@@ -234,7 +234,7 @@ async function signedClipUrl(path: string) {
   return data.signedUrl;
 }
 async function finishRender(job: Obj) {
-  if (!RENDERER_URL || !RENDERER_SECRET) throw new Error("VIDEO_RENDERER_URL and VIDEO_RENDERER_SECRET are required for MP4 handoff.");
+  await assertRendererReady();
   const db = admin();
   const { data: clips, error } = await db.from("video_studio_job_clips")
     .select("clip_index,storage_path,duration_seconds,status")
@@ -361,16 +361,11 @@ async function tick() {
   if (clip) {
     try {
       const duration = Number(clip.duration_seconds);
-      const finalAspect = String(job.aspect_ratio);
-      // Gemini Omni supports 16:9 and 9:16 source clips. For a square export,
-      // generate a landscape source and let FFmpeg pad it onto a 1:1 canvas.
-      const providerAspect = finalAspect === "1:1" ? "16:9" : finalAspect;
-      const providerPrompt = finalAspect === "1:1"
-        ? String(clip.prompt).replace(
-            "Aspect ratio: 1:1.",
-            "Source aspect ratio: 16:9. Keep the main subject centered in a square-safe composition; the final renderer will fit it to a 1:1 canvas."
-          )
-        : String(clip.prompt);
+      if (!Number.isFinite(duration) || duration < 1 || duration > 8) {
+        throw new Error("Hugging Face Wan 2.2 source clips must be between 1 and 8 seconds.");
+      }
+      const providerAspect = String(job.aspect_ratio);
+      const providerPrompt = String(clip.prompt);
       let bytes: Uint8Array;
       let mime = "video/mp4";
       const providerId = typeof clip.provider_interaction_id === "string" ? clip.provider_interaction_id : "";
@@ -500,11 +495,13 @@ Deno.serve(async (req: Request) => {
     }
     if (secretValid !== true) return reply({ success: false, error: "Unauthorized." }, 401);
     if (!ENABLED) return reply({ success: true, state: "disabled", message: "Video Studio worker is safely idle. Paid generation has not started." }, 200);
-    // Fail closed before any provider request if the final MP4 renderer is not reachable.
+    // Fail closed on missing secrets before touching the queue. Renderer health is
+    // checked only at final handoff so a sleeping free Render instance cannot block
+    // every Hugging Face clip submission/poll.
     try {
-      await assertRendererReady();
+      assertWorkerConfigured();
     } catch (readinessError) {
-      const message = readinessError instanceof Error ? readinessError.message : "Video provider or renderer is not ready.";
+      const message = readinessError instanceof Error ? readinessError.message : "Video provider or renderer is not configured.";
       return reply({ success: false, state: "blocked", error: message, paidGenerationStarted: false }, 503);
     }
     const result = await tick();
