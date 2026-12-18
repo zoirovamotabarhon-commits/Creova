@@ -46,7 +46,7 @@ Quyidagi jadval yakuniy Google Play javobi emas. Play Console’da har bir savol
 - barcha AI provayderlari va ularning hududlari;
 - ma’lumotlarni shifrlash holati va SDK/traffic tekshiruvi;
 - foydalanuvchiga o‘chirish so‘rovi yuborish usuli va zaxira nusxalarida saqlanish muddati;
-- bolalar uchun mo‘ljallanganlik va minimal yosh;
+- Play Console target audience va content rating sozlamalari 18+ qaroriga mosligi;
 - aniq retention muddatlari.
 
 **Muhim:** Data Safety formasini taxmin bilan to‘ldirmang. Har bir javob production ilovadagi real data flow bilan tasdiqlanishi kerak.
@@ -117,7 +117,7 @@ Bu CI build muvaffaqiyati; fizik Android qurilmada o‘rnatish, login, kamera/ga
 
 ## 8. Release bloklovchilari
 
-1. Privacy policy’ga haqiqiy operator va aloqa ma’lumotlarini kiritish, HTTPS public URL’da joylashtirish.
+1. Privacy policy’ni ommaviy HTTPS URL’da joylashtirish va production data flow bilan yakuniy solishtirish.
 2. Google Play Data Safety javoblarini production data flow bo‘yicha tasdiqlash.
 3. Android APK’ni haqiqiy telefonda o‘rnatib, qabul sinovlarini bajarish.
 4. Play Console’dagi developer account turiga tegishli test va review talablarini tekshirish.
