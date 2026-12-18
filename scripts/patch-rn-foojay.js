@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-
+// React Native 0.88 / Expo SDK 58: CI provisions JDK 17 explicitly, so avoid a network-resolved Foojay settings plugin.
 const reactNativeRoot = path.join(process.cwd(), "node_modules", "react-native");
 
 // React Native 0.88 / Expo SDK 58: retain the Gradle 9-compatible Foojay resolver.
@@ -16,13 +16,13 @@ if (!fs.existsSync(settingsPath)) {
   console.log("React Native Gradle settings not present; skipping Foojay compatibility patch.");
 } else {
   const source = fs.readFileSync(settingsPath, "utf8");
-  const pluginPattern = /^\\s*id\\(["']org\\.gradle\\.toolchains\\.foojay-resolver-convention["']\\)\\.version\\(["'][^"']+["']\\)\\s*;?\\s*$/m;
+  const pluginPattern = /^\s*id\(["']org\.gradle\.toolchains\.foojay-resolver-convention["']\)\s*(?:version\s+["'][^"']+["']|\.version\(["'][^"']+["']\))\s*;?\s*$/m;
 
   if (!pluginPattern.test(source)) {
-    console.log("No standalone Foojay resolver declaration found; no patch applied.");
-  } else {
-    // CI and Render images install JDK 17 explicitly. Avoid resolving an extra
-    // settings plugin from the Gradle Plugin Portal during every clean prebuild.
+    if (source.includes("org.gradle.toolchains.foojay-resolver-convention")) {
+      throw new Error("Foojay resolver declaration was found but its syntax was not recognized; refusing to continue with an unpatched Gradle build.");
+    }
+    console.log("Foojay resolver is not declared; no patch needed.");
     const patched = source.replace(
       pluginPattern,
       "// Foojay resolver disabled: CI/runtime JDK is provisioned explicitly.",
