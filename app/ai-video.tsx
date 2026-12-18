@@ -771,7 +771,7 @@ export default function AIVideoScreen() {
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>Hozirgi integratsiya chegarasi</Text>
         <Text style={styles.noticeText}>
-          Hozircha 1–2 daqiqalik video sinovi 0 coin bilan ishlaydi; loyiha bo‘yicha 3 ta sinov limiti bor. 3–15 daqiqalik pullik rejim alohida ruxsatgacha o‘chiq. Hugging Face Wan 2.2 video kliplarini yaratadi, Render esa MP4, subtitr va CREOVA watermarkni birlashtiradi. Avtomatik nutqni matnga aylantirish va tarjima alohida API ruxsatisiz o‘chiq.
+          Hozircha 1–2 daqiqalik video sinovi 0 coin bilan ishlaydi; 30 kun ichida loyiha bo‘yicha jami 3 ta urinish bor. Sinov MP4 hozircha ovozsiz: ovoz/musiqa, avtomatik nutqni matnga aylantirish va tarjima alohida API ruxsatisiz o‘chiq. Hugging Face Wan 2.2 video kliplarini yaratadi, Render esa MP4, qo‘lda berilgan SRT subtitr va CREOVA watermarkni birlashtiradi. 3–15 daqiqalik pullik rejim alohida ruxsatgacha o‘chiq.
         </Text>
       </View>
 
