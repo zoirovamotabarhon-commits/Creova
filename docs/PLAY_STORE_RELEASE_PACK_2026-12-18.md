@@ -53,9 +53,12 @@ Quyidagi jadval yakuniy Google Play javobi emas. Play Console’da har bir savol
 
 Loyiha nusxasi: [../PRIVACY_POLICY.html](../PRIVACY_POLICY.html)
 
+**Operator ma’lumotlari:** jismoniy shaxs — Zoirov Olim Xolimjonovich; maxfiylik aloqasi — zoirovamotabarhon@gmail.com. Foydalanuvchi tasdiqlagan telefon va yashash manzili maxfiy hisoblanadi va ushbu ombor hujjatlariga kiritilmagan.
+
 Play Console’ga topshirishdan oldin:
-- [ ] Operatorning yuridik nomini kiriting.
-- [ ] Ishlaydigan maxfiylik/qo‘llab-quvvatlash emailini kiriting.
+- [x] Operator turi va ismi kiritildi: jismoniy shaxs — Zoirov Olim Xolimjonovich.
+- [x] Maxfiylik/qo‘llab-quvvatlash emaili kiritildi: zoirovamotabarhon@gmail.com.
+- [ ] Telefon va yuridik manzil Google Play Console / Payments profilida alohida, xavfsiz maydonlarda tasdiqlansin; ularni ommaviy GitHub fayllariga joylamang.
 - [ ] Minimal yosh va bolalar maxfiyligi bandini tasdiqlang.
 - [ ] AI va to‘lov provayderlari ro‘yxatini production konfiguratsiyaga moslang.
 - [ ] Hisobni o‘chirish va ma’lumotni saqlash muddatini real oqim bilan tekshiring.
