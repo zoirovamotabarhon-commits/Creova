@@ -105,19 +105,14 @@ Deno.serve(async (req) => {
       return json({ success: false, error: "Supported final aspect ratios are 16:9, 9:16 or 1:1." }, 400);
     }
 
-    // While production Video Studio remains disabled, allow only a restricted
-    // no-coin test for project admins, capped at two minutes. Normal users still
-    // require the production feature flag and the charged atomic enqueue RPC.
-    const { data: adminRole, error: adminRoleError } = await client.from("user_roles")
-      .select("user_id").eq("user_id", auth.user.id).eq("role", "admin").maybeSingle();
-    if (adminRoleError) throw adminRoleError;
-    const freeTestMode = !ENABLED && Boolean(adminRole) && duration <= 120;
+    // While production Video Studio remains disabled, allow only the
+    // temporary no-coin test route, capped at two minutes and three total
+    // project-wide attempts by the database RPC. Normal requests remain gated.
+    const freeTestMode = !ENABLED && duration <= 120;
     if (!ENABLED && !freeTestMode) {
       return json({
         success: false,
-        error: adminRole
-          ? "The no-coin admin test is limited to 120 seconds."
-          : "Video Studio is not enabled yet. No coins were charged and no provider generation was started.",
+        error: "Video Studio is not enabled yet. The temporary no-coin test is limited to 120 seconds. No coins were charged and no provider generation was started.",
         paidGenerationStarted: false,
       }, 503);
     }
