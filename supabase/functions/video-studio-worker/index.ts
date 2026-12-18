@@ -72,7 +72,7 @@ async function submitHfVideo(prompt: string, durationSeconds: number, aspectRati
 async function pollHfVideo(eventId: string): Promise<{ state: "pending" } | { state: "completed"; data: unknown }> {
   const response = await fetch(HF_API + "/call/generate_video/" + encodeURIComponent(eventId), {
     headers: { Authorization: "Bearer " + HF_TOKEN, Accept: "text/event-stream" },
-    signal: AbortSignal.timeout(25000),
+    signal: AbortSignal.timeout(90000),
   });
   if (!response.ok || !response.body) {
     throw new Error("Hugging Face clip status request failed (" + response.status + ").");
@@ -294,16 +294,19 @@ async function processClaimedClip(db: ReturnType<typeof admin>, job: Obj, clip: 
     let bytes: Uint8Array;
     let mime = "video/mp4";
     const providerId = typeof clip.provider_interaction_id === "string" ? clip.provider_interaction_id : "";
-    if (!providerId) {
+    let activeProviderId = providerId;
+    if (!activeProviderId) {
       const eventId = await submitHfVideo(providerPrompt, duration, providerAspect);
+      activeProviderId = "hf:" + eventId;
       const { error: saveEventError } = await db.from("video_studio_job_clips").update({
-        provider_interaction_id: "hf:" + eventId, status: "queued", worker_id: null, locked_at: null, last_error: null,
+        provider_interaction_id: activeProviderId, status: "processing", worker_id: String(clip.worker_id ?? ""), locked_at: new Date().toISOString(), last_error: null,
       }).eq("id", clip.id);
       if (saveEventError) throw saveEventError;
-      return { state: "clip_submitted", provider: "huggingface", jobId: job.id, clipIndex: clip.clip_index };
+      // Submit and poll in the same worker invocation to reduce replica/session mismatch
+      // on public Hugging Face Spaces between separate cron invocations.
     }
-    if (providerId.startsWith("hf:")) {
-      const polled = await pollHfVideo(providerId.slice(3));
+    if (activeProviderId.startsWith("hf:")) {
+      const polled = await pollHfVideo(activeProviderId.slice(3));
       if (polled.state === "pending") {
         await db.from("video_studio_job_clips").update({ status: "queued", worker_id: null, locked_at: null }).eq("id", clip.id);
         return { state: "clip_pending", provider: "huggingface", jobId: job.id, clipIndex: clip.clip_index };
