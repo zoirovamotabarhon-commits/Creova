@@ -32,7 +32,7 @@ Kod va live Supabase holatida quyidagilar tasdiqlandi:
 | Other user-generated content | Collected | App functionality | Promptlar, subtitr matni, transkript va yaratilgan matn |
 | App interactions | Collected | App functionality, fraud prevention/security | Generatsiya turi/holati, coin sarfi va ilova amallari |
 | Financial info — Purchase history | Collected | App functionality, fraud prevention/security | Coin paketi, tranzaksiya/event ID, xarid holati; karta raqami/CVC CREOVA DB’da saqlanmaydi |
-| Diagnostics | Collected | Analytics (diagnostics only), app functionality, security | Xato va server/edge diagnostika loglari; reklama analytics’i emas |
+| Diagnostics | Collected | App functionality, fraud prevention/security | Xato va server/edge diagnostika loglari; reklama analytics’i emas |
 | Location — Approximate location | Collected | App functionality, security | IP’dan provider loglarida taxminiy shahar/hudud/mamlakat; GPS/precise location emas |
 
 **Hozircha deklaratsiya qilinmaydigan turlar:** precise location/GPS, contacts, calendar, health/fitness, payment card number/CVC, advertising ID. Kod auditida bularni yig‘ish oqimi topilmadi.
@@ -65,7 +65,7 @@ Google Play “sharing” ta’rifida ishlab chiquvchi ko‘rsatmasi bilan faqat
 
 - `delete-account` Edge Function: storage’dagi foydalanuvchi fayllarini papkalar bo‘yicha o‘chirish, Paddle event ledger FK blokini bartaraf etish va Auth user’ni oxirida o‘chirish tartibi qo‘shildi.
 - Supabase’da `delete-account` Edge Function version **10**, ACTIVE, `verify_jwt=true` deploy qilindi.
-- Ilova Settings sahifasiga qayta tasdiqlanadigan account deletion tugmasi qo‘shildi; muvaffaqiyatli o‘chirishdan so‘ng local session tozalanadi.
+- Ilova Settings sahifasiga Maxfiylik siyosati havolasi va qayta tasdiqlanadigan account deletion tugmasi qo‘shildi; muvaffaqiyatli o‘chirishdan so‘ng local session tozalanadi.
 - Privacy Policy yangilandi: https://creova-privacy-policy.onrender.com/\n- Tashqi account deletion sahifasi: https://creova-privacy-policy.onrender.com/delete-account.html\n- Render static site’ning eng so‘nggi deploy’i API’da `live` deb tasdiqlandi; web fetch orqali kontentni mustaqil ochish bu sessiyada tekshirilmagan.
 - Chat funksiyasi, Chat Edge Functions, Chat jadvallari va Chat RLS siyosatlari o‘zgartirilmadi. Account deletion paytida faqat shu foydalanuvchining chat fayllari ham boshqa media bilan birga tozalanadi.
 
