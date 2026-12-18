@@ -19,7 +19,7 @@ const base = {
   ],
 };
 
-test("accepts a 15-minute render made from 15-second clips", () => {
+test("accepts a 15-minute render made from 8-second clips", () => {
   const clips = Array.from({ length: 113 }, (_, index) => ({
     path: "/tmp/clip-" + index + ".mp4",
     durationSeconds: 8,
