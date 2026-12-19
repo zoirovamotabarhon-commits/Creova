@@ -68,6 +68,13 @@ Deno.serve(async (req) => {
   if (itemError || !item) return json({ success: false, error: "Content item not found" }, 404);
   if (["uploaded", "uploading", "upload_unknown"].includes(item.status)) return json({ success: false, error: "This content item is no longer editable" }, 409);
 
+  const { data: quotaAllowed, error: quotaError } = await db.rpc("consume_content_ai_daily_quota", {
+    p_user_id: authData.user.id,
+    p_limit: 3,
+  });
+  if (quotaError) return json({ success: false, error: "AI usage limit could not be checked" }, 503);
+  if (!quotaAllowed) return json({ success: false, error: "Daily AI draft limit reached (3 per day)." }, 429);
+
   const sources = Array.isArray(item.source_urls) ? item.source_urls.filter((value: unknown) => typeof value === "string").slice(0, 10) : [];
   const prompt = [
     "You are an editorial assistant for the Uzbek-language YouTube channel TURFA OLAM.",
