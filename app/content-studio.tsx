@@ -1,0 +1,307 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { router } from "expo-router";
+import { supabase } from "../services/supabase";
+
+type ContentStatus =
+  | "idea"
+  | "researching"
+  | "script_ready"
+  | "awaiting_review"
+  | "ready_to_publish"
+  | "uploaded"
+  | "rejected"
+  | "failed";
+
+type ContentItem = {
+  id: string;
+  topic: string;
+  status: ContentStatus;
+  script: string;
+  title: string;
+  description: string;
+  tags: string[];
+  source_urls: string[];
+  publish_privacy: "private" | "unlisted" | "public";
+  created_at: string;
+};
+
+const STATUS_LABELS: Record<ContentStatus, string> = {
+  idea: "G‘oya",
+  researching: "Manbalar tekshirilmoqda",
+  script_ready: "Ssenariy tayyor",
+  awaiting_review: "Tasdiq kutilmoqda",
+  ready_to_publish: "Yuklashga tayyor",
+  uploaded: "Yuklangan",
+  rejected: "Rad etilgan",
+  failed: "Xatolik",
+};
+
+export default function ContentStudioScreen() {
+  const [items, setItems] = useState<ContentItem[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [topic, setTopic] = useState("");
+  const [script, setScript] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [tagsText, setTagsText] = useState("");
+  const [sourcesText, setSourcesText] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const selected = items.find((item) => item.id === selectedId) ?? null;
+
+  const loadItems = useCallback(async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("content_items")
+      .select("id,topic,status,script,title,description,tags,source_urls,publish_privacy,created_at")
+      .order("created_at", { ascending: false })
+      .limit(50);
+
+    if (error) {
+      Alert.alert("CREOVA", "Kontent loyihalarini yuklab bo‘lmadi: " + error.message);
+      setLoading(false);
+      return;
+    }
+
+    const rows = (data ?? []) as ContentItem[];
+    setItems(rows);
+    if (selectedId && rows.some((item) => item.id === selectedId)) {
+      // Keep the current selection.
+    } else if (rows[0]) {
+      setSelectedId(rows[0].id);
+      fillEditor(rows[0]);
+    }
+    setLoading(false);
+  }, [selectedId]);
+
+  function fillEditor(item: ContentItem) {
+    setSelectedId(item.id);
+    setTopic(item.topic);
+    setScript(item.script ?? "");
+    setTitle(item.title ?? "");
+    setDescription(item.description ?? "");
+    setTagsText((item.tags ?? []).join(", "));
+    setSourcesText((item.source_urls ?? []).join("\n"));
+  }
+
+  useEffect(() => {
+    void loadItems();
+  }, [loadItems]);
+
+  async function createIdea() {
+    const cleanTopic = topic.trim();
+    if (selectedId || cleanTopic.length < 3) {
+      Alert.alert("Mavzu kiriting", "Yangi g‘oya yaratish uchun kamida 3 ta belgi kiriting. Avval yangi g‘oya tugmasini bosing.");
+      return;
+    }
+    setSaving(true);
+    const { data, error } = await supabase
+      .from("content_items")
+      .insert({ topic: cleanTopic, channel_name: "TURFA OLAM", status: "idea" })
+      .select("id,topic,status,script,title,description,tags,source_urls,publish_privacy,created_at")
+      .single();
+    setSaving(false);
+    if (error) {
+      Alert.alert("CREOVA", "G‘oyani saqlab bo‘lmadi: " + error.message);
+      return;
+    }
+    const item = data as ContentItem;
+    setItems((current) => [item, ...current]);
+    fillEditor(item);
+  }
+
+  function newIdea() {
+    setSelectedId(null);
+    setTopic("");
+    setScript("");
+    setTitle("");
+    setDescription("");
+    setTagsText("");
+    setSourcesText("");
+  }
+
+  async function saveDraft() {
+    if (!selectedId) {
+      Alert.alert("CREOVA", "Avval g‘oyani saqlang.");
+      return;
+    }
+    if (topic.trim().length < 3) {
+      Alert.alert("CREOVA", "Mavzu kamida 3 ta belgidan iborat bo‘lsin.");
+      return;
+    }
+    setSaving(true);
+    const sourceUrls = sourcesText.split(/\r?\n/).map((value) => value.trim()).filter(Boolean).slice(0, 20);
+    const tags = tagsText.split(",").map((value) => value.trim()).filter(Boolean).slice(0, 30);
+    const { data, error } = await supabase
+      .from("content_items")
+      .update({
+        topic: topic.trim(),
+        script,
+        title,
+        description,
+        tags,
+        source_urls: sourceUrls,
+        status: script.trim() ? "script_ready" : "idea",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", selectedId)
+      .select("id,topic,status,script,title,description,tags,source_urls,publish_privacy,created_at")
+      .single();
+    setSaving(false);
+    if (error) {
+      Alert.alert("CREOVA", "Saqlashda xatolik: " + error.message);
+      return;
+    }
+    const item = data as ContentItem;
+    setItems((current) => current.map((entry) => entry.id === item.id ? item : entry));
+    Alert.alert("Saqlandi", "Kontent loyihasi CREOVA ichida saqlandi.");
+  }
+
+  async function markForReview() {
+    if (!selectedId || !script.trim() || !title.trim()) {
+      Alert.alert("Ma’lumot yetarli emas", "Tasdiqqa yuborishdan oldin ssenariy va sarlavhani kiriting.");
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase
+      .from("content_items")
+      .update({ status: "awaiting_review", updated_at: new Date().toISOString() })
+      .eq("id", selectedId);
+    setSaving(false);
+    if (error) {
+      Alert.alert("CREOVA", "Holatni yangilab bo‘lmadi: " + error.message);
+      return;
+    }
+    setItems((current) => current.map((item) => item.id === selectedId ? { ...item, status: "awaiting_review" } : item));
+    Alert.alert("Tayyor", "Loyiha ko‘rib chiqish bosqichiga o‘tdi. YouTube'ga hech narsa yuklanmadi.");
+  }
+
+  async function deleteIdea() {
+    if (!selectedId) return;
+    Alert.alert("G‘oyani o‘chirish", "Ushbu kontent loyihasini o‘chirasizmi?", [
+      { text: "Bekor qilish", style: "cancel" },
+      {
+        text: "O‘chirish",
+        style: "destructive",
+        onPress: async () => {
+          const id = selectedId;
+          const { error } = await supabase.from("content_items").delete().eq("id", id);
+          if (error) {
+            Alert.alert("CREOVA", "O‘chirib bo‘lmadi: " + error.message);
+            return;
+          }
+          setItems((current) => current.filter((item) => item.id !== id));
+          newIdea();
+        },
+      },
+    ]);
+  }
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <View style={styles.header}>
+        <Pressable onPress={() => router.back()}><Text style={styles.back}>← Orqaga</Text></Pressable>
+        <Text style={styles.heading}>Kontent Studio</Text>
+        <Text style={styles.subtitle}>TURFA OLAM uchun kontent rejalari va ssenariylar.</Text>
+      </View>
+
+      <View style={styles.notice}>
+        <Text style={styles.noticeTitle}>Xavfsiz ish rejimi</Text>
+        <Text style={styles.noticeText}>Hozircha bu bo‘lim g‘oya va ssenariylarni saqlaydi. Pullik AI chaqiruvi, coin sarfi va YouTube yuklashi yoqilmagan.</Text>
+      </View>
+
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>Loyihalar</Text>
+        <Pressable style={styles.smallButton} onPress={newIdea}><Text style={styles.smallButtonText}>+ Yangi g‘oya</Text></Pressable>
+      </View>
+
+      {loading ? <ActivityIndicator color="#34D399" /> : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.itemsRow}>
+          {items.map((item) => (
+            <Pressable key={item.id} style={[styles.itemChip, selectedId === item.id && styles.itemChipActive]} onPress={() => fillEditor(item)}>
+              <Text style={styles.itemChipTitle} numberOfLines={1}>{item.topic}</Text>
+              <Text style={styles.itemChipStatus}>{STATUS_LABELS[item.status]}</Text>
+            </Pressable>
+          ))}
+          {items.length === 0 ? <Text style={styles.empty}>Hali g‘oya yo‘q. Birinchi mavzuni kiriting.</Text> : null}
+        </ScrollView>
+      )}
+
+      <View style={styles.form}>
+        <Text style={styles.label}>Mavzu</Text>
+        <TextInput value={topic} onChangeText={setTopic} placeholder="Masalan: Dunyo bo‘ylab sun’iy intellekt yangiliklari" placeholderTextColor="#64748B" style={styles.input} />
+        {!selectedId ? (
+          <Pressable style={styles.primaryButton} onPress={createIdea} disabled={saving}>
+            <Text style={styles.primaryButtonText}>{saving ? "Saqlanmoqda..." : "G‘oyani yaratish"}</Text>
+          </Pressable>
+        ) : (
+          <>
+            <Text style={styles.label}>Video sarlavhasi</Text>
+            <TextInput value={title} onChangeText={setTitle} placeholder="Qiziqarli va aniq sarlavha" placeholderTextColor="#64748B" style={styles.input} />
+            <Text style={styles.label}>Ssenariy</Text>
+            <TextInput value={script} onChangeText={setScript} placeholder="Video uchun matn..." placeholderTextColor="#64748B" style={[styles.input, styles.multiline]} multiline textAlignVertical="top" />
+            <Text style={styles.label}>Tavsif</Text>
+            <TextInput value={description} onChangeText={setDescription} placeholder="YouTube tavsifi" placeholderTextColor="#64748B" style={[styles.input, styles.multilineSmall]} multiline textAlignVertical="top" />
+            <Text style={styles.label}>Teglar (vergul bilan)</Text>
+            <TextInput value={tagsText} onChangeText={setTagsText} placeholder="yangiliklar, texnologiya, dunyo" placeholderTextColor="#64748B" style={styles.input} />
+            <Text style={styles.label}>Manbalar URL manzillari (har biri yangi qatorda)</Text>
+            <TextInput value={sourcesText} onChangeText={setSourcesText} placeholder="https://..." placeholderTextColor="#64748B" style={[styles.input, styles.multilineSmall]} multiline textAlignVertical="top" autoCapitalize="none" />
+            <Pressable style={styles.primaryButton} onPress={saveDraft} disabled={saving}>
+              <Text style={styles.primaryButtonText}>{saving ? "Saqlanmoqda..." : "O‘zgarishlarni saqlash"}</Text>
+            </Pressable>
+            <Pressable style={styles.secondaryButton} onPress={markForReview} disabled={saving}>
+              <Text style={styles.secondaryButtonText}>Ko‘rib chiqishga yuborish</Text>
+            </Pressable>
+            <Pressable style={styles.deleteButton} onPress={deleteIdea}><Text style={styles.deleteText}>Loyihani o‘chirish</Text></Pressable>
+          </>
+        )}
+      </View>
+      <Text style={styles.footer}>Keyingi bosqichlar: bepul manba yig‘ish, takroriy mavzularni aniqlash, AI provayder adapteri va YouTube OAuth. Har biri alohida sinovdan o‘tkaziladi.</Text>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#0F172A" },
+  content: { padding: 18, paddingBottom: 40 },
+  header: { marginBottom: 18 },
+  back: { color: "#34D399", fontWeight: "700", marginBottom: 16 },
+  heading: { color: "#FFFFFF", fontSize: 28, fontWeight: "800" },
+  subtitle: { color: "#94A3B8", marginTop: 6, fontSize: 14 },
+  notice: { backgroundColor: "#172554", borderColor: "#1D4ED8", borderWidth: 1, borderRadius: 12, padding: 14, marginBottom: 22 },
+  noticeTitle: { color: "#BFDBFE", fontWeight: "800", marginBottom: 5 },
+  noticeText: { color: "#DBEAFE", fontSize: 13, lineHeight: 19 },
+  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
+  sectionTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
+  smallButton: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 9, backgroundColor: "#064E3B" },
+  smallButtonText: { color: "#A7F3D0", fontWeight: "700" },
+  itemsRow: { flexGrow: 0, marginBottom: 16 },
+  itemChip: { width: 190, backgroundColor: "#1E293B", borderColor: "#334155", borderWidth: 1, borderRadius: 10, padding: 12, marginRight: 9 },
+  itemChipActive: { borderColor: "#34D399" },
+  itemChipTitle: { color: "#FFFFFF", fontWeight: "700" },
+  itemChipStatus: { color: "#94A3B8", fontSize: 12, marginTop: 5 },
+  empty: { color: "#94A3B8", paddingVertical: 10 },
+  form: { backgroundColor: "#1E293B", borderColor: "#334155", borderWidth: 1, borderRadius: 14, padding: 15 },
+  label: { color: "#CBD5E1", fontWeight: "700", marginBottom: 7, marginTop: 13 },
+  input: { backgroundColor: "#0F172A", color: "#FFFFFF", borderColor: "#475569", borderWidth: 1, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 11, fontSize: 14 },
+  multiline: { minHeight: 190 },
+  multilineSmall: { minHeight: 90 },
+  primaryButton: { backgroundColor: "#059669", borderRadius: 10, padding: 14, alignItems: "center", marginTop: 16 },
+  primaryButtonText: { color: "#FFFFFF", fontWeight: "800" },
+  secondaryButton: { borderColor: "#34D399", borderWidth: 1, borderRadius: 10, padding: 13, alignItems: "center", marginTop: 10 },
+  secondaryButtonText: { color: "#A7F3D0", fontWeight: "700" },
+  deleteButton: { alignItems: "center", padding: 12, marginTop: 8 },
+  deleteText: { color: "#FCA5A5", fontWeight: "600" },
+  footer: { color: "#64748B", fontSize: 12, lineHeight: 18, marginTop: 18 },
+});
