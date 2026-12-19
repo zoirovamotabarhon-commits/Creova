@@ -56,7 +56,6 @@ function validateOptions(options: VideoOptions) {
   }
 
   if (aspectRatio === "1:1" && durationSeconds <= 15) {
-    throw new Error("1:1 kvadrat format faqat 15 soniyadan uzun Hugging Face Video Studio videolari uchun qo‘llanadi.");
   }
 
   if (aspectRatio !== "16:9" && aspectRatio !== "9:16" && aspectRatio !== "1:1") {
@@ -110,6 +109,13 @@ export async function generateVideo(
         error instanceof Error
           ? error.message
           : "Video settings are invalid.",
+    };
+  }
+
+  if (normalizedOptions.durationSeconds > 15) {
+    return {
+      success: false,
+      error: "15 soniyadan uzun Video Studio yaratish yangi AI provayderi ulanmaguncha vaqtincha o‘chiq. Coin yechilmadi.",
     };
   }
 
