@@ -64,7 +64,7 @@ export default function ContentStudioScreen() {
   const [sourcesText, setSourcesText] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [researching, setResearching] = useState(false);
+  const [researching, setResearching] = useState(false);\n  const [aiDrafting, setAiDrafting] = useState(false);
   const [researchArticles, setResearchArticles] = useState<{ source: string; title: string; link: string; publishedAt: string; summary: string }[]>([]);
   const [youtubeConnected, setYoutubeConnected] = useState(false);
   const [youtubeChannel, setYoutubeChannel] = useState<string | null>(null);
@@ -244,6 +244,32 @@ export default function ContentStudioScreen() {
     Alert.alert("Saqlandi", "Kontent loyihasi CREOVA ichida saqlandi.");
   }
 
+  async function generateAiDraft() {
+    if (!selectedId) return;
+    setAiDrafting(true);
+    const { data, error } = await supabase.functions.invoke("content-ai-draft", {
+      body: { contentItemId: selectedId },
+    });
+    setAiDrafting(false);
+    if (error || !data?.success) {
+      Alert.alert("AI ssenariy", error?.message ?? data?.error ?? "AI provayderi hozircha ishlamaydi.");
+      return;
+    }
+    setTitle(data.title ?? "");
+    setScript(data.script ?? "");
+    setDescription(data.description ?? "");
+    setTagsText(Array.isArray(data.tags) ? data.tags.join(", ") : "");
+    setItems((current) => current.map((item) => item.id === selectedId ? {
+      ...item,
+      title: data.title ?? "",
+      script: data.script ?? "",
+      description: data.description ?? "",
+      tags: Array.isArray(data.tags) ? data.tags : [],
+      status: "script_ready",
+    } : item));
+    Alert.alert("Tayyor", "AI ssenariy loyihaga saqlandi. Faktlarni manbalar bilan tekshiring.");
+  }
+
   async function markForReview() {
     if (!selectedId || !script.trim() || !title.trim()) {
       Alert.alert("Ma’lumot yetarli emas", "Tasdiqqa yuborishdan oldin ssenariy va sarlavhani kiriting.");
@@ -403,6 +429,9 @@ export default function ContentStudioScreen() {
             <Pressable style={styles.primaryButton} onPress={saveDraft} disabled={saving}>
               <Text style={styles.primaryButtonText}>{saving ? "Saqlanmoqda..." : "O‘zgarishlarni saqlash"}</Text>
             </Pressable>
+            <Pressable style={styles.aiButton} onPress={generateAiDraft} disabled={aiDrafting || saving}>
+              <Text style={styles.aiButtonText}>{aiDrafting ? "AI tayyorlamoqda..." : "GPT / Claude yordamida ssenariy"}</Text>
+            </Pressable>
             <Pressable style={styles.secondaryButton} onPress={markForReview} disabled={saving}>
               <Text style={styles.secondaryButtonText}>Ko‘rib chiqishga yuborish</Text>
             </Pressable>
@@ -472,6 +501,8 @@ const styles = StyleSheet.create({
   multilineSmall: { minHeight: 90 },
   primaryButton: { backgroundColor: "#059669", borderRadius: 10, padding: 14, alignItems: "center", marginTop: 16 },
   primaryButtonText: { color: "#FFFFFF", fontWeight: "800" },
+  aiButton: { backgroundColor: "#312E81", borderRadius: 10, padding: 13, alignItems: "center", marginTop: 10 },
+  aiButtonText: { color: "#E0E7FF", fontWeight: "700" },
   secondaryButton: { borderColor: "#34D399", borderWidth: 1, borderRadius: 10, padding: 13, alignItems: "center", marginTop: 10 },
   secondaryButtonText: { color: "#A7F3D0", fontWeight: "700" },
   deleteButton: { alignItems: "center", padding: 12, marginTop: 8 },
