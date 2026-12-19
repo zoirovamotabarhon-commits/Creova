@@ -71,3 +71,6 @@ verify_jwt = true
 
 [functions.youtube-disconnect]
 verify_jwt = true
+
+[functions.youtube-upload]
+verify_jwt = true
