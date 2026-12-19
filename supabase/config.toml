@@ -74,3 +74,6 @@ verify_jwt = true
 
 [functions.youtube-upload]
 verify_jwt = true
+
+[functions.content-ai-draft]
+verify_jwt = true
