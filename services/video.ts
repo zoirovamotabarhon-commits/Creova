@@ -119,62 +119,6 @@ export async function generateVideo(
     };
   }
 
-  if (normalizedOptions.durationSeconds > 15) {
-    const generationId = options.generationId ?? createGenerationId();
-    const { data, error } = await invokeEdgeFunction<{
-      success: boolean;
-      generationId?: string;
-      jobId?: string;
-      status?: string;
-      plannedClipCount?: number;
-      targetDurationSeconds?: number;
-      coinCost?: number;
-      error?: string;
-    }>("video-studio-enqueue", {
-      body: {
-        generationId,
-        prompt: cleanPrompt,
-        targetDurationSeconds: normalizedOptions.durationSeconds,
-        aspectRatio: normalizedOptions.aspectRatio,
-        subtitleSettings: options.subtitleSettings?.enabled ? options.subtitleSettings : { enabled: false },
-      },
-    });
-
-    if (error || !data?.success) {
-      // Recover an enqueue whose response was lost after the atomic database commit.
-      const recovered = await getGeneration(generationId);
-      const recoveredMetadata = recovered.data?.metadata ?? {};
-      if (
-        recovered.success &&
-        typeof recoveredMetadata.videoStudioJobId === "string"
-      ) {
-        return {
-          success: true,
-          generationId,
-          videoId: generationId,
-          status: recovered.data?.status ?? "queued",
-          progress: 0,
-          durationSeconds: normalizedOptions.durationSeconds,
-          aspectRatio: normalizedOptions.aspectRatio,
-        };
-      }
-      return {
-        success: false,
-        generationId,
-        error: error?.message ?? data?.error ?? "Video Studio job could not be queued.",
-      };
-    }
-
-    return {
-      success: true,
-      generationId,
-      videoId: generationId,
-      status: data.status ?? "queued",
-      progress: 0,
-      durationSeconds: data.targetDurationSeconds ?? normalizedOptions.durationSeconds,
-      aspectRatio: normalizedOptions.aspectRatio,
-    };
-  }
 
   const generationId = options.generationId ?? createGenerationId();
   const generation = await createGeneration(
