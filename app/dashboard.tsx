@@ -16,7 +16,8 @@ const FEATURE_ROUTES: Record<
     "/ai-music" |
     "/ai-voice" |
     "/ai-code" |
-    "/ai-vision"
+    "/ai-vision" |
+    "/content-studio"
 > = {
   "AI Chat": "/ai-chat",
   "AI Image": "/ai-image",
@@ -139,6 +140,9 @@ function getDescription(
 
     case "AI Vision":
       return "Расмларни AI ёрдамида таҳлил қилинг";
+
+    case "Kontent Studio":
+      return "YouTube kontent g‘oyalari va ssenariylarini boshqaring";
 
     default:
       return "CREOVA AI функцияси";
