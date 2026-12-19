@@ -64,7 +64,8 @@ export default function ContentStudioScreen() {
   const [sourcesText, setSourcesText] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [researching, setResearching] = useState(false);\n  const [aiDrafting, setAiDrafting] = useState(false);
+  const [researching, setResearching] = useState(false);
+  const [aiDrafting, setAiDrafting] = useState(false);
   const [researchArticles, setResearchArticles] = useState<{ source: string; title: string; link: string; publishedAt: string; summary: string }[]>([]);
   const [youtubeConnected, setYoutubeConnected] = useState(false);
   const [youtubeChannel, setYoutubeChannel] = useState<string | null>(null);
