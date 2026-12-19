@@ -3,13 +3,14 @@
 Date: 2026-12-19
 Target branch: `main`
 
-## Current state
+## Current implementation state (2026-12-19)
 
-- A YouTube OAuth / upload implementation was not found in the application source during the repository search.
-- CREOVA already produces MP4 outputs through its existing video generation and renderer flows. The YouTube integration should consume the final completed MP4 URL; it must not start a new generation.
-- The app's Google Cloud project, OAuth client ID, and OAuth client secret have not been supplied/configured.
-- No YouTube channel has been connected and no upload has been attempted.
-- No paid provider generation, hosting upgrade, or YouTube upload was started as part of this preparation.
+- CREOVA now has a Content Studio screen, owner-scoped `content_items` storage, and authenticated RSS topic discovery from BBC World, DW, and Al Jazeera.
+- YouTube OAuth start/callback/status/disconnect Edge Functions are deployed. Refresh tokens are encrypted with AES-GCM and stored in a service-role-only table; OAuth state is single-use and expires after 10 minutes.
+- An authenticated YouTube upload Edge Function is deployed. It accepts only an owner-owned completed CREOVA video from the private `videos` bucket, requires explicit per-video confirmation, uses PRIVATE visibility, and blocks automatic retries after an ambiguous upload result.
+- The safe upload endpoint currently caps video size at 128 MiB. Larger files need a dedicated resumable upload worker.
+- Google OAuth client credentials and the 32-byte encryption key have not been supplied/configured. Therefore YouTube connection and upload have not been end-to-end tested or activated.
+- No paid AI generation, coin debit, or YouTube upload has been triggered during implementation.
 
 ## Free implementation boundary
 
