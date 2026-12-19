@@ -6,4 +6,5 @@ export const FEATURES = [
   { title: "AI Voice", icon: "🎤" },
   { title: "AI Code", icon: "💻" },
   { title: "AI Vision", icon: "👁️" },
+  { title: "Kontent Studio", icon: "📺" },
 ];
