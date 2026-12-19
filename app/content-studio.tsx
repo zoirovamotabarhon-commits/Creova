@@ -19,11 +19,15 @@ type ContentStatus =
   | "script_ready"
   | "awaiting_review"
   | "ready_to_publish"
+  | "uploading"
+  | "upload_unknown"
   | "uploaded"
   | "rejected"
   | "failed";
 
-type VideoGeneration = { id: string; prompt: string; created_at: string };\n\ntype ContentItem = {
+type VideoGeneration = { id: string; prompt: string; created_at: string };
+
+type ContentItem = {
   id: string;
   topic: string;
   status: ContentStatus;
@@ -42,6 +46,8 @@ const STATUS_LABELS: Record<ContentStatus, string> = {
   script_ready: "Ssenariy tayyor",
   awaiting_review: "Tasdiq kutilmoqda",
   ready_to_publish: "Yuklashga tayyor",
+  uploading: "YouTube’ga yuklanmoqda",
+  upload_unknown: "Yuklash holati noaniq — tekshiring",
   uploaded: "Yuklangan",
   rejected: "Rad etilgan",
   failed: "Xatolik",
