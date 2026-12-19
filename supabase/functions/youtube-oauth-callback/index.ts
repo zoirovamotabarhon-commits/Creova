@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
-const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ?? "";
 const CLIENT_ID = Deno.env.get("GOOGLE_YOUTUBE_CLIENT_ID") ?? "";
 const CLIENT_SECRET = Deno.env.get("GOOGLE_YOUTUBE_CLIENT_SECRET") ?? "";
@@ -31,13 +31,13 @@ Deno.serve(async (req) => {
   const query = new URL(req.url).searchParams;
   const code = query.get("code") ?? "";
   const state = query.get("state") ?? "";
-  if (query.get("error") || !code || !state || !URL || !KEY || !CLIENT_ID || !CLIENT_SECRET || !REDIRECT_URI || !ENCRYPTION_KEY) {
+  if (query.get("error") || !code || !state || !SUPABASE_URL || !KEY || !CLIENT_ID || !CLIENT_SECRET || !REDIRECT_URI || !ENCRYPTION_KEY) {
     return redirect(false, "oauth_not_configured_or_denied");
   }
   try {
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(state));
     const stateHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-    const db = createClient(URL, KEY, { auth: { autoRefreshToken: false, persistSession: false } });
+    const db = createClient(SUPABASE_URL, KEY, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: pending, error: stateError } = await db.from("youtube_oauth_states")
       .select("state_hash,user_id,expires_at,used_at")
       .eq("state_hash", stateHash).is("used_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
