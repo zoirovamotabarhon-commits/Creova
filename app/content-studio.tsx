@@ -387,7 +387,7 @@ export default function ContentStudioScreen() {
             <Text style={styles.youtubeButtonText}>{youtubeLoading ? "Tekshirilmoqda..." : "YouTube hisobini ulash"}</Text>
           </Pressable>
         )}
-        <Text style={styles.youtubeHint}>Ulash funksiyasi tayyor. Google OAuth kalitlari kiritilmaguncha ulanish ishlamaydi. Video yuklash hozircha o‘chirilgan.</Text>
+        <Text style={styles.youtubeHint}>OAuth kalitlari sozlangach, faqat tayyor CREOVA videosini har safar alohida tasdiqlab PRIVATE holatida yuklash mumkin.</Text>
       </View>
 
       <View style={styles.sectionHeader}>
