@@ -35,6 +35,13 @@ Deno.serve(async (req) => {
       return json({ success: false, error: "Invalid or expired session." }, 401);
     }
 
+    return json({
+      success: false,
+      error: "Long-form Video Studio is temporarily unavailable while its next AI video provider is being connected. No coins were charged and no generation was queued.",
+      providerGenerationStarted: false,
+      coinsCharged: false,
+    }, 503);
+
     const body = await req.json().catch(() => null) as Record<string, unknown> | null;
     const generationId = typeof body?.generationId === "string" ? body.generationId.trim() : "";
     const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
