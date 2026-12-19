@@ -25,6 +25,7 @@ const FEATURE_ROUTES: Record<
   "AI Voice": "/ai-voice",
   "AI Code": "/ai-code",
   "AI Vision": "/ai-vision",
+  "Kontent Studio": "/content-studio",
 };
 
 export default function DashboardScreen() {
