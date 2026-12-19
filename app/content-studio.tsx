@@ -76,6 +76,7 @@ export default function ContentStudioScreen() {
   const selected = items.find((item) => item.id === selectedId) ?? null;
 
   const fillEditor = useCallback((item: ContentItem) => {
+    setSelectedGenerationId(null);
     setSelectedId(item.id);
     setTopic(item.topic);
     setScript(item.script ?? "");
@@ -199,6 +200,7 @@ export default function ContentStudioScreen() {
   }
 
   function newIdea() {
+    setSelectedGenerationId(null);
     setSelectedId(null);
     setTopic("");
     setScript("");
@@ -277,16 +279,29 @@ export default function ContentStudioScreen() {
       return;
     }
     setSaving(true);
+    const tags = tagsText.split(",").map((value) => value.trim()).filter(Boolean).slice(0, 30);
+    const sourceUrls = sourcesText.split(/\r?\n/).map((value) => value.trim()).filter(Boolean).slice(0, 20);
     const { error } = await supabase
       .from("content_items")
-      .update({ status: "awaiting_review", updated_at: new Date().toISOString() })
+      .update({
+        topic: topic.trim(),
+        script,
+        title,
+        description,
+        tags,
+        source_urls: sourceUrls,
+        status: "awaiting_review",
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", selectedId);
     setSaving(false);
     if (error) {
       Alert.alert("CREOVA", "Holatni yangilab bo‘lmadi: " + error.message);
       return;
     }
-    setItems((current) => current.map((item) => item.id === selectedId ? { ...item, status: "awaiting_review" } : item));
+    setItems((current) => current.map((item) => item.id === selectedId ? {
+      ...item, topic: topic.trim(), script, title, description, tags, source_urls: sourceUrls, status: "awaiting_review",
+    } : item));
     Alert.alert("Tayyor", "Loyiha ko‘rib chiqish bosqichiga o‘tdi. YouTube'ga hech narsa yuklanmadi.");
   }
 
