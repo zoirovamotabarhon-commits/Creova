@@ -55,6 +55,7 @@ Deno.serve(async (req) => {
   const metadata = generation.metadata && typeof generation.metadata === "object" ? generation.metadata as Record<string, unknown> : {};
   const bucket = metadata.storageBucket;
   const path = metadata.storagePath;
+  const videoMime = metadata.mimeType === "video/webm" ? "video/webm" : "video/mp4";
   if (bucket !== "videos" || typeof path !== "string" || !path.startsWith(userData.user.id + "/")) {
     return json({ success: false, error: "Completed video is not stored in the expected private CREOVA video bucket" }, 409);
   }
@@ -93,7 +94,7 @@ Deno.serve(async (req) => {
     const accessToken = typeof tokenData.access_token === "string" ? tokenData.access_token : "";
     if (!accessToken) throw new Error("Google access token missing");
 
-    const privacy = item.publish_privacy === "public" || item.publish_privacy === "unlisted" ? item.publish_privacy : "private";
+    const privacy = "private";
     const metadataBody = {
       snippet: {
         title: String(item.title).slice(0, 100),
@@ -108,7 +109,7 @@ Deno.serve(async (req) => {
       headers: {
         Authorization: "Bearer " + accessToken,
         "Content-Type": "application/json; charset=UTF-8",
-        "X-Upload-Content-Type": "video/mp4",
+        "X-Upload-Content-Type": videoMime,
         "X-Upload-Content-Length": String(length),
       },
       body: JSON.stringify(metadataBody),
@@ -122,7 +123,7 @@ Deno.serve(async (req) => {
     if (!media.ok || !media.body) throw new Error("CREOVA video download failed");
     const uploaded = await fetch(uploadUrl, {
       method: "PUT",
-      headers: { "Content-Type": "video/mp4", "Content-Length": String(length) },
+      headers: { "Content-Type": videoMime, "Content-Length": String(length) },
       body: media.body,
     });
     if (!uploaded.ok) {
