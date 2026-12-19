@@ -46,9 +46,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ success: false, error: "Method not allowed" }, 405);
   if (!AI_ENABLED) return json({ success: false, disabled: true, error: "AI ssenariy provayderi egasi tomonidan yoqilmagan. Hozircha hech qanday pullik AI chaqiruvi bajarilmadi." }, 503);
   if (!SUPABASE_URL || !SERVICE_KEY) return json({ success: false, error: "Server configuration unavailable" }, 503);
-  if (PROVIDER !== "openai" && PROVIDER !== "anthropic") return json({ success: false, error: "CONTENT_AI_PROVIDER must be openai or anthropic" }, 503);
+  if (PROVIDER !== "openai" && PROVIDER !== "anthropic" && PROVIDER !== "dual") return json({ success: false, error: "CONTENT_AI_PROVIDER must be openai, anthropic, or dual" }, 503);
   if (PROVIDER === "openai" && (!OPENAI_KEY || !OPENAI_MODEL)) return json({ success: false, error: "OpenAI provider is not configured" }, 503);
-  if (PROVIDER === "anthropic" && (!ANTHROPIC_KEY || !ANTHROPIC_MODEL)) return json({ success: false, error: "Anthropic provider is not configured" }, 503);
+  if ((PROVIDER === "anthropic" || PROVIDER === "dual") && (!ANTHROPIC_KEY || !ANTHROPIC_MODEL)) return json({ success: false, error: "Anthropic provider is not configured" }, 503);\n  if (PROVIDER === "dual" && (!OPENAI_KEY || !OPENAI_MODEL)) return json({ success: false, error: "OpenAI provider is not configured for dual review" }, 503);
 
   const authorization = req.headers.get("Authorization") ?? "";
   if (!authorization.startsWith("Bearer ")) return json({ success: false, error: "Authentication required" }, 401);
@@ -80,7 +80,20 @@ Deno.serve(async (req) => {
   ].join("\n");
 
   try {
-    const raw = PROVIDER === "openai" ? await callOpenAI(prompt) : await callAnthropic(prompt);
+    let raw: string;
+    if (PROVIDER === "dual") {
+      const initialDraft = await callOpenAI(prompt);
+      const reviewPrompt = [
+        "You are the second-stage editor for the Uzbek YouTube Shorts draft below.",
+        "Check internal consistency, remove unsupported claims, preserve [TEKSHIRISH KERAK] markers, improve natural Uzbek Latin, and return ONLY valid JSON with keys title, script, description, tags, factCheckNotes.",
+        "Do not claim to have independently verified the source links.",
+        "Draft to review:",
+        initialDraft,
+      ].join("\\n");
+      raw = await callAnthropic(reviewPrompt);
+    } else {
+      raw = PROVIDER === "openai" ? await callOpenAI(prompt) : await callAnthropic(prompt);
+    }
     const cleaned = raw.trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
     let result: Record<string, unknown>;
     try { result = JSON.parse(cleaned); } catch { return json({ success: false, error: "AI response was not valid JSON; draft was not saved." }, 502); }
