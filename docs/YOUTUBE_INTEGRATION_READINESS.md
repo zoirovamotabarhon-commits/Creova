@@ -26,7 +26,7 @@ Target branch: `main`
 ## Required Supabase Edge Function secrets
 
 - `CONTENT_AI_ENABLED` — must remain `false` until explicit owner approval
-- `CONTENT_AI_PROVIDER` — `openai` or `anthropic`
+- `CONTENT_AI_PROVIDER` — `openai`, `anthropic`, or `dual` (GPT drafts, Claude reviews)
 - `OPENAI_API_KEY` and `OPENAI_CONTENT_MODEL` — only if GPT is explicitly approved
 - `ANTHROPIC_API_KEY` and `ANTHROPIC_CONTENT_MODEL` — only if Claude is explicitly approved
 - `GOOGLE_YOUTUBE_CLIENT_ID`
