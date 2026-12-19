@@ -20,12 +20,12 @@ Target branch: `main`
 - No successful completed video is currently available for an end-to-end upload test.
 - OAuth and upload have not been end-to-end tested.
 - Larger-than-128-MiB uploads and persistent resumable recovery are not implemented.
-- Claude/GPT provider adapters are not activated; no paid LLM or video generation calls have been made.
+- Claude/GPT provider adapter is deployed but disabled by default. No provider key is configured and no paid LLM call has been made.
 - Automatic recurring publishing is not enabled. Every upload remains a per-video user-confirmed action.
 
 ## Required Supabase Edge Function secrets
 
-- `GOOGLE_YOUTUBE_CLIENT_ID`
+- `CONTENT_AI_ENABLED` — must remain `false` until explicit owner approval\n- `CONTENT_AI_PROVIDER` — `openai` or `anthropic`\n- `OPENAI_API_KEY` and `OPENAI_CONTENT_MODEL` — only if GPT is explicitly approved\n- `ANTHROPIC_API_KEY` and `ANTHROPIC_CONTENT_MODEL` — only if Claude is explicitly approved\n- `GOOGLE_YOUTUBE_CLIENT_ID`
 - `GOOGLE_YOUTUBE_CLIENT_SECRET`
 - `GOOGLE_YOUTUBE_REDIRECT_URI` — exact callback URL below
 - `YOUTUBE_TOKEN_ENCRYPTION_KEY` — base64-encoded random 32-byte key
