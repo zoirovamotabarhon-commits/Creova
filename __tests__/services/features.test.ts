@@ -12,6 +12,7 @@ describe("CREOVA dashboard feature catalogue", () => {
       "AI Voice",
       "AI Code",
       "AI Vision",
+      "Kontent Studio",
     ]);
   });
 });
