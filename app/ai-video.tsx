@@ -52,7 +52,7 @@ const ASPECT_RATIOS: {
 }[] = [
   { label: "16:9 · Gorizontal", value: "16:9" },
   { label: "9:16 · Vertikal", value: "9:16" },
-  { label: "1:1 · Kvadrat (sinov)", value: "1:1" },
+  { label: "1:1 · Kvadrat", value: "1:1" },
 ];
 
 function normalizeProgress(value: unknown): number {
@@ -428,8 +428,8 @@ export default function AIVideoScreen() {
               <Pressable
                 key={seconds}
                 accessibilityRole="button"
-                accessibilityState={{ selected, disabled: loading || seconds > 120 }}
-                disabled={loading || seconds > 120}
+                accessibilityState={{ selected, disabled: loading || seconds > 15 }}
+                disabled={loading || seconds > 15}
                 onPress={() => {
                   setDurationSeconds(seconds);
                   setPendingGenerationId(null);
@@ -456,7 +456,7 @@ export default function AIVideoScreen() {
           3–15 soniyalik qisqa videolar mavjud. 15 soniyadan uzun Video Studio videolari yangi AI provayderi ulanmaguncha vaqtincha o‘chiq.
         </Text>
         <Text style={styles.helper}>
-          {durationSeconds > 15 && durationSeconds <= 120 ? "Sinov rejimi: 0 coin. 30 kun ichida loyiha bo‘yicha jami 3 ta urinish limiti bor." : durationSeconds > 120 ? "2 daqiqadan uzun videolar hozircha o‘chiq." : `Narxi: ${getVideoCost(durationSeconds)} coin.`}
+          {durationSeconds > 15 ? "15 soniyadan uzun videolar yangi AI provayderi ulanmaguncha vaqtincha mavjud emas." : `Narxi: ${getVideoCost(durationSeconds)} coin.`}
         </Text>
       </View>
 
