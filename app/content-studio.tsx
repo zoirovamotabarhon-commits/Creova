@@ -74,6 +74,16 @@ export default function ContentStudioScreen() {
   const params = useLocalSearchParams<{ youtube?: string; reason?: string }>();
   const selected = items.find((item) => item.id === selectedId) ?? null;
 
+  const fillEditor = useCallback((item: ContentItem) => {
+    setSelectedId(item.id);
+    setTopic(item.topic);
+    setScript(item.script ?? "");
+    setTitle(item.title ?? "");
+    setDescription(item.description ?? "");
+    setTagsText((item.tags ?? []).join(", "));
+    setSourcesText((item.source_urls ?? []).join("\n"));
+  }, []);
+
   const loadItems = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase
@@ -98,24 +108,9 @@ export default function ContentStudioScreen() {
       .order("created_at", { ascending: false })
       .limit(10);
     setCompletedVideos((videoRows ?? []) as VideoGeneration[]);
-    if (selectedId && rows.some((item) => item.id === selectedId)) {
-      // Keep the current selection.
-    } else if (rows[0]) {
-      setSelectedId(rows[0].id);
-      fillEditor(rows[0]);
-    }
+    if (rows[0]) fillEditor(rows[0]);
     setLoading(false);
-  }, [selectedId]);
-
-  function fillEditor(item: ContentItem) {
-    setSelectedId(item.id);
-    setTopic(item.topic);
-    setScript(item.script ?? "");
-    setTitle(item.title ?? "");
-    setDescription(item.description ?? "");
-    setTagsText((item.tags ?? []).join(", "));
-    setSourcesText((item.source_urls ?? []).join("\n"));
-  }
+  }, [fillEditor]);
 
   useEffect(() => {
     void loadItems();
