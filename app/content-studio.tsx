@@ -115,6 +115,7 @@ export default function ContentStudioScreen() {
   }, [fillEditor]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadItems();
   }, [loadItems]);
 
@@ -127,6 +128,7 @@ export default function ContentStudioScreen() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadYoutubeStatus();
     if (params.youtube === "connected") {
       Alert.alert("YouTube ulandi", "YouTube hisobingiz CREOVA'ga ulandi.");
@@ -454,7 +456,7 @@ export default function ContentStudioScreen() {
             </Pressable>
             {youtubeConnected && selected?.status === "awaiting_review" ? (
               <View style={styles.uploadPanel}>
-                <Text style={styles.label}>CREOVA'dagi tayyor videoni tanlang</Text>
+                <Text style={styles.label}>CREOVA&#39;dagi tayyor videoni tanlang</Text>
                 {completedVideos.map((video) => (
                   <Pressable key={video.id} style={[styles.videoChoice, selectedGenerationId === video.id && styles.videoChoiceActive]} onPress={() => setSelectedGenerationId(video.id)}>
                     <Text style={styles.videoChoiceText}>{video.prompt?.slice(0, 70) || "CREOVA video"} · {new Date(video.created_at).toLocaleDateString()}</Text>
