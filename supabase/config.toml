@@ -56,3 +56,6 @@ verify_jwt = true
 
 [functions.video-studio-worker]
 verify_jwt = false
+
+[functions.content-research]
+verify_jwt = true
