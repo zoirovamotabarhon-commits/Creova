@@ -1,5 +1,16 @@
 # CREOVA Autonomous Content System
 
+## Implementation progress — 2026-12-19
+
+- Added the authenticated Content Studio UI and the RLS-protected `content_items` table.
+- Added RSS topic discovery from BBC World, DW, and Al Jazeera. The endpoint compares candidate headlines against up to 100 saved content topics and flags likely duplicates. This is a duplicate-risk heuristic, not fact verification.
+- Added a disabled-by-default `content-ai-draft` adapter supporting OpenAI and Anthropic/Claude. It requires an explicit server-side feature flag, provider selection, model name, and provider secret. No provider key or feature flag has been enabled.
+- Added YouTube OAuth start/callback/status/disconnect and owner-confirmed upload functions. OAuth token storage is service-role-only and encrypted. Upload is private-only and capped at 128 MiB.
+- Chat remains out of scope and was not modified.
+- YouTube connection is not active until the owner configures Google OAuth secrets. No video upload has been tested.
+- No automatic recurring scheduler is active. No paid AI call, coin debit, or public upload has occurred.
+
+
 Status: architecture baseline; implementation not yet enabled.
 Date: 2026-12-19
 Target branch: main
