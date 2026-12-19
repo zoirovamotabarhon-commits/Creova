@@ -41,6 +41,20 @@ function tag(block: string, name: string): string {
   return decodeXml(block.match(expression)?.[1] ?? "");
 }
 
+function normalizeTitle(value: string): Set<string> {
+  const stopWords = new Set(["the", "and", "for", "with", "from", "this", "that", "what", "how", "why", "about"]);
+  return new Set(value.toLowerCase().normalize("NFKC").replace(/[^\\p{L}\\p{N}]+/gu, " ")
+    .split(/\\s+/).filter((word) => word.length > 2 && !stopWords.has(word)));
+}
+
+function titleSimilarity(left: string, right: string): number {
+  const a = normalizeTitle(left);
+  const b = normalizeTitle(right);
+  if (!a.size || !b.size) return 0;
+  const intersection = [...a].filter((word) => b.has(word)).length;
+  return intersection / new Set([...a, ...b]).size;
+}
+
 async function readFeed(feed: { name: string; url: string }) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 9000);
@@ -93,13 +107,23 @@ Deno.serve(async (req: Request) => {
     if (error || !data.user) return json({ success: false, error: "Invalid session" }, 401);
 
     const results = await Promise.all(FEEDS.map(readFeed));
+    const { data: existingItems } = await client.from("content_items")
+      .select("topic")
+      .eq("user_id", data.user.id)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    const existingTopics = (existingItems ?? []).map((item: { topic: string }) => item.topic);
     const articles = results.flatMap((result) => result.items)
       .sort((a, b) => {
         const aTime = Date.parse(a.publishedAt) || 0;
         const bTime = Date.parse(b.publishedAt) || 0;
         return bTime - aTime;
       })
-      .slice(0, 30);
+      .slice(0, 30)
+      .map((article) => ({
+        ...article,
+        duplicateRisk: existingTopics.some((topic: string) => titleSimilarity(article.title, topic) >= 0.65),
+      }));
 
     return json({
       success: true,
