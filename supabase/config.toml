@@ -59,3 +59,15 @@ verify_jwt = false
 
 [functions.content-research]
 verify_jwt = true
+
+[functions.youtube-oauth-start]
+verify_jwt = true
+
+[functions.youtube-oauth-callback]
+verify_jwt = false
+
+[functions.youtube-connection-status]
+verify_jwt = true
+
+[functions.youtube-disconnect]
+verify_jwt = true
