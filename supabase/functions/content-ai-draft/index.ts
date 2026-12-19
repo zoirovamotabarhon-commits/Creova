@@ -48,7 +48,8 @@ Deno.serve(async (req) => {
   if (!SUPABASE_URL || !SERVICE_KEY) return json({ success: false, error: "Server configuration unavailable" }, 503);
   if (PROVIDER !== "openai" && PROVIDER !== "anthropic" && PROVIDER !== "dual") return json({ success: false, error: "CONTENT_AI_PROVIDER must be openai, anthropic, or dual" }, 503);
   if (PROVIDER === "openai" && (!OPENAI_KEY || !OPENAI_MODEL)) return json({ success: false, error: "OpenAI provider is not configured" }, 503);
-  if ((PROVIDER === "anthropic" || PROVIDER === "dual") && (!ANTHROPIC_KEY || !ANTHROPIC_MODEL)) return json({ success: false, error: "Anthropic provider is not configured" }, 503);\n  if (PROVIDER === "dual" && (!OPENAI_KEY || !OPENAI_MODEL)) return json({ success: false, error: "OpenAI provider is not configured for dual review" }, 503);
+  if ((PROVIDER === "anthropic" || PROVIDER === "dual") && (!ANTHROPIC_KEY || !ANTHROPIC_MODEL)) return json({ success: false, error: "Anthropic provider is not configured" }, 503);
+  if (PROVIDER === "dual" && (!OPENAI_KEY || !OPENAI_MODEL)) return json({ success: false, error: "OpenAI provider is not configured for dual review" }, 503);
 
   const authorization = req.headers.get("Authorization") ?? "";
   if (!authorization.startsWith("Bearer ")) return json({ success: false, error: "Authentication required" }, 401);
@@ -89,7 +90,7 @@ Deno.serve(async (req) => {
         "Do not claim to have independently verified the source links.",
         "Draft to review:",
         initialDraft,
-      ].join("\\n");
+      ].join("\n");
       raw = await callAnthropic(reviewPrompt);
     } else {
       raw = PROVIDER === "openai" ? await callOpenAI(prompt) : await callAnthropic(prompt);
