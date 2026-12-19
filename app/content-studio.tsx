@@ -66,7 +66,7 @@ export default function ContentStudioScreen() {
   const [saving, setSaving] = useState(false);
   const [researching, setResearching] = useState(false);
   const [aiDrafting, setAiDrafting] = useState(false);
-  const [researchArticles, setResearchArticles] = useState<{ source: string; title: string; link: string; publishedAt: string; summary: string }[]>([]);
+  const [researchArticles, setResearchArticles] = useState<{ source: string; title: string; link: string; publishedAt: string; summary: string; duplicateRisk?: boolean }[]>([]);
   const [youtubeConnected, setYoutubeConnected] = useState(false);
   const [youtubeChannel, setYoutubeChannel] = useState<string | null>(null);
   const [youtubeLoading, setYoutubeLoading] = useState(false);
@@ -389,6 +389,7 @@ export default function ContentStudioScreen() {
             <Pressable key={article.link + index} style={styles.researchItem} onPress={() => { newIdea(); setTopic(article.title); setSourcesText(article.link); }}>
               <Text style={styles.researchSource}>{article.source}</Text>
               <Text style={styles.researchTitle}>{article.title}</Text>
+              {article.duplicateRisk ? <Text style={styles.duplicateWarning}>Oldingi g‘oyalarga o‘xshash — takrorlanishini tekshiring</Text> : null}
               <Text style={styles.researchAction}>Shu mavzuda loyiha ochish →</Text>
             </Pressable>
           ))}
@@ -490,6 +491,7 @@ const styles = StyleSheet.create({
   researchSource: { color: "#34D399", fontSize: 11, fontWeight: "800", marginBottom: 4 },
   researchTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
   researchAction: { color: "#93C5FD", fontSize: 12, marginTop: 7 },
+  duplicateWarning: { color: "#FBBF24", fontSize: 11, marginTop: 6 },
   itemChip: { width: 190, backgroundColor: "#1E293B", borderColor: "#334155", borderWidth: 1, borderRadius: 10, padding: 12, marginRight: 9 },
   itemChipActive: { borderColor: "#34D399" },
   itemChipTitle: { color: "#FFFFFF", fontWeight: "700" },
