@@ -68,7 +68,8 @@ export default function ContentStudioScreen() {
   const [researchArticles, setResearchArticles] = useState<{ source: string; title: string; link: string; publishedAt: string; summary: string }[]>([]);
   const [youtubeConnected, setYoutubeConnected] = useState(false);
   const [youtubeChannel, setYoutubeChannel] = useState<string | null>(null);
-  const [youtubeLoading, setYoutubeLoading] = useState(false);\n  const [completedVideos, setCompletedVideos] = useState<VideoGeneration[]>([]);\n  const [selectedGenerationId, setSelectedGenerationId] = useState<string | null>(null);
+  const [youtubeLoading, setYoutubeLoading] = useState(false);\n  const [completedVideos, setCompletedVideos] = useState<VideoGeneration[]>([]);
+  const [selectedGenerationId, setSelectedGenerationId] = useState<string | null>(null);
   const params = useLocalSearchParams<{ youtube?: string; reason?: string }>();\n  const selected = items.find((item) => item.id === selectedId) ?? null;
 
   const loadItems = useCallback(async () => {
