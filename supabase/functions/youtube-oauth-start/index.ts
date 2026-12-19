@@ -3,7 +3,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ?? "";
-const CLIENT_ID = Deno.env.get("GOOGLE_YOUTUBE_CLIENT_ID") ?? "";\nconst CLIENT_SECRET = Deno.env.get("GOOGLE_YOUTUBE_CLIENT_SECRET") ?? "";\nconst ENCRYPTION_KEY = Deno.env.get("YOUTUBE_TOKEN_ENCRYPTION_KEY") ?? "";
+const CLIENT_ID = Deno.env.get("GOOGLE_YOUTUBE_CLIENT_ID") ?? "";
+const CLIENT_SECRET = Deno.env.get("GOOGLE_YOUTUBE_CLIENT_SECRET") ?? "";
+const ENCRYPTION_KEY = Deno.env.get("YOUTUBE_TOKEN_ENCRYPTION_KEY") ?? "";
 const REDIRECT_URI = Deno.env.get("GOOGLE_YOUTUBE_REDIRECT_URI") ?? "";
 
 const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Content-Type": "application/json" };
@@ -15,7 +17,14 @@ Deno.serve(async (req) => {
   if (!SUPABASE_URL || !KEY || !CLIENT_ID || !CLIENT_SECRET || !REDIRECT_URI || !ENCRYPTION_KEY) {
     return json({ success: false, error: "YouTube OAuth hali sozlanmagan. Google OAuth secrets talab qilinadi." }, 503);
   }
-  try {\n    if (Uint8Array.from(atob(ENCRYPTION_KEY), (value) => value.charCodeAt(0)).length !== 32) {\n      return json({ success: false, error: "YouTube encryption key must be base64-encoded 32 bytes." }, 503);\n    }\n  } catch {\n    return json({ success: false, error: "YouTube encryption key is invalid." }, 503);\n  }\n  const auth = req.headers.get("Authorization") ?? "";
+  try {
+    if (Uint8Array.from(atob(ENCRYPTION_KEY), (value) => value.charCodeAt(0)).length !== 32) {
+      return json({ success: false, error: "YouTube encryption key must be base64-encoded 32 bytes." }, 503);
+    }
+  } catch {
+    return json({ success: false, error: "YouTube encryption key is invalid." }, 503);
+  }
+  const auth = req.headers.get("Authorization") ?? "";
   if (!auth.startsWith("Bearer ")) return json({ success: false, error: "Authentication required" }, 401);
   const db = createClient(SUPABASE_URL, KEY, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: userData, error: userError } = await db.auth.getUser(auth.slice(7));
