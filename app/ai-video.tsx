@@ -296,14 +296,6 @@ export default function AIVideoScreen() {
       }
     }
 
-    if (aspectRatio === "1:1" && durationSeconds <= 15) {
-      Alert.alert(
-        "1:1 format sinov rejimida",
-        "1:1 kvadrat format Hugging Face Video Studio’da 1 daqiqalik yoki uzunroq videolar uchun ishlaydi. 3–15 soniyalik qisqa video rejimi hozircha 16:9 va 9:16 formatlarni qo‘llaydi.",
-      );
-      return;
-    }
-
     if (!cleanPrompt) {
       Alert.alert("CREOVA", "Video uchun prompt kiriting.");
       return;
@@ -461,7 +453,7 @@ export default function AIVideoScreen() {
           })}
         </View>
         <Text style={styles.helper}>
-          Sinov rejimida 1–2 daqiqalik videolar Hugging Face orqali 3–8 soniyalik kliplarga bo‘linadi. 3–15 daqiqalik rejim ishlab chiqarish faollashtirilganda ochiladi.
+          3–15 soniyalik qisqa videolar mavjud. 15 soniyadan uzun Video Studio videolari yangi AI provayderi ulanmaguncha vaqtincha o‘chiq.
         </Text>
         <Text style={styles.helper}>
           {durationSeconds > 15 && durationSeconds <= 120 ? "Sinov rejimi: 0 coin. 30 kun ichida loyiha bo‘yicha jami 3 ta urinish limiti bor." : durationSeconds > 120 ? "2 daqiqadan uzun videolar hozircha o‘chiq." : `Narxi: ${getVideoCost(durationSeconds)} coin.`}
@@ -503,7 +495,7 @@ export default function AIVideoScreen() {
         })}
         {aspectRatio === "1:1" && (
           <Text style={styles.helper}>
-            1:1 kvadrat format 1–2 daqiqalik Hugging Face Video Studio sinovida qo‘llanadi.
+            Kvadrat format tanlovi yakuniy MP4 montajida saqlanadi.
           </Text>
         )}
       </View>
@@ -683,7 +675,7 @@ export default function AIVideoScreen() {
         accessibilityRole="button"
         style={[styles.generateButton, loading && styles.buttonDisabled]}
         onPress={() => void handleGenerate()}
-        disabled={loading || durationSeconds > 120}
+        disabled={loading || durationSeconds > 15}
       >
         {loading ? (
           <ActivityIndicator color="#FFFFFF" />
@@ -771,7 +763,7 @@ export default function AIVideoScreen() {
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>Hozirgi integratsiya chegarasi</Text>
         <Text style={styles.noticeText}>
-          Hozircha 1–2 daqiqalik video sinovi 0 coin bilan ishlaydi; 30 kun ichida loyiha bo‘yicha jami 3 ta urinish bor. Sinov MP4 hozircha ovozsiz: ovoz/musiqa, avtomatik nutqni matnga aylantirish va tarjima alohida API ruxsatisiz o‘chiq. Hugging Face Wan 2.2 video kliplarini yaratadi, Render esa MP4, qo‘lda berilgan SRT subtitr va CREOVA watermarkni birlashtiradi. 3–15 daqiqalik pullik rejim alohida ruxsatgacha o‘chiq.
+          15 soniyadan uzun AI video yaratish vaqtincha o‘chiq: eski tashqi provayder olib tashlandi va yangi provayder ulanmagan. Qisqa video rejimi alohida ishlaydi. Render xizmati tayyor kliplarni MP4 ga birlashtirish, SRT subtitr va CREOVA watermark qo‘shish vazifasini bajaradi; u AI klip yaratmaydi.
         </Text>
       </View>
 
