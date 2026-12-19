@@ -222,6 +222,10 @@ function AppNavigator() {
         name="general-assistant"
       />
 
+      <Stack.Screen
+        name="content-studio"
+      />
+
     </Stack>
   );
 }
