@@ -60,6 +60,10 @@ export default function ContentStudioScreen() {
   const [saving, setSaving] = useState(false);
   const [researching, setResearching] = useState(false);
   const [researchArticles, setResearchArticles] = useState<{ source: string; title: string; link: string; publishedAt: string; summary: string }[]>([]);
+  const [youtubeConnected, setYoutubeConnected] = useState(false);
+  const [youtubeChannel, setYoutubeChannel] = useState<string | null>(null);
+  const [youtubeLoading, setYoutubeLoading] = useState(false);
+  const params = useLocalSearchParams<{ youtube?: string; reason?: string }>();
 
   const loadItems = useCallback(async () => {
     setLoading(true);
@@ -99,6 +103,53 @@ export default function ContentStudioScreen() {
   useEffect(() => {
     void loadItems();
   }, [loadItems]);
+
+  const loadYoutubeStatus = useCallback(async () => {
+    const { data, error } = await supabase.functions.invoke("youtube-connection-status", { body: {} });
+    if (!error && data?.success) {
+      setYoutubeConnected(Boolean(data.connected));
+      setYoutubeChannel(data.connection?.channelTitle ?? null);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadYoutubeStatus();
+    if (params.youtube === "connected") {
+      Alert.alert("YouTube ulandi", "YouTube hisobingiz CREOVA'ga ulandi.");
+    } else if (params.youtube === "error") {
+      Alert.alert("YouTube ulanishi", "Ulanish yakunlanmadi. Google OAuth sozlamalarini tekshiring.");
+    }
+  }, [loadYoutubeStatus, params.youtube, params.reason]);
+
+  async function connectYoutube() {
+    setYoutubeLoading(true);
+    const { data, error } = await supabase.functions.invoke("youtube-oauth-start", { body: {} });
+    setYoutubeLoading(false);
+    if (error || !data?.success || !data.authorizationUrl) {
+      Alert.alert("YouTube", error?.message ?? data?.error ?? "Ulanishni boshlash imkoni bo‘lmadi.");
+      return;
+    }
+    try {
+      await Linking.openURL(data.authorizationUrl);
+    } catch {
+      Alert.alert("YouTube", "Google avtorizatsiya sahifasini ochib bo‘lmadi.");
+    }
+  }
+
+  async function disconnectYoutube() {
+    Alert.alert("YouTube ulanishini uzish", "CREOVA saqlagan YouTube tokenini bekor qilasizmi?", [
+      { text: "Bekor qilish", style: "cancel" },
+      { text: "Ulanishni uzish", style: "destructive", onPress: async () => {
+        const { data, error } = await supabase.functions.invoke("youtube-disconnect", { body: {} });
+        if (error || !data?.success) {
+          Alert.alert("YouTube", error?.message ?? data?.error ?? "Ulanishni uzib bo‘lmadi.");
+          return;
+        }
+        setYoutubeConnected(false);
+        setYoutubeChannel(null);
+      } },
+    ]);
+  }
 
   async function findTopics() {
     setResearching(true);
@@ -234,6 +285,23 @@ export default function ContentStudioScreen() {
         <Text style={styles.noticeText}>Hozircha bu bo‘lim g‘oya va ssenariylarni saqlaydi. Pullik AI chaqiruvi, coin sarfi va YouTube yuklashi yoqilmagan.</Text>
       </View>
 
+      <View style={styles.youtubeCard}>
+        <Text style={styles.noticeTitle}>YouTube hisobingiz</Text>
+        <Text style={styles.noticeText}>
+          {youtubeConnected ? (youtubeChannel ? "Ulangan kanal: " + youtubeChannel : "YouTube hisobi ulangan.") : "Hozircha YouTube hisobi ulanmagan."}
+        </Text>
+        {youtubeConnected ? (
+          <Pressable style={styles.youtubeButton} onPress={disconnectYoutube} disabled={youtubeLoading}>
+            <Text style={styles.youtubeButtonText}>Ulanishni uzish</Text>
+          </Pressable>
+        ) : (
+          <Pressable style={styles.youtubeButton} onPress={connectYoutube} disabled={youtubeLoading}>
+            <Text style={styles.youtubeButtonText}>{youtubeLoading ? "Tekshirilmoqda..." : "YouTube hisobini ulash"}</Text>
+          </Pressable>
+        )}
+        <Text style={styles.youtubeHint}>Ulash funksiyasi tayyor. Google OAuth kalitlari kiritilmaguncha ulanish ishlamaydi. Video yuklash hozircha o‘chirilgan.</Text>
+      </View>
+
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Loyihalar</Text>
         <Pressable style={styles.smallButton} onPress={newIdea}><Text style={styles.smallButtonText}>+ Yangi g‘oya</Text></Pressable>
@@ -311,6 +379,10 @@ const styles = StyleSheet.create({
   notice: { backgroundColor: "#172554", borderColor: "#1D4ED8", borderWidth: 1, borderRadius: 12, padding: 14, marginBottom: 22 },
   noticeTitle: { color: "#BFDBFE", fontWeight: "800", marginBottom: 5 },
   noticeText: { color: "#DBEAFE", fontSize: 13, lineHeight: 19 },
+  youtubeCard: { backgroundColor: "#1E293B", borderColor: "#334155", borderWidth: 1, borderRadius: 12, padding: 14, marginBottom: 22 },
+  youtubeButton: { backgroundColor: "#1D4ED8", borderRadius: 9, padding: 12, alignItems: "center", marginTop: 12 },
+  youtubeButtonText: { color: "#FFFFFF", fontWeight: "800" },
+  youtubeHint: { color: "#94A3B8", fontSize: 12, lineHeight: 17, marginTop: 9 },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   sectionTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   smallButton: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 9, backgroundColor: "#064E3B" },
