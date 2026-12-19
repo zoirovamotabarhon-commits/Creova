@@ -225,6 +225,22 @@ export default function ContentStudioScreen() {
         <Text style={styles.sectionTitle}>Loyihalar</Text>
         <Pressable style={styles.smallButton} onPress={newIdea}><Text style={styles.smallButtonText}>+ Yangi g‘oya</Text></Pressable>
       </View>
+      <Pressable style={styles.secondaryButton} onPress={findTopics} disabled={researching}>
+        <Text style={styles.secondaryButtonText}>{researching ? "Bepul manbalar tekshirilmoqda..." : "Bepul manbalardan mavzu topish"}</Text>
+      </Pressable>
+      {researchArticles.length > 0 ? (
+        <View style={styles.researchList}>
+          <Text style={styles.sectionTitle}>Mavzu nomzodlari</Text>
+          {researchArticles.map((article, index) => (
+            <Pressable key={article.link + index} style={styles.researchItem} onPress={() => { newIdea(); setTopic(article.title); setSourcesText(article.link); }}>
+              <Text style={styles.researchSource}>{article.source}</Text>
+              <Text style={styles.researchTitle}>{article.title}</Text>
+              <Text style={styles.researchAction}>Shu mavzuda loyiha ochish →</Text>
+            </Pressable>
+          ))}
+          <Text style={styles.footer}>Bu dastlabki RSS signallari, tasdiqlangan faktlar emas. Muhim ma’lumotlarni ssenariyga kiritishdan oldin kamida ikki mustaqil manbadan tekshiring.</Text>
+        </View>
+      ) : null}
 
       {loading ? <ActivityIndicator color="#34D399" /> : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.itemsRow}>
@@ -286,7 +302,12 @@ const styles = StyleSheet.create({
   sectionTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   smallButton: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 9, backgroundColor: "#064E3B" },
   smallButtonText: { color: "#A7F3D0", fontWeight: "700" },
-  itemsRow: { flexGrow: 0, marginBottom: 16 },\n  researchList: { marginTop: 14, marginBottom: 16, gap: 9 },\n  researchItem: { backgroundColor: "#1E293B", borderColor: "#334155", borderWidth: 1, borderRadius: 10, padding: 12 },\n  researchSource: { color: "#34D399", fontSize: 11, fontWeight: "800", marginBottom: 4 },\n  researchTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },\n  researchAction: { color: "#93C5FD", fontSize: 12, marginTop: 7 },
+  itemsRow: { flexGrow: 0, marginBottom: 16 },
+  researchList: { marginTop: 14, marginBottom: 16, gap: 9 },
+  researchItem: { backgroundColor: "#1E293B", borderColor: "#334155", borderWidth: 1, borderRadius: 10, padding: 12 },
+  researchSource: { color: "#34D399", fontSize: 11, fontWeight: "800", marginBottom: 4 },
+  researchTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },
+  researchAction: { color: "#93C5FD", fontSize: 12, marginTop: 7 },\n  researchList: { marginTop: 14, marginBottom: 16, gap: 9 },\n  researchItem: { backgroundColor: "#1E293B", borderColor: "#334155", borderWidth: 1, borderRadius: 10, padding: 12 },\n  researchSource: { color: "#34D399", fontSize: 11, fontWeight: "800", marginBottom: 4 },\n  researchTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },\n  researchAction: { color: "#93C5FD", fontSize: 12, marginTop: 7 },
   itemChip: { width: 190, backgroundColor: "#1E293B", borderColor: "#334155", borderWidth: 1, borderRadius: 10, padding: 12, marginRight: 9 },
   itemChipActive: { borderColor: "#34D399" },
   itemChipTitle: { color: "#FFFFFF", fontWeight: "700" },
