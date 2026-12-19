@@ -37,14 +37,14 @@ function decodeXml(value: string): string {
 }
 
 function tag(block: string, name: string): string {
-  const expression = new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i");
+  const expression = new RegExp("<" + name + "(?:\s[^>]*)?>([\s\\S]*?)</" + name + ">", "i");
   return decodeXml(block.match(expression)?.[1] ?? "");
 }
 
 function normalizeTitle(value: string): Set<string> {
   const stopWords = new Set(["the", "and", "for", "with", "from", "this", "that", "what", "how", "why", "about"]);
-  return new Set(value.toLowerCase().normalize("NFKC").replace(/[^\\p{L}\\p{N}]+/gu, " ")
-    .split(/\\s+/).filter((word) => word.length > 2 && !stopWords.has(word)));
+  return new Set(value.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ")
+    .split(/\s+/).filter((word) => word.length > 2 && !stopWords.has(word)));
 }
 
 function titleSimilarity(left: string, right: string): number {
