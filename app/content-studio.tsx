@@ -56,7 +56,7 @@ export default function ContentStudioScreen() {
   const [tagsText, setTagsText] = useState("");
   const [sourcesText, setSourcesText] = useState("");
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);\n  const [researching, setResearching] = useState(false);\n  const [researchArticles, setResearchArticles] = useState<{ source: string; title: string; link: string; publishedAt: string; summary: string }[]>([]);
 
   const selected = items.find((item) => item.id === selectedId) ?? null;
 
@@ -99,7 +99,7 @@ export default function ContentStudioScreen() {
     void loadItems();
   }, [loadItems]);
 
-  async function createIdea() {
+  async function findTopics() {\n    setResearching(true);\n    const { data, error } = await supabase.functions.invoke("content-research", { body: {} });\n    setResearching(false);\n    if (error || !data?.success) {\n      Alert.alert("Mavzu qidirish", error?.message ?? data?.error ?? "Manbalarni yuklab bo‘lmadi.");\n      return;\n    }\n    setResearchArticles(data.articles ?? []);\n    if (!data.articles?.length) Alert.alert("Natija yo‘q", "RSS manbalaridan hozircha maqola olinmadi.");\n  }\n\n  async function createIdea() {
     const cleanTopic = topic.trim();
     if (selectedId || cleanTopic.length < 3) {
       Alert.alert("Mavzu kiriting", "Yangi g‘oya yaratish uchun kamida 3 ta belgi kiriting. Avval yangi g‘oya tugmasini bosing.");
@@ -108,7 +108,7 @@ export default function ContentStudioScreen() {
     setSaving(true);
     const { data, error } = await supabase
       .from("content_items")
-      .insert({ topic: cleanTopic, channel_name: "TURFA OLAM", status: "idea" })
+      .insert({ topic: cleanTopic, channel_name: "TURFA OLAM", status: "idea", source_urls: sourcesText.split(/\\r?\\n/).map((value) => value.trim()).filter(Boolean).slice(0, 20) })
       .select("id,topic,status,script,title,description,tags,source_urls,publish_privacy,created_at")
       .single();
     setSaving(false);
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   smallButton: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 9, backgroundColor: "#064E3B" },
   smallButtonText: { color: "#A7F3D0", fontWeight: "700" },
-  itemsRow: { flexGrow: 0, marginBottom: 16 },
+  itemsRow: { flexGrow: 0, marginBottom: 16 },\n  researchList: { marginTop: 14, marginBottom: 16, gap: 9 },\n  researchItem: { backgroundColor: "#1E293B", borderColor: "#334155", borderWidth: 1, borderRadius: 10, padding: 12 },\n  researchSource: { color: "#34D399", fontSize: 11, fontWeight: "800", marginBottom: 4 },\n  researchTitle: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" },\n  researchAction: { color: "#93C5FD", fontSize: 12, marginTop: 7 },
   itemChip: { width: 190, backgroundColor: "#1E293B", borderColor: "#334155", borderWidth: 1, borderRadius: 10, padding: 12, marginRight: 9 },
   itemChipActive: { borderColor: "#34D399" },
   itemChipTitle: { color: "#FFFFFF", fontWeight: "700" },
