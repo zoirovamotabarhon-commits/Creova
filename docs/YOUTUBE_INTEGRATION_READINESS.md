@@ -25,7 +25,11 @@ Target branch: `main`
 
 ## Required Supabase Edge Function secrets
 
-- `CONTENT_AI_ENABLED` — must remain `false` until explicit owner approval\n- `CONTENT_AI_PROVIDER` — `openai` or `anthropic`\n- `OPENAI_API_KEY` and `OPENAI_CONTENT_MODEL` — only if GPT is explicitly approved\n- `ANTHROPIC_API_KEY` and `ANTHROPIC_CONTENT_MODEL` — only if Claude is explicitly approved\n- `GOOGLE_YOUTUBE_CLIENT_ID`
+- `CONTENT_AI_ENABLED` — must remain `false` until explicit owner approval
+- `CONTENT_AI_PROVIDER` — `openai` or `anthropic`
+- `OPENAI_API_KEY` and `OPENAI_CONTENT_MODEL` — only if GPT is explicitly approved
+- `ANTHROPIC_API_KEY` and `ANTHROPIC_CONTENT_MODEL` — only if Claude is explicitly approved
+- `GOOGLE_YOUTUBE_CLIENT_ID`
 - `GOOGLE_YOUTUBE_CLIENT_SECRET`
 - `GOOGLE_YOUTUBE_REDIRECT_URI` — exact callback URL below
 - `YOUTUBE_TOKEN_ENCRYPTION_KEY` — base64-encoded random 32-byte key
