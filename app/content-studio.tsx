@@ -23,7 +23,7 @@ type ContentStatus =
   | "rejected"
   | "failed";
 
-type ContentItem = {
+type VideoGeneration = { id: string; prompt: string; created_at: string };\n\ntype ContentItem = {
   id: string;
   topic: string;
   status: ContentStatus;
@@ -62,8 +62,8 @@ export default function ContentStudioScreen() {
   const [researchArticles, setResearchArticles] = useState<{ source: string; title: string; link: string; publishedAt: string; summary: string }[]>([]);
   const [youtubeConnected, setYoutubeConnected] = useState(false);
   const [youtubeChannel, setYoutubeChannel] = useState<string | null>(null);
-  const [youtubeLoading, setYoutubeLoading] = useState(false);
-  const params = useLocalSearchParams<{ youtube?: string; reason?: string }>();
+  const [youtubeLoading, setYoutubeLoading] = useState(false);\n  const [completedVideos, setCompletedVideos] = useState<VideoGeneration[]>([]);\n  const [selectedGenerationId, setSelectedGenerationId] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ youtube?: string; reason?: string }>();\n  const selected = items.find((item) => item.id === selectedId) ?? null;
 
   const loadItems = useCallback(async () => {
     setLoading(true);
@@ -81,6 +81,14 @@ export default function ContentStudioScreen() {
 
     const rows = (data ?? []) as ContentItem[];
     setItems(rows);
+    const { data: videoRows } = await supabase
+      .from("generation_history")
+      .select("id,prompt,created_at")
+      .eq("type", "video")
+      .eq("status", "completed")
+      .order("created_at", { ascending: false })
+      .limit(10);
+    setCompletedVideos((videoRows ?? []) as VideoGeneration[]);
     if (selectedId && rows.some((item) => item.id === selectedId)) {
       // Keep the current selection.
     } else if (rows[0]) {
@@ -251,6 +259,40 @@ export default function ContentStudioScreen() {
     Alert.alert("Tayyor", "Loyiha ko‘rib chiqish bosqichiga o‘tdi. YouTube'ga hech narsa yuklanmadi.");
   }
 
+  async function requestYoutubeUpload() {
+    if (!selectedId || !selectedGenerationId || !selected || !youtubeConnected) {
+      Alert.alert("YouTube", "Kontent loyihasi, tayyor video va ulangan kanal kerak.");
+      return;
+    }
+    if (!["awaiting_review", "ready_to_publish"].includes(selected.status)) {
+      Alert.alert("YouTube", "Avval loyihani ko‘rib chiqish bosqichiga yuboring.");
+      return;
+    }
+    Alert.alert(
+      "YouTube'ga yuklashni tasdiqlang",
+      "Tanlangan video YouTube kanaliga PRIVATE (faqat siz ko‘rasiz) holatida yuklanadi. CREOVA coin sarflamaydi. Davom etasizmi?",
+      [
+        { text: "Bekor qilish", style: "cancel" },
+        { text: "Yuklash", style: "default", onPress: async () => {
+          setSaving(true);
+          const { data, error } = await supabase.functions.invoke("youtube-upload", {
+            body: { contentItemId: selectedId, generationId: selectedGenerationId, confirmed: true },
+          });
+          setSaving(false);
+          if (error || !data?.success) {
+            if (data?.status === "upload_unknown") {
+              setItems((current) => current.map((item) => item.id === selectedId ? { ...item, status: "upload_unknown" } : item));
+            }
+            Alert.alert("YouTube yuklash", error?.message ?? data?.error ?? "Yuklash amalga oshmadi.");
+            return;
+          }
+          setItems((current) => current.map((item) => item.id === selectedId ? { ...item, status: "uploaded" } : item));
+          Alert.alert("Yuklandi", "Video YouTube'ga joylandi: " + data.url);
+        } },
+      ],
+    );
+  }
+
   async function deleteIdea() {
     if (!selectedId) return;
     Alert.alert("G‘oyani o‘chirish", "Ushbu kontent loyihasini o‘chirasizmi?", [
@@ -360,6 +402,22 @@ export default function ContentStudioScreen() {
             <Pressable style={styles.secondaryButton} onPress={markForReview} disabled={saving}>
               <Text style={styles.secondaryButtonText}>Ko‘rib chiqishga yuborish</Text>
             </Pressable>
+            {youtubeConnected && selected?.status === "awaiting_review" ? (
+              <View style={styles.uploadPanel}>
+                <Text style={styles.label}>CREOVA'dagi tayyor videoni tanlang</Text>
+                {completedVideos.map((video) => (
+                  <Pressable key={video.id} style={[styles.videoChoice, selectedGenerationId === video.id && styles.videoChoiceActive]} onPress={() => setSelectedGenerationId(video.id)}>
+                    <Text style={styles.videoChoiceText}>{video.prompt?.slice(0, 70) || "CREOVA video"} · {new Date(video.created_at).toLocaleDateString()}</Text>
+                    <Text style={styles.videoChoiceMeta}>{selectedGenerationId === video.id ? "Tanlandi" : "Tanlash"}</Text>
+                  </Pressable>
+                ))}
+                {completedVideos.length === 0 ? <Text style={styles.empty}>Hozircha yuklash mumkin bo‘lgan tayyor video topilmadi.</Text> : null}
+                <Text style={styles.youtubeHint}>Maxfiylik: PRIVATE. Ommaga chiqarish alohida sozlama va tasdiq bilan amalga oshiriladi.</Text>
+                <Pressable style={styles.primaryButton} onPress={requestYoutubeUpload} disabled={saving || !selectedGenerationId}>
+                  <Text style={styles.primaryButtonText}>{saving ? "Yuklanmoqda..." : "Tasdiqlab YouTube'ga yuklash"}</Text>
+                </Pressable>
+              </View>
+            ) : null}
             <Pressable style={styles.deleteButton} onPress={deleteIdea}><Text style={styles.deleteText}>Loyihani o‘chirish</Text></Pressable>
           </>
         )}
@@ -383,6 +441,11 @@ const styles = StyleSheet.create({
   youtubeButton: { backgroundColor: "#1D4ED8", borderRadius: 9, padding: 12, alignItems: "center", marginTop: 12 },
   youtubeButtonText: { color: "#FFFFFF", fontWeight: "800" },
   youtubeHint: { color: "#94A3B8", fontSize: 12, lineHeight: 17, marginTop: 9 },
+  uploadPanel: { marginTop: 12, paddingTop: 12, borderTopColor: "#334155", borderTopWidth: 1 },
+  videoChoice: { backgroundColor: "#0F172A", borderColor: "#475569", borderWidth: 1, borderRadius: 8, padding: 10, marginTop: 7 },
+  videoChoiceActive: { borderColor: "#34D399" },
+  videoChoiceText: { color: "#E2E8F0", fontSize: 12 },
+  videoChoiceMeta: { color: "#34D399", fontSize: 11, marginTop: 5, fontWeight: "700" },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   sectionTitle: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
   smallButton: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 9, backgroundColor: "#064E3B" },
