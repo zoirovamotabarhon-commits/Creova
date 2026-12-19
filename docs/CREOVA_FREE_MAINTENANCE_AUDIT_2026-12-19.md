@@ -125,3 +125,18 @@ Foydalanuvchi bo'yicha umumiy video kvotasi 5 GiB bo'lishi alohida DB trigger bi
 Kod/CI qatlamida TypeScript, lint, unit testlar, Deno type-check, navigation, i18n, Android APK va FFmpeg renderer testlari muvaffaqiyatli. Bitta xavfsiz renderer lint warningi tuzatilib `main` ga saqlandi. Chat va moliyaviy/live xizmatlarga tegilmadi.
 
 CREOVA hali production-ready deb e'lon qilinmaydi: haqiqiy Android telefon testi, provider'dan klip olishning barqarorligi va renderer readiness/MP4 end-to-end sinovi yakunlanishi kerak.
+
+## 9. 2026-12-19 yakuniy CI qayta tekshiruvi
+
+Audit hisobotidan keyin `main` dagi commit `ee08ee67ed3170f4314c58374ca08055a352ba1d` uchun GitHub Actions run #1039 ham to'liq muvaffaqiyatli yakunlandi:
+- Test / Typecheck / Lint — SUCCESS.
+- Android Release APK — SUCCESS; APK artifact upload qilindi.
+- Artifact: `creova-release-apk`, 36,606,802 bytes; SHA-256 `bffc618dfd6bbec67c489f4432f3e4fb644072b31775088c6819c81656399883`.
+- Artifact muddati: 2027-01-02 11:31 UTC.
+- Run: https://github.com/zoirovamotabarhon-commits/Creova/actions/runs/50480075122
+
+Bu natija APK build va CI holatini tasdiqlaydi; haqiqiy Android qurilma testi o'rnini bosmaydi. Renderer /health manzilini web tekshiruv vositasi orqali ochish imkoni bo'lmadi, shuning uchun HTTP health-check natijasi tasdiqlangan deb ko'rsatilmaydi.
+
+### Provider API tekshiruvi
+
+2026-12-19 da Hugging Face Space `KingNish/wan2-2-fast` ning joriy `app.py` fayli tekshirildi. Undagi `generate_video` UI input tartibi worker yuborayotgan 10 ta qiymat bilan mos: image, prompt, height, width, negative prompt, duration, guidance scale, steps, seed, randomize seed. Shuning uchun oldingi bo'sh error event'ni aniq input-argument tartibi xatosi deb tasdiqlash uchun dalil yo'q. Space public ZeroGPU resursidan foydalanadi; bepul inference barqarorligi tashqi navbat/quota'ga bog'liq. Pullik nusxa yoki boshqa billing talab qiladigan provider yoqilmadi.
