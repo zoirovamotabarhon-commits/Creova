@@ -243,15 +243,15 @@ async function tick() {
   let job: Obj | undefined;
   let workerId = "";
   for (const candidate of jobs ?? []) {
-    if (!ENABLED) {
-      const { data: testGeneration, error: testGenerationError } = await db.from("generation_history")
-        .select("metadata").eq("id", candidate.generation_id).eq("user_id", candidate.user_id).maybeSingle();
-      if (testGenerationError) throw testGenerationError;
-      const testMetadata = testGeneration?.metadata && typeof testGeneration.metadata === "object"
-        ? testGeneration.metadata as Obj
-        : {};
-      if (testMetadata.freeTestMode !== true) continue;
-    }
+    // Free-test generations are rendered synchronously by the authenticated
+    // FFmpeg endpoint. Never send them to the retired external clip provider.
+    const { data: testGeneration, error: testGenerationError } = await db.from("generation_history")
+      .select("metadata").eq("id", candidate.generation_id).eq("user_id", candidate.user_id).maybeSingle();
+    if (testGenerationError) throw testGenerationError;
+    const testMetadata = testGeneration?.metadata && typeof testGeneration.metadata === "object"
+      ? testGeneration.metadata as Obj
+      : {};
+    if (testMetadata.freeTestMode === true || !ENABLED) continue;
     const candidateWorkerId = "edge-" + String(candidate.id);
     if (candidate.status === "queued" || candidate.worker_id !== candidateWorkerId) {
       const { data: leased, error: leaseError } = await db.rpc("claim_video_studio_job", {
