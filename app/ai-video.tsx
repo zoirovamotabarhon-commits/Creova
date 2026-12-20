@@ -74,8 +74,8 @@ function readableStatus(status: string) {
 
 export default function AIVideoScreen() {
   const [prompt, setPrompt] = useState("");
-  const [durationSeconds, setDurationSeconds] = useState<number>(15);
-  const [aspectRatio, setAspectRatio] = useState<VideoAspectRatio>("16:9");
+  const [durationSeconds, setDurationSeconds] = useState<number>(60);
+  const [aspectRatio, setAspectRatio] = useState<VideoAspectRatio>("9:16");
   const [videoId, setVideoId] = useState<string | null>(null);
   const [generationId, setGenerationId] = useState<string | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
