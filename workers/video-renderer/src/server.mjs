@@ -299,25 +299,95 @@ async function handleRender(body) {
 async function handleFreeTest(body) {
   const generationId = String(body.generationId ?? "");
   const userId = String(body.userId ?? "");
+  const jobId = String(body.jobId ?? "");
   const prompt = String(body.prompt ?? "");
   const aspectRatio = String(body.aspectRatio ?? "9:16");
-  if (!/^[0-9a-f-]{36}$/i.test(generationId) || !/^[0-9a-f-]{36}$/i.test(userId)) {
-    throw new Error("Valid generationId and userId are required.");
+  if (!/^[0-9a-f-]{36}$/i.test(generationId) || !/^[0-9a-f-]{36}$/i.test(userId) ||
+      !/^[0-9a-f-]{36}$/i.test(jobId)) {
+    throw new Error("Valid generationId, userId and jobId are required.");
   }
   if (!prompt.trim() || prompt.length > 9000) throw new Error("Prompt must contain 1–9000 characters.");
   if (aspectRatio !== "9:16") throw new Error("The free test renderer currently supports 9:16 only.");
+
   const rows = await supabaseRequest(
     "/rest/v1/generation_history?id=eq." + encodeURIComponent(generationId) +
-      "&user_id=eq." + encodeURIComponent(userId) + "&type=eq.video&select=id,status,metadata",
+      "&user_id=eq." + encodeURIComponent(userId) + "&type=eq.video&select=id,status,metadata,result_url",
   );
   const generation = Array.isArray(rows) ? rows[0] : null;
   if (!generation) throw new Error("Video generation record was not found for this user.");
+  const metadata = generation.metadata && typeof generation.metadata === "object" ? generation.metadata : {};
+  if (metadata.freeTestMode !== true || metadata.videoStudioJobId !== jobId) {
+    throw new Error("The generation is not linked to this authorized free-test job.");
+  }
+  if (generation.status === "completed" && typeof generation.result_url === "string") {
+    return { success: true, generationId, videoUrl: generation.result_url, status: "completed", durationSeconds: 60, aspectRatio, coinCost: 0, sourceType: "text-scene-slideshow" };
+  }
   if (!["queued", "processing"].includes(generation.status)) {
     throw new Error("Video generation is not in a renderable state.");
   }
-  if (!generation.metadata || generation.metadata.freeTestMode !== true) {
-    throw new Error("This endpoint is restricted to explicitly marked free-test generations.");
+
+  const jobRows = await supabaseRequest(
+    "/rest/v1/video_studio_jobs?id=eq." + encodeURIComponent(jobId) +
+      "&generation_id=eq." + encodeURIComponent(generationId) +
+      "&user_id=eq." + encodeURIComponent(userId) +
+      "&select=id,status,planned_clip_count,render_worker_id,render_locked_at",
+  );
+  const job = Array.isArray(jobRows) ? jobRows[0] : null;
+  if (!job) throw new Error("The free-test queue job was not found.");
+  const workerId = "free-renderer-" + generationId;
+
+  if (job.status === "queued") {
+    const claimed = await supabaseRequest("/rest/v1/rpc/claim_video_studio_job", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ p_job_id: jobId, p_worker_id: workerId, p_lease_seconds: 900 }),
+    });
+    if (!Array.isArray(claimed) || claimed.length !== 1) {
+      throw new Error("The free-test job is already being processed; retry status shortly.");
+    }
+  } else if (job.status === "processing" && job.render_worker_id !== workerId) {
+    const heartbeat = await supabaseRequest("/rest/v1/rpc/heartbeat_video_studio_job", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ p_job_id: jobId, p_worker_id: workerId }),
+    });
+    if (heartbeat !== true) throw new Error("The free-test job lease is held by another worker.");
+  } else if (job.status !== "processing") {
+    throw new Error("The free-test job is not in a renderable state.");
   }
+
+  const clipRows = await supabaseRequest(
+    "/rest/v1/video_studio_job_clips?job_id=eq." + encodeURIComponent(jobId) + "&select=id",
+  );
+  if (!Array.isArray(clipRows) || clipRows.length !== Number(job.planned_clip_count)) {
+    throw new Error("The free-test job clip manifest is incomplete.");
+  }
+  await supabaseRequest(
+    "/rest/v1/video_studio_job_clips?job_id=eq." + encodeURIComponent(jobId),
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ status: "completed", worker_id: null, locked_at: null, last_error: null }),
+    },
+  );
+  await supabaseRequest(
+    "/rest/v1/video_studio_jobs?id=eq." + encodeURIComponent(jobId),
+    {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ completed_clip_count: clipRows.length }),
+    },
+  );
+
+  const renderClaimed = await supabaseRequest("/rest/v1/rpc/claim_video_studio_render", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ p_job_id: jobId, p_worker_id: workerId, p_lease_seconds: 3600 }),
+  });
+  if (renderClaimed !== true) {
+    return { success: true, generationId, status: "processing", progress: 95, durationSeconds: 60, aspectRatio, coinCost: 0 };
+  }
+
   const tempDir = await mkdtemp(path.join(os.tmpdir(), "creova-free-test-"));
   try {
     const outputPath = path.join(tempDir, "creova-free-test.mp4");
@@ -327,44 +397,43 @@ async function handleFreeTest(body) {
     const objectPath = userId + "/" + generationId + "/final.mp4";
     await uploadTus(outputPath, objectPath);
     const signedUrl = await createSignedUrl(objectPath);
-    const metadata = {
-      ...(generation.metadata && typeof generation.metadata === "object" ? generation.metadata : {}),
-      freeTestMode: true,
-      coinCost: 0,
-      renderer: "creova-ffmpeg-free-scenes",
-      sourceType: "text-scene-slideshow",
-      durationSeconds: 60,
-      aspectRatio,
-    };
-    const updated = await supabaseRequest(
-      "/rest/v1/generation_history?id=eq." + encodeURIComponent(generationId) +
-        "&user_id=eq." + encodeURIComponent(userId) + "&status=in.(queued,processing)",
-      {
-        method: "PATCH",
-        headers: { "content-type": "application/json", Prefer: "return=representation" },
-        body: JSON.stringify({
-          status: "completed",
-          result_url: signedUrl,
-          completed_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-          metadata,
-        }),
-      },
-    );
-    if (!Array.isArray(updated) || updated.length !== 1) {
-      throw new Error("Generation status changed before the free test result could be committed.");
-    }
+    const completed = await supabaseRequest("/rest/v1/rpc/complete_video_studio_render", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ p_job_id: jobId, p_worker_id: workerId, p_video_url: signedUrl }),
+    });
+    if (completed !== true) throw new Error("The Video Studio render lease was lost before completion.");
     return {
       success: true,
       generationId,
       videoUrl: signedUrl,
-      durationSeconds: 60,
+      status: "completed",
+      durationSeconds: rendered.durationSeconds,
       aspectRatio,
       subtitlesBurnedIn: false,
       watermarkBurnedIn: true,
       coinCost: 0,
       sourceType: "text-scene-slideshow",
     };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Free FFmpeg rendering failed.";
+    await supabaseRequest(
+      "/rest/v1/video_studio_jobs?id=eq." + encodeURIComponent(jobId),
+      {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ status: "failed", last_error: message.slice(0, 2000), completed_at: new Date().toISOString(), worker_id: null, locked_at: null, render_worker_id: null, render_locked_at: null }),
+      },
+    ).catch(() => null);
+    await supabaseRequest(
+      "/rest/v1/generation_history?id=eq." + encodeURIComponent(generationId) + "&user_id=eq." + encodeURIComponent(userId),
+      {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ status: "failed", error_message: "Free Video Studio render failed: " + message.slice(0, 1500), completed_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
+      },
+    ).catch(() => null);
+    throw error;
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }
