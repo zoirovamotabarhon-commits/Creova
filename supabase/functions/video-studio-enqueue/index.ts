@@ -110,6 +110,11 @@ Deno.serve(async (req) => {
     if (duration !== 60 || aspect !== "9:16" || subtitleEnabled) {
       return json({ success: false, error: "Free test mode is limited to 60 seconds, 9:16 and no subtitles." }, 400);
     }
+    const rendererSecret = Deno.env.get("VIDEO_RENDERER_SECRET") ?? "";
+    const rendererUrl = "https://creova-video-renderer-91ja.onrender.com";
+    if (!rendererSecret) {
+      return json({ success: false, error: "Free renderer authentication is not configured; no coins were charged." }, 503);
+    }
     const { data: existing, error: existingError } = await client
       .from("generation_history")
       .select("id,status,metadata,result_url")
@@ -156,11 +161,6 @@ Deno.serve(async (req) => {
       jobId = createdJob.jobId;
     }
 
-    const rendererSecret = Deno.env.get("VIDEO_RENDERER_SECRET") ?? "";
-    const rendererUrl = "https://creova-video-renderer-91ja.onrender.com";
-    if (!rendererSecret) {
-      return json({ success: false, error: "Free renderer authentication is not configured; no coins were charged." }, 503);
-    }
     const renderResponse = await fetch(new URL("/render-free-test", rendererUrl), {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + rendererSecret },
