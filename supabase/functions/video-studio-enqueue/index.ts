@@ -105,15 +105,47 @@ Deno.serve(async (req) => {
       return json({ success: false, error: "Supported final aspect ratios are 16:9, 9:16 or 1:1." }, 400);
     }
 
-    // Clip generation provider has been removed. Keep the renderer service intact,
-    // but do not create jobs, consume free-test attempts, or charge coins until a
-    // replacement clip provider is configured and verified.
-    return json({
-      success: false,
-      error: "Video generation is temporarily unavailable: Hugging Face has been removed. The Render MP4 renderer is retained and ready for completed clips.",
-      paidGenerationStarted: false,
-      coinsCharged: false,
-    }, 503);
+    // Free-test fallback: render local text scenes with FFmpeg only.
+    // It is limited to a generation explicitly marked freeTestMode and exactly
+    // 60 seconds; no coin debit RPC or external video provider is called.
+    const { data: generation, error: generationError } = await client
+      .from("generation_history")
+      .select("id,status,metadata")
+      .eq("id", generationId)
+      .eq("user_id", auth.user.id)
+      .eq("type", "video")
+      .maybeSingle();
+    if (generationError) throw generationError;
+    if (!generation || !["queued", "processing"].includes(generation.status)) {
+      return json({ success: false, error: "Video generation record is unavailable or not queued." }, 404);
+    }
+    if (!generation.metadata || generation.metadata.freeTestMode !== true) {
+      return json({ success: false, error: "Only explicitly marked free-test generations can use the free renderer." }, 403);
+    }
+    if (duration !== 60 || aspect !== "9:16") {
+      return json({ success: false, error: "Free test mode is limited to 60 seconds in 9:16 format." }, 400);
+    }
+    const rendererSecret = Deno.env.get("VIDEO_RENDERER_SECRET") ?? "";
+    const rendererUrl = "https://creova-video-renderer-91ja.onrender.com";
+    if (!rendererSecret) {
+      return json({ success: false, error: "Free renderer authentication is not configured; no coins were charged." }, 503);
+    }
+    const renderResponse = await fetch(new URL("/render-free-test", rendererUrl), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + rendererSecret },
+      body: JSON.stringify({ generationId, userId: auth.user.id, prompt, aspectRatio: "9:16" }),
+      signal: AbortSignal.timeout(140000),
+    });
+    const renderResult = await renderResponse.json().catch(() => ({}));
+    if (!renderResponse.ok || renderResult.success !== true) {
+      return json({
+        success: false,
+        error: typeof renderResult.error === "string" ? renderResult.error : "Free FFmpeg rendering failed.",
+        coinsCharged: false,
+        paidGenerationStarted: false,
+      }, renderResponse.status >= 400 && renderResponse.status < 600 ? renderResponse.status : 502);
+    }
+    return json({ ...renderResult, coinsCharged: false, paidGenerationStarted: false });
   } catch (error) {
     console.error("video-studio-enqueue failed:", error);
     return json({ success: false, error: error instanceof Error ? error.message : "Could not enqueue Video Studio job." }, 500);
