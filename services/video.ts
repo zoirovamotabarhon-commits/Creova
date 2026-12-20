@@ -112,10 +112,76 @@ export async function generateVideo(
     };
   }
 
+  if (normalizedOptions.durationSeconds === 60 &&
+      normalizedOptions.aspectRatio === "9:16" &&
+      !options.subtitleSettings?.enabled) {
+    const generationId = options.generationId ?? createGenerationId();
+    const { data, error } = await invokeEdgeFunction<{
+      success: boolean;
+      generationId?: string;
+      videoId?: string;
+      videoUrl?: string;
+      status?: string;
+      durationSeconds?: number;
+      aspectRatio?: VideoAspectRatio;
+      error?: string;
+      coinsCharged?: boolean;
+    }>("video-studio-enqueue", {
+      body: {
+        generationId,
+        prompt: cleanPrompt,
+        targetDurationSeconds: 60,
+        aspectRatio: "9:16",
+        subtitleSettings: { enabled: false, language: "uz", cues: [] },
+      },
+    });
+
+    if (error) {
+      const recovered = await recoverGeneration(generationId);
+      if (recovered.success && recovered.data?.status === "completed") {
+        return {
+          success: true,
+          generationId,
+          videoId: generationId,
+          videoUrl: recovered.data.resultUrl ?? undefined,
+          status: "completed",
+          progress: 100,
+          durationSeconds: 60,
+          aspectRatio: "9:16",
+        };
+      }
+      if (recovered.success && recovered.data?.status === "processing") {
+        return {
+          success: true,
+          generationId,
+          videoId: generationId,
+          status: "processing",
+          progress: 0,
+          durationSeconds: 60,
+          aspectRatio: "9:16",
+        };
+      }
+      return { success: false, generationId, error: recovered.data?.errorMessage ?? error.message };
+    }
+    if (!data?.success) {
+      return { success: false, generationId, error: data?.error ?? "Free FFmpeg video creation failed." };
+    }
+    return {
+      success: true,
+      generationId,
+      videoId: generationId,
+      videoUrl: data.videoUrl,
+      status: data.status ?? "completed",
+      progress: data.status === "completed" ? 100 : 0,
+      durationSeconds: 60,
+      aspectRatio: "9:16",
+    };
+  }
+
   if (normalizedOptions.durationSeconds > 15) {
     return {
       success: false,
-      error: "15 soniyadan uzun Video Studio yaratish yangi AI provayderi ulanmaguncha vaqtincha o‘chiq. Coin yechilmadi.",
+      error: "Bepul Video Studio hozircha faqat 60 soniya, 9:16 formatida ishlaydi. AI-klipli uzun videolar yangi pullik provayder ulanmaguncha o‘chiq. Coin yechilmadi.",
     };
   }
 

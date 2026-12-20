@@ -105,47 +105,86 @@ Deno.serve(async (req) => {
       return json({ success: false, error: "Supported final aspect ratios are 16:9, 9:16 or 1:1." }, 400);
     }
 
-    // Free-test fallback: render local text scenes with FFmpeg only.
-    // It is limited to a generation explicitly marked freeTestMode and exactly
-    // 60 seconds; no coin debit RPC or external video provider is called.
-    const { data: generation, error: generationError } = await client
-      .from("generation_history")
-      .select("id,status,metadata")
-      .eq("id", generationId)
-      .eq("user_id", auth.user.id)
-      .eq("type", "video")
-      .maybeSingle();
-    if (generationError) throw generationError;
-    if (!generation || !["queued", "processing"].includes(generation.status)) {
-      return json({ success: false, error: "Video generation record is unavailable or not queued." }, 404);
-    }
-    if (!generation.metadata || generation.metadata.freeTestMode !== true) {
-      return json({ success: false, error: "Only explicitly marked free-test generations can use the free renderer." }, 403);
-    }
-    if (duration !== 60 || aspect !== "9:16") {
-      return json({ success: false, error: "Free test mode is limited to 60 seconds in 9:16 format." }, 400);
+    // Create the free-test generation and queue row atomically in the database.
+    // The RPC enforces the global three-tests/30-days cap and never debits coins.
+    if (duration !== 60 || aspect !== "9:16" || subtitleEnabled) {
+      return json({ success: false, error: "Free test mode is limited to 60 seconds, 9:16 and no subtitles." }, 400);
     }
     const rendererSecret = Deno.env.get("VIDEO_RENDERER_SECRET") ?? "";
     const rendererUrl = "https://creova-video-renderer-91ja.onrender.com";
     if (!rendererSecret) {
       return json({ success: false, error: "Free renderer authentication is not configured; no coins were charged." }, 503);
     }
+    const { data: existing, error: existingError } = await client
+      .from("generation_history")
+      .select("id,status,metadata,result_url")
+      .eq("id", generationId)
+      .eq("user_id", auth.user.id)
+      .eq("type", "video")
+      .maybeSingle();
+    if (existingError) throw existingError;
+
+    let jobId = "";
+    if (existing) {
+      const metadata = existing.metadata && typeof existing.metadata === "object"
+        ? existing.metadata as Record<string, unknown>
+        : {};
+      if (metadata.freeTestMode !== true || typeof metadata.videoStudioJobId !== "string") {
+        return json({ success: false, error: "This generation ID is already used by another video request." }, 409);
+      }
+      if (existing.status === "completed" && typeof existing.result_url === "string") {
+        return json({
+          success: true, generationId, videoId: generationId, videoUrl: existing.result_url,
+          status: "completed", durationSeconds: 60, aspectRatio: "9:16", coinCost: 0, coinsCharged: false,
+        });
+      }
+      if (existing.status !== "processing") {
+        return json({ success: false, error: "The existing free-test generation is not recoverable." }, 409);
+      }
+      jobId = metadata.videoStudioJobId;
+    } else {
+      const { data: created, error: createError } = await client.rpc("create_video_studio_free_test_job", {
+        p_generation_id: generationId,
+        p_user_id: auth.user.id,
+        p_prompt: prompt,
+        p_target_duration_seconds: 60,
+        p_aspect_ratio: "9:16",
+        p_subtitle_settings: { enabled: false, language: "uz", cues: [] },
+      });
+      if (createError) {
+        return json({ success: false, error: createError.message, coinsCharged: false }, 429);
+      }
+      const createdJob = Array.isArray(created) ? created[0] : created;
+      if (!createdJob || createdJob.success !== true || typeof createdJob.jobId !== "string") {
+        return json({ success: false, error: "The free-test job could not be created.", coinsCharged: false }, 500);
+      }
+      jobId = createdJob.jobId;
+    }
+
     const renderResponse = await fetch(new URL("/render-free-test", rendererUrl), {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + rendererSecret },
-      body: JSON.stringify({ generationId, userId: auth.user.id, prompt, aspectRatio: "9:16" }),
+      body: JSON.stringify({ generationId, userId: auth.user.id, jobId, prompt, aspectRatio: "9:16" }),
       signal: AbortSignal.timeout(140000),
     });
     const renderResult = await renderResponse.json().catch(() => ({}));
     if (!renderResponse.ok || renderResult.success !== true) {
       return json({
         success: false,
+        generationId,
         error: typeof renderResult.error === "string" ? renderResult.error : "Free FFmpeg rendering failed.",
         coinsCharged: false,
         paidGenerationStarted: false,
       }, renderResponse.status >= 400 && renderResponse.status < 600 ? renderResponse.status : 502);
     }
-    return json({ ...renderResult, coinsCharged: false, paidGenerationStarted: false });
+    return json({
+      ...renderResult,
+      generationId,
+      videoId: generationId,
+      status: renderResult.status ?? "completed",
+      coinsCharged: false,
+      paidGenerationStarted: false,
+    });
   } catch (error) {
     console.error("video-studio-enqueue failed:", error);
     return json({ success: false, error: error instanceof Error ? error.message : "Could not enqueue Video Studio job." }, 500);

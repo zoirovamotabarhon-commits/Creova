@@ -74,8 +74,8 @@ function readableStatus(status: string) {
 
 export default function AIVideoScreen() {
   const [prompt, setPrompt] = useState("");
-  const [durationSeconds, setDurationSeconds] = useState<number>(15);
-  const [aspectRatio, setAspectRatio] = useState<VideoAspectRatio>("16:9");
+  const [durationSeconds, setDurationSeconds] = useState<number>(60);
+  const [aspectRatio, setAspectRatio] = useState<VideoAspectRatio>("9:16");
   const [videoId, setVideoId] = useState<string | null>(null);
   const [generationId, setGenerationId] = useState<string | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
@@ -763,7 +763,7 @@ export default function AIVideoScreen() {
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>Hozirgi integratsiya chegarasi</Text>
         <Text style={styles.noticeText}>
-          15 soniyadan uzun AI video yaratish vaqtincha o‘chiq: eski tashqi provayder olib tashlandi va yangi provayder ulanmagan. Qisqa video rejimi alohida ishlaydi. Render xizmati tayyor kliplarni MP4 ga birlashtirish, SRT subtitr va CREOVA watermark qo‘shish vazifasini bajaradi; u AI klip yaratmaydi.
+          Bepul sinov: 60 soniya, 9:16 format. CREOVA FFmpeg yordamida matnli sahnalarni MP4 ga aylantiradi; tashqi AI-video krediti va CREOVA coin sarflanmaydi. Bu haqiqiy AI-kino lavhalari emas, matnli slayd/animatsiya uslubidagi video. Subtitrlar bu bepul sinovda o‘chiq. 15 soniyadan uzun haqiqiy AI-klipli videolar yangi pullik provayder ulanmaguncha o‘chiq.
         </Text>
       </View>
 
