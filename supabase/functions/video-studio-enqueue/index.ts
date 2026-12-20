@@ -161,7 +161,7 @@ Deno.serve(async (req) => {
       jobId = createdJob.jobId;
     }
 
-    const renderResponse = await fetch(new URL("/render-free-test", rendererUrl), {
+    const renderResponse = await fetch(new globalThis.URL("/render-free-test", rendererUrl), {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + rendererSecret },
       body: JSON.stringify({ generationId, userId: auth.user.id, jobId, prompt, aspectRatio: "9:16" }),
