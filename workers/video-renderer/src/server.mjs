@@ -295,6 +295,81 @@ async function handleRender(body) {
 }
 
 
+
+async function handleFreeTest(body) {
+  const generationId = String(body.generationId ?? "");
+  const userId = String(body.userId ?? "");
+  const prompt = String(body.prompt ?? "");
+  const aspectRatio = String(body.aspectRatio ?? "9:16");
+  if (!/^[0-9a-f-]{36}$/i.test(generationId) || !/^[0-9a-f-]{36}$/i.test(userId)) {
+    throw new Error("Valid generationId and userId are required.");
+  }
+  if (!prompt.trim() || prompt.length > 9000) throw new Error("Prompt must contain 1–9000 characters.");
+  if (aspectRatio !== "9:16") throw new Error("The free test renderer currently supports 9:16 only.");
+  const rows = await supabaseRequest(
+    "/rest/v1/generation_history?id=eq." + encodeURIComponent(generationId) +
+      "&user_id=eq." + encodeURIComponent(userId) + "&type=eq.video&select=id,status,metadata",
+  );
+  const generation = Array.isArray(rows) ? rows[0] : null;
+  if (!generation) throw new Error("Video generation record was not found for this user.");
+  if (!["queued", "processing"].includes(generation.status)) {
+    throw new Error("Video generation is not in a renderable state.");
+  }
+  if (!generation.metadata || generation.metadata.freeTestMode !== true) {
+    throw new Error("This endpoint is restricted to explicitly marked free-test generations.");
+  }
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), "creova-free-test-"));
+  try {
+    const outputPath = path.join(tempDir, "creova-free-test.mp4");
+    const rendered = await (await import("./renderer.mjs")).createFreeTestVideo(
+      prompt, path.join(tempDir, "scenes"), outputPath, aspectRatio,
+    );
+    const objectPath = userId + "/" + generationId + "/final.mp4";
+    await uploadTus(outputPath, objectPath);
+    const signedUrl = await createSignedUrl(objectPath);
+    const metadata = {
+      ...(generation.metadata && typeof generation.metadata === "object" ? generation.metadata : {}),
+      freeTestMode: true,
+      coinCost: 0,
+      renderer: "creova-ffmpeg-free-scenes",
+      sourceType: "text-scene-slideshow",
+      durationSeconds: 60,
+      aspectRatio,
+    };
+    const updated = await supabaseRequest(
+      "/rest/v1/generation_history?id=eq." + encodeURIComponent(generationId) +
+        "&user_id=eq." + encodeURIComponent(userId) + "&status=in.(queued,processing)",
+      {
+        method: "PATCH",
+        headers: { "content-type": "application/json", Prefer: "return=representation" },
+        body: JSON.stringify({
+          status: "completed",
+          result_url: signedUrl,
+          completed_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          metadata,
+        }),
+      },
+    );
+    if (!Array.isArray(updated) || updated.length !== 1) {
+      throw new Error("Generation status changed before the free test result could be committed.");
+    }
+    return {
+      success: true,
+      generationId,
+      videoUrl: signedUrl,
+      durationSeconds: 60,
+      aspectRatio,
+      subtitlesBurnedIn: false,
+      watermarkBurnedIn: true,
+      coinCost: 0,
+      sourceType: "text-scene-slideshow",
+    };
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+}
+
 const server = createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/health") {
     return send(res, 200, { ok: true, service: "creova-video-renderer" });
@@ -309,7 +384,7 @@ const server = createServer(async (req, res) => {
       return send(res, 503, { ok: false, service: "creova-video-renderer", error: message });
     }
   }
-  if (req.method !== "POST" || req.url !== "/render") {
+  if (req.method !== "POST" || !["/render", "/render-free-test"].includes(req.url)) {
     return send(res, 404, { success: false, error: "Not found." });
   }
 
@@ -320,7 +395,7 @@ const server = createServer(async (req, res) => {
     }
 
     const body = await readBody(req);
-    const result = await handleRender(body);
+    const result = req.url === "/render-free-test" ? await handleFreeTest(body) : await handleRender(body);
     return send(res, 200, result);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Render failed.";
