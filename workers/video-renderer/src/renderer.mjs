@@ -269,6 +269,67 @@ function filterQuote(filePath) {
     .replace(/\[/g, "\\[").replace(/\]/g, "\\]");
 }
 
+
+/**
+ * Free fallback: create four simple animated-text scenes locally with FFmpeg.
+ * This deliberately does not call an external AI/video provider or charge coins.
+ */
+export async function createFreeTestVideo(prompt, workDir, outputPath, aspectRatio = "9:16") {
+  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 9000) {
+    throw new Error("A prompt of 1–9000 characters is required.");
+  }
+  if (!["9:16", "16:9", "1:1"].includes(aspectRatio)) {
+    throw new Error("Aspect ratio must be 16:9, 9:16 or 1:1.");
+  }
+  await mkdir(workDir, { recursive: true });
+  const words = prompt.trim().replace(/\s+/g, " ").split(" ");
+  const chunks = Array.from({ length: 4 }, (_, index) => {
+    const start = Math.floor(index * words.length / 4);
+    const end = Math.floor((index + 1) * words.length / 4);
+    const part = words.slice(start, end).join(" ").trim();
+    return part || prompt.trim();
+  });
+  const portrait = aspectRatio === "9:16";
+  const square = aspectRatio === "1:1";
+  const width = portrait || square ? 1080 : 1920;
+  const height = portrait ? 1920 : 1080;
+  const palettes = ["0B1F33", "183A37", "35204A", "432818"];
+  const clips = [];
+  for (let index = 0; index < 4; index += 1) {
+    const clipPath = path.join(workDir, "free-scene-" + index + ".mp4");
+    const textPath = path.join(workDir, "free-scene-" + index + ".txt");
+    const lines = [];
+    let line = "";
+    for (const word of chunks[index].split(/\s+/)) {
+      if ((line + " " + word).trim().length > (portrait ? 26 : 42)) {
+        if (line) lines.push(line);
+        line = word;
+      } else line = (line + " " + word).trim();
+    }
+    if (line) lines.push(line);
+    await writeFile(textPath, "CREOVA  •  " + String(index + 1).padStart(2, "0") + "/04\n\n" + lines.join("\n"), "utf8");
+    const textFilter = "drawtext=fontfile='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'" +
+      ":textfile='" + filterQuote(textPath) + "'" +
+      ":fontcolor=white:fontsize=" + (portrait ? 58 : 64) +
+      ":line_spacing=22:x=(w-text_w)/2:y=(h-text_h)/2" +
+      ":box=1:boxcolor=black@0.34:boxborderw=42";
+    await run("ffmpeg", [
+      "-y", "-f", "lavfi", "-i",
+      "color=c=0x" + palettes[index] + ":s=" + width + "x" + height + ":r=24:d=15",
+      "-vf", textFilter, "-t", "15", "-an",
+      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27",
+      "-pix_fmt", "yuv420p", clipPath,
+    ]);
+    clips.push({ path: clipPath, durationSeconds: 15 });
+  }
+  return renderVideo({
+    targetDurationSeconds: 60,
+    aspectRatio,
+    clips,
+    subtitles: { enabled: false, language: "uz", cues: [] },
+  }, path.join(workDir, "final-work"), outputPath);
+}
+
 export async function renderVideo(manifestInput, workDir, outputPath) {
   const manifest = validateRenderManifest(manifestInput);
   await mkdir(workDir, { recursive: true });
