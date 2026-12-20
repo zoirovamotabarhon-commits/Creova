@@ -105,76 +105,15 @@ Deno.serve(async (req) => {
       return json({ success: false, error: "Supported final aspect ratios are 16:9, 9:16 or 1:1." }, 400);
     }
 
-    // While production Video Studio remains disabled, allow only the
-    // temporary no-coin test route, capped at two minutes and three total
-    // project-wide attempts by the database RPC. Normal requests remain gated.
-    const freeTestMode = !ENABLED && duration <= 120;
-    if (!ENABLED && !freeTestMode) {
-      return json({
-        success: false,
-        error: "Video Studio is not enabled yet. The temporary no-coin test is limited to 120 seconds. No coins were charged and no provider generation was started.",
-        paidGenerationStarted: false,
-      }, 503);
-    }
-
-    // A retry with the same generation ID returns the original job instead of charging twice.
-    const { data: existing, error: existingError } = await client
-      .from("generation_history")
-      .select("id,status,metadata")
-      .eq("id", generationId)
-      .eq("user_id", auth.user.id)
-      .eq("type", "video")
-      .maybeSingle();
-    if (existingError) throw existingError;
-
-    if (existing) {
-      const metadata = existing.metadata && typeof existing.metadata === "object"
-        ? existing.metadata as Record<string, unknown>
-        : {};
-      const jobId = typeof metadata.videoStudioJobId === "string" ? metadata.videoStudioJobId : "";
-      if (!jobId) {
-        return json({ success: false, error: "This generation ID is already in use.", status: existing.status }, 409);
-      }
-      const { data: job, error: jobError } = await client
-        .from("video_studio_jobs")
-        .select("id,status,planned_clip_count,target_duration_seconds")
-        .eq("id", jobId)
-        .eq("user_id", auth.user.id)
-        .maybeSingle();
-      if (jobError) throw jobError;
-      if (!job) return json({ success: false, error: "The existing Video Studio job could not be recovered." }, 409);
-      return json({
-        success: true,
-        jobId: job.id,
-        generationId,
-        status: job.status,
-        plannedClipCount: job.planned_clip_count,
-        targetDurationSeconds: job.target_duration_seconds,
-        coinCost: Number(metadata.coinCost ?? 0),
-        providerGenerationStarted: false,
-        coinsCharged: false,
-        idempotentReplay: true,
-      });
-    }
-
-    const { data, error } = await client.rpc(
-      freeTestMode ? "create_video_studio_free_test_job" : "create_video_studio_job_with_charge",
-      {
-        p_generation_id: generationId,
-        p_user_id: auth.user.id,
-        p_prompt: prompt,
-        p_target_duration_seconds: duration,
-        p_aspect_ratio: aspect,
-        p_subtitle_settings: validatedSubtitleSettings,
-      },
-    );
-    if (error) throw error;
-
-    const result = data && typeof data === "object" ? data as Record<string, unknown> : {};
-    if (result.success !== true) {
-      return json({ success: false, error: "Video Studio job could not be queued." }, 500);
-    }
-    return json({ ...result, providerGenerationStarted: false, coinsCharged: Number(result.coinCost ?? 0) > 0, freeTestMode });
+    // Clip generation provider has been removed. Keep the renderer service intact,
+    // but do not create jobs, consume free-test attempts, or charge coins until a
+    // replacement clip provider is configured and verified.
+    return json({
+      success: false,
+      error: "Video generation is temporarily unavailable: Hugging Face has been removed. The Render MP4 renderer is retained and ready for completed clips.",
+      paidGenerationStarted: false,
+      coinsCharged: false,
+    }, 503);
   } catch (error) {
     console.error("video-studio-enqueue failed:", error);
     return json({ success: false, error: error instanceof Error ? error.message : "Could not enqueue Video Studio job." }, 500);
