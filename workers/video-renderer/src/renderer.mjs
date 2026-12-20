@@ -291,8 +291,8 @@ export async function createFreeTestVideo(prompt, workDir, outputPath, aspectRat
   });
   const portrait = aspectRatio === "9:16";
   const square = aspectRatio === "1:1";
-  const width = portrait || square ? 1080 : 1920;
-  const height = portrait ? 1920 : 1080;
+  const width = portrait || square ? 720 : 1280;
+  const height = portrait ? 1280 : 720;
   const palettes = ["0B1F33", "183A37", "35204A", "432818"];
   const clips = [];
   for (let index = 0; index < 4; index += 1) {
@@ -327,18 +327,18 @@ export async function createFreeTestVideo(prompt, workDir, outputPath, aspectRat
     aspectRatio,
     clips,
     subtitles: { enabled: false, language: "uz", cues: [] },
-  }, path.join(workDir, "final-work"), outputPath);
+  }, path.join(workDir, "final-work"), outputPath, { width, height, preset: "ultrafast" });
 }
 
-export async function renderVideo(manifestInput, workDir, outputPath) {
+export async function renderVideo(manifestInput, workDir, outputPath, options = {}) {
   const manifest = validateRenderManifest(manifestInput);
   await mkdir(workDir, { recursive: true });
   await mkdir(path.dirname(outputPath), { recursive: true });
 
   const portrait = manifest.aspectRatio === "9:16";
   const square = manifest.aspectRatio === "1:1";
-  const width = portrait || square ? 1080 : 1920;
-  const height = portrait ? 1920 : 1080;
+  const width = options.width ?? (portrait || square ? 1080 : 1920);
+  const height = options.height ?? (portrait ? 1920 : 1080);
   const normalizedPaths = [];
 
   for (let index = 0; index < manifest.clips.length; index += 1) {
@@ -400,7 +400,7 @@ export async function renderVideo(manifestInput, workDir, outputPath) {
     "-y", "-f", "concat", "-safe", "0", "-i", concatFile,
     "-t", String(manifest.targetDurationSeconds),
     "-vf", filters.join(","),
-    "-c:v", "libx264", "-preset", "medium", "-crf", "21",
+    "-c:v", "libx264", "-preset", options.preset ?? "medium", "-crf", "23",
     "-pix_fmt", "yuv420p",
     "-c:a", "aac", "-b:a", "192k",
     "-movflags", "+faststart",
