@@ -22,6 +22,10 @@ import {
 } from "../providers/AuthProvider";
 
 import {
+  ThemeProvider,
+} from "../hooks/useTheme";
+
+import {
   initializeI18n,
 } from "../i18n";
 
@@ -232,9 +236,11 @@ function AppNavigator() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <AppNavigator />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppNavigator />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
