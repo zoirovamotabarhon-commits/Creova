@@ -128,6 +128,15 @@ void main() {
 type Props = { height?: number };
 export default function Galaxy3D({ height = 390 }: Props) {
   const look = useRef({ x: 0, y: 0 });
+  const frameRef = useRef<number | null>(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+    };
+  }, []);
   const pan = useRef({ x: 0, y: 0 });
   const responder = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => true,
@@ -175,20 +184,17 @@ export default function Galaxy3D({ height = 390 }: Props) {
     const time = gl.getUniformLocation(program, "uTime");
     const camera = gl.getUniformLocation(program, "uLook");
     const start = Date.now();
-    let frame = 0;
-    let active = true;
     const draw = () => {
-      if (!active) return;
+      if (!alive.current) return;
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform2f(resolution, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform1f(time, (Date.now() - start) / 1000);
       gl.uniform2f(camera, look.current.x, look.current.y);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.endFrameEXP();
-      frame = requestAnimationFrame(draw);
+      frameRef.current = requestAnimationFrame(draw);
     };
     draw();
-    return () => { active = false; cancelAnimationFrame(frame); };
   }, []);
 
   return (
