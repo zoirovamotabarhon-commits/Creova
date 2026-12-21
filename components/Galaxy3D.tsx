@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { PanResponder, StyleSheet, Text, View } from "react-native";
 import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
 
@@ -144,7 +144,7 @@ export default function Galaxy3D({ height = 390 }: Props) {
     };
   }, []);
   const pan = useRef({ x: 0, y: 0 });
-  const responder = useRef(PanResponder.create({
+  const responder = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => false,
     onMoveShouldSetPanResponder: (_event, gesture) =>
       Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.15 && Math.abs(gesture.dx) > 5,
@@ -155,7 +155,7 @@ export default function Galaxy3D({ height = 390 }: Props) {
         y: Math.max(-0.8, Math.min(0.8, pan.current.y + gesture.dy / 260)),
       };
     },
-  })).current;
+  }), []);
 
   const onContextCreate = useCallback((gl: ExpoWebGLRenderingContext) => {
     const compile = (type: number, source: string) => {
