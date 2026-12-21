@@ -225,7 +225,6 @@ const styles = StyleSheet.create({
   actionGlyph: { color: "#D9FF43", fontSize: 15, fontWeight: "900" },
   actionText: { color: "#F2F4EC", fontSize: 10, fontWeight: "800", flex: 1 },
   actionArrow: { color: "#A8B794", fontSize: 14, fontWeight: "900" },
-  coinAction: { flex: 1, minHeight: 43, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 11, borderRadius: 11, backgroundColor: "#D9FF43" },
   footer: { marginTop: 25, alignItems: "center" },
   footerLine: { width: 36, height: 2, borderRadius: 1, backgroundColor: "#D9FF43", marginBottom: 10 },
   footerText: { color: "#7C8770", fontSize: 7, fontWeight: "900", letterSpacing: 2 },
