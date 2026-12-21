@@ -17,6 +17,7 @@ const VIDEO_BUCKET = "videos";
 const MAX_REQUEST_BYTES = 25 * 1024 * 1024;
 const MAX_OUTPUT_BYTES = 5 * 1024 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 5 * 1024 * 1024 * 1024;
+const activeFreeTestRenders = new Set();
 
 function send(res, status, payload) {
   res.writeHead(status, { "content-type": "application/json" });
@@ -439,6 +440,83 @@ async function handleFreeTest(body) {
   }
 }
 
+function scheduleFreeTestRender(body) {
+  const generationId = String(body.generationId ?? "");
+  const userId = String(body.userId ?? "");
+  const jobId = String(body.jobId ?? "");
+  const prompt = String(body.prompt ?? "");
+  const aspectRatio = String(body.aspectRatio ?? "9:16");
+
+  if (!/^[0-9a-f-]{36}$/i.test(generationId) ||
+      !/^[0-9a-f-]{36}$/i.test(userId) ||
+      !/^[0-9a-f-]{36}$/i.test(jobId)) {
+    return { success: false, error: "Valid generationId, userId and jobId are required." , statusCode: 400 };
+  }
+  if (!prompt.trim() || prompt.length > 9000) {
+    return { success: false, error: "Prompt must contain 1–9000 characters.", statusCode: 400 };
+  }
+  if (aspectRatio !== "9:16") {
+    return { success: false, error: "The free test renderer currently supports 9:16 only.", statusCode: 400 };
+  }
+
+  if (!activeFreeTestRenders.has(jobId)) {
+    activeFreeTestRenders.add(jobId);
+    setImmediate(() => {
+      void handleFreeTest(body)
+        .catch(async (error) => {
+          const message = error instanceof Error ? error.message : "Free FFmpeg rendering failed.";
+          console.error("Free Video Studio background render failed:", message);
+          const now = new Date().toISOString();
+          await Promise.all([
+            supabaseRequest(
+              "/rest/v1/video_studio_jobs?id=eq." + encodeURIComponent(jobId) + "&status=in.(queued,processing)",
+              {
+                method: "PATCH",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                  status: "failed",
+                  last_error: message.slice(0, 2000),
+                  completed_at: now,
+                  worker_id: null,
+                  locked_at: null,
+                  render_worker_id: null,
+                  render_locked_at: null,
+                }),
+              },
+            ).catch(() => null),
+            supabaseRequest(
+              "/rest/v1/generation_history?id=eq." + encodeURIComponent(generationId) +
+                "&user_id=eq." + encodeURIComponent(userId) + "&status=in.(queued,processing)",
+              {
+                method: "PATCH",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                  status: "failed",
+                  error_message: "Free Video Studio render failed: " + message.slice(0, 1500),
+                  completed_at: now,
+                  updated_at: now,
+                }),
+              },
+            ).catch(() => null),
+          ]);
+        })
+        .finally(() => activeFreeTestRenders.delete(jobId));
+    });
+  }
+
+  return {
+    success: true,
+    generationId,
+    status: "processing",
+    progress: 1,
+    durationSeconds: 60,
+    aspectRatio: "9:16",
+    coinCost: 0,
+    sourceType: "text-scene-slideshow",
+  };
+}
+
+
 const server = createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/health") {
     return send(res, 200, { ok: true, service: "creova-video-renderer" });
@@ -464,7 +542,13 @@ const server = createServer(async (req, res) => {
     }
 
     const body = await readBody(req);
-    const result = req.url === "/render-free-test" ? await handleFreeTest(body) : await handleRender(body);
+    if (req.url === "/render-free-test") {
+      const accepted = scheduleFreeTestRender(body);
+      const statusCode = accepted.statusCode ?? 202;
+      delete accepted.statusCode;
+      return send(res, statusCode, accepted);
+    }
+    const result = await handleRender(body);
     return send(res, 200, result);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Render failed.";
