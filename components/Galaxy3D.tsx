@@ -54,10 +54,13 @@ void main() {
 
   vec3 col=vec3(0.003,0.006,0.018);
   // Deep-space stars, fixed in 3D so they shift with camera movement.
-  vec3 cell=floor(rd*420.0);
+  vec3 starGrid=rd*420.0;
+  vec3 cell=floor(starGrid);
+  vec3 local=fract(starGrid);
   float star=hash(cell);
+  vec3 starPoint=vec3(hash(cell+1.7),hash(cell+3.1),hash(cell+5.3));
   float twinkle=0.55+0.45*sin(uTime*1.7+star*90.0);
-  float starDot=step(0.997,star)*twinkle;
+  float starDot=(1.0-smoothstep(0.012,0.045,length(local-starPoint)))*step(0.992,star)*twinkle;
   col+=starDot*vec3(0.62,0.78,1.0)*1.8;
   float neb=noise(rd*18.0+vec3(0.0,uTime*0.006,0.0));
   float neb2=noise(rd*34.0-vec3(2.0,0.0,1.0));
@@ -94,7 +97,8 @@ void main() {
   col+=vec3(0.18,0.42,1.0)*halo*0.22;
 
   // Three dimensional planets with lit spherical surfaces.
-  vec3 pc=vec3(1.65,0.52,-1.35);
+  float orbitA=uTime*0.16;
+  vec3 pc=vec3(cos(orbitA)*1.72,0.52,sin(orbitA)*1.72-0.15);
   float pt=sphere(ro,rd,pc,0.34);
   if(pt>0.0) {
     vec3 p=ro+rd*pt, n=normalize(p-pc);
@@ -103,14 +107,16 @@ void main() {
     col=mix(vec3(0.008,0.015,0.045),base*(0.18+1.5*l),smoothstep(-0.15,0.2,l));
     col+=pow(max(0.0,1.0-abs(dot(n,rd))),3.0)*vec3(0.1,0.55,1.0)*0.4;
   }
-  vec3 pc2=vec3(-1.55,-0.58,-2.2);
+  float orbitB=uTime*0.105+2.0;
+  vec3 pc2=vec3(cos(orbitB)*2.05,-0.58,sin(orbitB)*2.05-0.35);
   float p2=sphere(ro,rd,pc2,0.22);
   if(p2>0.0) {
     vec3 n=normalize(ro+rd*p2-pc2);
     float l=max(dot(n,normalize(vec3(0.7,0.4,1.0))),0.0);
     col=planetColor(n,vec3(0.78,0.26,0.12),5.0)*(0.16+1.5*l);
   }
-  vec3 pc3=vec3(0.3,1.15,-3.6);
+  float orbitC=uTime*0.07+4.0;
+  vec3 pc3=vec3(cos(orbitC)*2.8,1.15,sin(orbitC)*2.8-0.65);
   float p3=sphere(ro,rd,pc3,0.15);
   if(p3>0.0) {
     vec3 n=normalize(ro+rd*p3-pc3);
