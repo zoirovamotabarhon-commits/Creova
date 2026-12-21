@@ -67,17 +67,17 @@ export default function DashboardScreen() {
 
         <View style={styles.hero}>
           <View pointerEvents="none" style={styles.heroGlow} />
-          <View pointerEvents="none" style={styles.orbit orbitOne} />
-          <View pointerEvents="none" style={styles.orbit orbitTwo} />
-          <View pointerEvents="none" style={styles.orbit orbitThree} />
+          <View pointerEvents="none" style={[styles.orbit, styles.orbitOne]} />
+          <View pointerEvents="none" style={[styles.orbit, styles.orbitTwo]} />
+          <View pointerEvents="none" style={[styles.orbit, styles.orbitThree]} />
           <View pointerEvents="none" style={styles.planetHalo} />
           <View pointerEvents="none" style={styles.planet}>
             <View style={styles.planetHighlight} />
             <View style={styles.planetCore} />
           </View>
-          <View pointerEvents="none" style={styles.star starOne} />
-          <View pointerEvents="none" style={styles.star starTwo} />
-          <View pointerEvents="none" style={styles.star starThree} />
+          <View pointerEvents="none" style={[styles.star, styles.starOne]} />
+          <View pointerEvents="none" style={[styles.star, styles.starTwo]} />
+          <View pointerEvents="none" style={[styles.star, styles.starThree]} />
           <View style={styles.heroCopy}>
             <Text style={styles.heroKicker}>BIR G‘OYA. CHEKSIZ IMKONIYAT.</Text>
             <Text style={styles.heroTitle}>Kelajakni{"\n"}yarating.</Text>
