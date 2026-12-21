@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { PanResponder, StyleSheet, Text, View } from "react-native";
 import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
 
@@ -144,18 +144,21 @@ export default function Galaxy3D({ height = 390 }: Props) {
     };
   }, []);
   const pan = useRef({ x: 0, y: 0 });
-  const responder = useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponder: (_event, gesture) =>
-      Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.15 && Math.abs(gesture.dx) > 5,
-    onPanResponderGrant: () => { pan.current = { ...look.current }; },
-    onPanResponderMove: (_event, gesture) => {
-      look.current = {
-        x: Math.max(-1.2, Math.min(1.2, pan.current.x + gesture.dx / 260)),
-        y: Math.max(-0.8, Math.min(0.8, pan.current.y + gesture.dy / 260)),
-      };
-    },
-  }), []);
+  const [responder, setResponder] = useState<ReturnType<typeof PanResponder.create> | null>(null);
+  useEffect(() => {
+    setResponder(PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: (_event, gesture) =>
+        Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.15 && Math.abs(gesture.dx) > 5,
+      onPanResponderGrant: () => { pan.current = { ...look.current }; },
+      onPanResponderMove: (_event, gesture) => {
+        look.current = {
+          x: Math.max(-1.2, Math.min(1.2, pan.current.x + gesture.dx / 260)),
+          y: Math.max(-0.8, Math.min(0.8, pan.current.y + gesture.dy / 260)),
+        };
+      },
+    }));
+  }, []);
 
   const onContextCreate = useCallback((gl: ExpoWebGLRenderingContext) => {
     const compile = (type: number, source: string) => {
@@ -205,7 +208,7 @@ export default function Galaxy3D({ height = 390 }: Props) {
   }, []);
 
   return (
-    <View style={[styles.frame, { height }]} {...responder.panHandlers}>
+    <View style={[styles.frame, { height }]} {...(responder?.panHandlers ?? {})}>
       <GLView style={StyleSheet.absoluteFill} onContextCreate={onContextCreate} />
       <View pointerEvents="none" style={styles.label}>
         <Text style={styles.kicker}>CREOVA • DEEP SPACE</Text>
