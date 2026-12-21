@@ -2,20 +2,14 @@ import React from "react";
 import { router } from "expo-router";
 import {
   Pressable,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from "react-native-reanimated";
+import Galaxy3D from "../components/Galaxy3D";
 import { FEATURES } from "../constants/features";
 
 const FEATURE_ROUTES: Record<string, string> = {
@@ -40,107 +34,12 @@ const FEATURE_META: Record<string, { color: string; symbol: string; title: strin
   "Kontent Studio": { color: "#FFC28D", symbol: "✦", title: "COSMOS / 08", hint: "Kontent koinotingni boshqar" },
 };
 
-const STARS = [
-  [4, 7, 2], [13, 13, 1], [22, 5, 2], [31, 17, 1], [42, 8, 2], [53, 14, 1],
-  [65, 5, 2], [77, 12, 1], [89, 7, 2], [96, 22, 1], [7, 29, 1], [17, 36, 2],
-  [29, 27, 1], [39, 39, 2], [51, 30, 1], [63, 40, 2], [74, 31, 1], [86, 38, 2],
-  [94, 47, 1], [5, 53, 2], [15, 62, 1], [27, 51, 2], [37, 67, 1], [48, 57, 2],
-  [60, 69, 1], [72, 57, 2], [83, 67, 1], [93, 59, 2], [9, 78, 1], [21, 87, 2],
-  [34, 77, 1], [46, 91, 2], [58, 81, 1], [69, 92, 2], [81, 79, 1], [92, 89, 2],
-] as const;
-
-function Star({ x, y, size }: { x: number; y: number; size: number }) {
-  const shimmer = useSharedValue(0.2);
-  React.useEffect(() => {
-    shimmer.value = withRepeat(
-      withTiming(1, { duration: 1100 + ((x * 17 + y * 11) % 1900), easing: Easing.inOut(Easing.ease) }),
-      -1,
-      true,
-    );
-  }, [shimmer, x, y]);
-  const style = useAnimatedStyle(() => ({
-    opacity: 0.18 + shimmer.value * 0.82,
-    transform: [{ scale: 0.65 + shimmer.value * 0.75 }],
-  }));
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[styles.star, { left: `${x}%`, top: `${y}%`, width: size, height: size }, style]}
-    />
-  );
-}
-
-function GalaxyScene({ width }: { width: number }) {
-  const spin = useSharedValue(0);
-  const counterSpin = useSharedValue(0);
-  React.useEffect(() => {
-    spin.value = withRepeat(withTiming(360, { duration: 62000, easing: Easing.linear }), -1, false);
-    counterSpin.value = withRepeat(withTiming(-360, { duration: 88000, easing: Easing.linear }), -1, false);
-  }, [spin, counterSpin]);
-  const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
-  const counterStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${counterSpin.value}deg` }] }));
-  const size = Math.min(width - 24, 370);
-  return (
-    <View style={[styles.galaxyStage, { width: size, height: size }]}>
-      <View style={styles.galaxyGlow} />
-      <Animated.View style={[styles.galaxyOrbit, styles.orbitOne, spinStyle]}>
-        <View style={styles.orbitPlanetA} />
-        <View style={styles.orbitSparkA} />
-      </Animated.View>
-      <Animated.View style={[styles.galaxyOrbit, styles.orbitTwo, counterStyle]}>
-        <View style={styles.orbitPlanetB} />
-        <View style={styles.orbitSparkB} />
-      </Animated.View>
-      <Animated.View style={[styles.galaxyOrbit, styles.orbitThree, spinStyle]}>
-        <View style={styles.orbitPlanetC} />
-      </Animated.View>
-      <View style={styles.galaxyCoreHalo} />
-      <View style={styles.galaxyCore}>
-        <View style={styles.coreLight} />
-        <View style={styles.coreShadow} />
-      </View>
-      <View style={styles.galaxyDustOne} />
-      <View style={styles.galaxyDustTwo} />
-      <View style={styles.galaxyDustThree} />
-      <View style={styles.galaxyCaption}>
-        <Text style={styles.galaxyCaptionTop}>MILKY WAY • CREOVA</Text>
-        <Text style={styles.galaxyCaptionBottom}>A UNIVERSE OF IDEAS</Text>
-      </View>
-    </View>
-  );
-}
-
 export default function DashboardScreen() {
   const { width } = useWindowDimensions();
-  const scrollY = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler({
-    onScroll: (event) => {
-      scrollY.value = event.contentOffset.y;
-    },
-  });
-  const nebulaParallax = useAnimatedStyle(() => ({
-    transform: [{ translateY: scrollY.value * 0.16 }],
-  }));
-
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="light-content" backgroundColor="#030611" />
-      <Animated.View pointerEvents="none" style={[styles.nebulaBackdrop, nebulaParallax]}>
-        <View style={styles.nebulaBlue} />
-        <View style={styles.nebulaPurple} />
-        <View style={styles.nebulaTeal} />
-      </Animated.View>
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        {STARS.map(([x, y, size], index) => (
-          <Star key={index} x={x} y={y} size={size} />
-        ))}
-      </View>
-      <Animated.ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-      >
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={styles.brandLockup}>
             <View style={styles.brandGlyph}><Text style={styles.brandGlyphText}>✦</Text></View>
@@ -166,7 +65,7 @@ export default function DashboardScreen() {
           <Text style={styles.heroDescription}>Har bir g‘oya — yangi galaktika. Uni CREOVA bilan kashf eting.</Text>
         </View>
 
-        <GalaxyScene width={width} />
+        <Galaxy3D height={Math.min(420, Math.max(320, width * 0.96))} />
 
         <View style={styles.exploreRow}>
           <View>
@@ -231,7 +130,7 @@ export default function DashboardScreen() {
           <Text style={styles.footerText}>THE UNIVERSE IS YOURS TO CREATE</Text>
           <Text style={styles.footerBrand}>CREOVA®</Text>
         </View>
-      </Animated.ScrollView>
+      </ScrollView>
     </View>
   );
 }
