@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import { PanResponder, StyleSheet, Text, View } from "react-native";
-import { GLView, ExpoWebGLRenderingContext } from "expo-gl";
+import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
 
 const VERTEX = `
 attribute vec2 aPosition;
@@ -39,7 +39,7 @@ float sphere(vec3 ro, vec3 rd, vec3 center, float radius) {
   return t>0.0?t:-b+sqrt(h);
 }
 vec3 planetColor(vec3 p, vec3 base, float seed) {
-  float n = noise(p*5.0+seed)+0.45*noise(p*13.0-seed);
+  float n = noise(p*5.0+vec3(seed))+0.45*noise(p*13.0-vec3(seed));
   return base*(0.42+0.8*n);
 }
 void main() {
@@ -58,7 +58,7 @@ void main() {
   vec3 cell=floor(starGrid);
   vec3 local=fract(starGrid);
   float star=hash(cell);
-  vec3 starPoint=vec3(hash(cell+1.7),hash(cell+3.1),hash(cell+5.3));
+  vec3 starPoint=vec3(hash(cell+vec3(1.7)),hash(cell+vec3(3.1)),hash(cell+vec3(5.3)));
   float twinkle=0.55+0.45*sin(uTime*1.7+star*90.0);
   float starDot=(1.0-smoothstep(0.012,0.045,length(local-starPoint)))*step(0.992,star)*twinkle;
   col+=starDot*vec3(0.62,0.78,1.0)*1.8;
