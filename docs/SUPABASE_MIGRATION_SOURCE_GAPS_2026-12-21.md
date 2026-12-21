@@ -17,7 +17,7 @@ The live Supabase migration ledger was queried directly on 2026-12-21. These fiv
 
 ## Recovery conclusion
 
-- The current GitHub repository and its 12 discoverable branches were inspected for migration sources. The exact five missing bodies were not recovered from the checked-in source.
+- The current `main` migration directory and the repository's branch-name inventory were inspected. GitHub code search did not locate the exact missing bodies on `main`; the connector could not enumerate migration-directory contents for slash-named branches, so those branch trees remain unverified. The exact five bodies were not recovered from the accessible checked-in source.
 - The live migration ledger stores each migration's version and name, not the original SQL text. The ledger alone cannot reconstruct the SQL body.
 - The four later/related source files above document current or superseding behavior. They must not be relabelled as the exact historical originals without the original authoring artifact or a verified backup.
 - No synthetic SQL has been placed under the missing historical version numbers. No migration history row was edited or deleted.
