@@ -38,7 +38,7 @@ export default function DashboardScreen() {
   const { width } = useWindowDimensions();
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="light-content" backgroundColor="#030611" />
+      <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={styles.brandLockup}>
