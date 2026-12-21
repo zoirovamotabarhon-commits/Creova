@@ -1,0 +1,13 @@
+ALTER FUNCTION public.claim_video_studio_job(uuid, text, integer) SET search_path = '';
+ALTER FUNCTION public.claim_video_studio_render(uuid, text, integer) SET search_path = '';
+ALTER FUNCTION public.complete_video_studio_render(uuid, text, text) SET search_path = '';
+ALTER FUNCTION public.consume_content_ai_daily_quota(uuid, integer) SET search_path = '';
+ALTER FUNCTION public.handle_new_user() SET search_path = '';
+ALTER FUNCTION public.handle_new_user_role() SET search_path = '';
+ALTER FUNCTION public.handle_new_user_subscription() SET search_path = '';
+ALTER FUNCTION public.handle_new_user_wallet() SET search_path = '';
+ALTER FUNCTION public.heartbeat_video_studio_job(uuid, text) SET search_path = '';
+ALTER FUNCTION public.reap_video_studio_jobs(integer) SET search_path = '';
+ALTER FUNCTION public.release_vision_analysis(uuid, text) SET search_path = '';
+ALTER FUNCTION public.reserve_vision_analysis(uuid) SET search_path = '';
+ALTER FUNCTION public.set_profiles_updated_at() SET search_path = '';
