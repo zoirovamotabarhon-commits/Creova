@@ -145,8 +145,9 @@ export default function Galaxy3D({ height = 390 }: Props) {
   }, []);
   const pan = useRef({ x: 0, y: 0 });
   const responder = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: () => true,
+    onStartShouldSetPanResponder: () => false,
+    onMoveShouldSetPanResponder: (_event, gesture) =>
+      Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.15 && Math.abs(gesture.dx) > 5,
     onPanResponderGrant: () => { pan.current = { ...look.current }; },
     onPanResponderMove: (_event, gesture) => {
       look.current = {
