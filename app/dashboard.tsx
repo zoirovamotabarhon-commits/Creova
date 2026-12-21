@@ -1,12 +1,20 @@
 import { router } from "expo-router";
 import {
   Pressable,
-  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
 import { FEATURES } from "../constants/features";
 
 const FEATURE_ROUTES: Record<string, string> = {
@@ -20,31 +28,124 @@ const FEATURE_ROUTES: Record<string, string> = {
   "Kontent Studio": "/content-studio",
 };
 
-const FEATURE_META: Record<string, { label: string; color: string; symbol: string; hint: string }> = {
-  "AI Chat": { label: "SUHBAT", color: "#B6A4FF", symbol: "✳", hint: "Aqlli yordamchi" },
-  "AI Image": { label: "TASVIR", color: "#FF9E79", symbol: "◈", hint: "Tasavvurni chizing" },
-  "AI Video": { label: "VIDEO", color: "#8DE4D0", symbol: "▶", hint: "G‘oyaga harakat bering" },
-  "AI Music": { label: "MUSIQA", color: "#F3C86B", symbol: "♫", hint: "O‘z ohangingizni toping" },
-  "AI Voice": { label: "OVOZ", color: "#8CC5FF", symbol: "〰", hint: "Matnni jonlantiring" },
-  "AI Code": { label: "KOD", color: "#D6ED82", symbol: "</>", hint: "Yarating va sinang" },
-  "AI Vision": { label: "TAHLIL", color: "#F2A7CF", symbol: "◎", hint: "Rasmni anglang" },
-  "Kontent Studio": { label: "STUDIO", color: "#FFA96B", symbol: "✦", hint: "Kontentni rejalang" },
+const FEATURE_META: Record<string, { color: string; symbol: string; title: string; hint: string }> = {
+  "AI Chat": { color: "#A9B8FF", symbol: "✧", title: "NEBULA / 01", hint: "Aqlli suhbat olami" },
+  "AI Image": { color: "#FFB18C", symbol: "◈", title: "ORION / 02", hint: "Tasavvurni tasvirga aylantir" },
+  "AI Video": { color: "#83E9E1", symbol: "▷", title: "PULSAR / 03", hint: "G‘oyalarga harakat ber" },
+  "AI Music": { color: "#F4D18B", symbol: "♫", title: "LYRA / 04", hint: "O‘z musiqiy olamingni yarat" },
+  "AI Voice": { color: "#9ED5FF", symbol: "〰", title: "ECHO / 05", hint: "Ovoz bilan jonlantir" },
+  "AI Code": { color: "#C7F18E", symbol: "⌘", title: "QUANTUM / 06", hint: "Kelajak texnologiyasini qur" },
+  "AI Vision": { color: "#E9A9FF", symbol: "◎", title: "LUMEN / 07", hint: "Tasvirlar sirini och" },
+  "Kontent Studio": { color: "#FFC28D", symbol: "✦", title: "COSMOS / 08", hint: "Kontent koinotingni boshqar" },
 };
 
+const STARS = [
+  [4, 7, 2], [13, 13, 1], [22, 5, 2], [31, 17, 1], [42, 8, 2], [53, 14, 1],
+  [65, 5, 2], [77, 12, 1], [89, 7, 2], [96, 22, 1], [7, 29, 1], [17, 36, 2],
+  [29, 27, 1], [39, 39, 2], [51, 30, 1], [63, 40, 2], [74, 31, 1], [86, 38, 2],
+  [94, 47, 1], [5, 53, 2], [15, 62, 1], [27, 51, 2], [37, 67, 1], [48, 57, 2],
+  [60, 69, 1], [72, 57, 2], [83, 67, 1], [93, 59, 2], [9, 78, 1], [21, 87, 2],
+  [34, 77, 1], [46, 91, 2], [58, 81, 1], [69, 92, 2], [81, 79, 1], [92, 89, 2],
+] as const;
+
+function Star({ x, y, size }: { x: number; y: number; size: number }) {
+  const shimmer = useSharedValue(0.2);
+  React.useEffect(() => {
+    shimmer.value = withRepeat(
+      withTiming(1, { duration: 1100 + ((x * 17 + y * 11) % 1900), easing: Easing.inOut(Easing.ease) }),
+      -1,
+      true,
+    );
+  }, [shimmer, x, y]);
+  const style = useAnimatedStyle(() => ({
+    opacity: 0.18 + shimmer.value * 0.82,
+    transform: [{ scale: 0.65 + shimmer.value * 0.75 }],
+  }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.star, { left: `${x}%`, top: `${y}%`, width: size, height: size }, style]}
+    />
+  );
+}
+
+function GalaxyScene({ width }: { width: number }) {
+  const spin = useSharedValue(0);
+  const counterSpin = useSharedValue(0);
+  React.useEffect(() => {
+    spin.value = withRepeat(withTiming(360, { duration: 62000, easing: Easing.linear }), -1, false);
+    counterSpin.value = withRepeat(withTiming(-360, { duration: 88000, easing: Easing.linear }), -1, false);
+  }, [spin, counterSpin]);
+  const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
+  const counterStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${counterSpin.value}deg` }] }));
+  const size = Math.min(width - 24, 370);
+  return (
+    <View style={[styles.galaxyStage, { width: size, height: size }]}>
+      <View style={styles.galaxyGlow} />
+      <Animated.View style={[styles.galaxyOrbit, styles.orbitOne, spinStyle]}>
+        <View style={styles.orbitPlanetA} />
+        <View style={styles.orbitSparkA} />
+      </Animated.View>
+      <Animated.View style={[styles.galaxyOrbit, styles.orbitTwo, counterStyle]}>
+        <View style={styles.orbitPlanetB} />
+        <View style={styles.orbitSparkB} />
+      </Animated.View>
+      <Animated.View style={[styles.galaxyOrbit, styles.orbitThree, spinStyle]}>
+        <View style={styles.orbitPlanetC} />
+      </Animated.View>
+      <View style={styles.galaxyCoreHalo} />
+      <View style={styles.galaxyCore}>
+        <View style={styles.coreLight} />
+        <View style={styles.coreShadow} />
+      </View>
+      <View style={styles.galaxyDustOne} />
+      <View style={styles.galaxyDustTwo} />
+      <View style={styles.galaxyDustThree} />
+      <View style={styles.galaxyCaption}>
+        <Text style={styles.galaxyCaptionTop}>MILKY WAY • CREOVA</Text>
+        <Text style={styles.galaxyCaptionBottom}>A UNIVERSE OF IDEAS</Text>
+      </View>
+    </View>
+  );
+}
+
 export default function DashboardScreen() {
+  const { width } = useWindowDimensions();
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.value = event.contentOffset.y;
+    },
+  });
+  const nebulaParallax = useAnimatedStyle(() => ({
+    transform: [{ translateY: scrollY.value * 0.16 }],
+  }));
+
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="light-content" />
-      <ScrollView
+      <StatusBar barStyle="light-content" backgroundColor="#030611" />
+      <Animated.View pointerEvents="none" style={[styles.nebulaBackdrop, nebulaParallax]}>
+        <View style={styles.nebulaBlue} />
+        <View style={styles.nebulaPurple} />
+        <View style={styles.nebulaTeal} />
+      </Animated.View>
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        {STARS.map(([x, y, size], index) => (
+          <Star key={index} x={x} y={y} size={size} />
+        ))}
+      </View>
+      <Animated.ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         <View style={styles.header}>
           <View style={styles.brandLockup}>
-            <View style={styles.brandMark}><View style={styles.brandMarkCore} /></View>
+            <View style={styles.brandGlyph}><Text style={styles.brandGlyphText}>✦</Text></View>
             <View>
               <Text style={styles.brand}>CREOVA</Text>
-              <Text style={styles.brandSub}>AI CREATIVE LAB</Text>
+              <Text style={styles.brandSub}>EXPLORE THE IMPOSSIBLE</Text>
             </View>
           </View>
           <Pressable
@@ -57,44 +158,24 @@ export default function DashboardScreen() {
           </Pressable>
         </View>
 
-        <View style={styles.hero}>
-          <View style={styles.heroTopLine}>
-            <View style={styles.heroTag}><View style={styles.tagDot} /><Text style={styles.heroTagText}>CHEKSIZ IJOD MAYDONI</Text></View>
-            <Text style={styles.heroIndex}>01 / 08</Text>
-          </View>
-          <View pointerEvents="none" style={styles.artwork}>
-            <View style={styles.artHalo} />
-            <View style={styles.artRingOuter} />
-            <View style={styles.artRingInner} />
-            <View style={styles.artSphere}>
-              <View style={styles.sphereShine} />
-              <View style={styles.sphereShade} />
-            </View>
-            <View style={styles.artSpark}>✳</View>
-            <View style={styles.artMiniDot} />
-          </View>
-          <View style={styles.heroCopy}>
-            <Text style={styles.heroOverline}>ODDIY G‘OYA EMAS.</Text>
-            <Text style={styles.heroTitle}>BUYUK{ "\n" }ISH YARAT.</Text>
-            <Text style={styles.heroDescription}>Fikringizga shakl bering. Qolganini CREOVA bilan yarating.</Text>
-            <Pressable
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.heroCta, pressed && styles.ctaPressed]}
-              onPress={() => router.push("/ai-chat")}
-            >
-              <Text style={styles.heroCtaText}>G‘OYANI BOSHLASH</Text>
-              <Text style={styles.heroCtaArrow}>↗</Text>
-            </Pressable>
-          </View>
-          <Text style={styles.heroWatermark}>CREATE WITHOUT LIMITS</Text>
+        <View style={styles.heroIntro}>
+          <View style={styles.livePill}><View style={styles.liveDot} /><Text style={styles.liveText}>GALAKTIKA FAOL</Text></View>
+          <Text style={styles.heroEyebrow}>CHEKSIZLIKKA XUSH KELIBSIZ</Text>
+          <Text style={styles.heroTitle}>FIKRINGIZ —{ "\n" }YANGI OLAM.</Text>
+          <Text style={styles.heroDescription}>Har bir g‘oya — yangi galaktika. Uni CREOVA bilan kashf eting.</Text>
         </View>
 
-        <View style={styles.sectionHead}>
+        <GalaxyScene width={width} />
+
+        <View style={styles.exploreRow}>
           <View>
-            <Text style={styles.sectionEyebrow}>SIZNING ASBOBLARINGIZ</Text>
-            <Text style={styles.sectionTitle}>Nima yaratamiz?</Text>
+            <Text style={styles.sectionEyebrow}>KOINOT XARITASI</Text>
+            <Text style={styles.sectionTitle}>Qaysi olamga sayohat?</Text>
           </View>
-          <View style={styles.countBadge}><Text style={styles.countText}>08</Text></View>
+          <View style={styles.coordinates}>
+            <Text style={styles.coordinatesTop}>COORD</Text>
+            <Text style={styles.coordinatesValue}>09:24:∞</Text>
+          </View>
         </View>
 
         <View style={styles.featureGrid}>
@@ -102,131 +183,132 @@ export default function DashboardScreen() {
             const meta = FEATURE_META[feature.title];
             const route = FEATURE_ROUTES[feature.title];
             if (!meta || !route) return null;
-            const featured = feature.title === "AI Image" || feature.title === "AI Video";
             return (
               <Pressable
                 key={feature.title}
                 accessibilityRole="button"
                 style={({ pressed }) => [
                   styles.featureCard,
-                  featured && styles.featureCardFeatured,
                   { borderColor: meta.color + "55" },
                   pressed && styles.pressed,
                 ]}
                 onPress={() => router.push(route as never)}
               >
-                <View style={styles.featureTop}>
-                  <View style={[styles.featureSymbolWrap, { backgroundColor: meta.color + "20" }]}>
+                <View style={styles.featurePlanetRow}>
+                  <View style={[styles.featurePlanet, { borderColor: meta.color + "99", shadowColor: meta.color }]}>
                     <Text style={[styles.featureSymbol, { color: meta.color }]}>{meta.symbol}</Text>
                   </View>
-                  <Text style={styles.featureNumber}>0{index + 1}</Text>
+                  <Text style={styles.featureIndex}>{meta.title}</Text>
                 </View>
-                <View>
-                  <Text style={[styles.featureLabel, { color: meta.color }]}>{meta.label}</Text>
-                  <Text style={styles.featureTitle}>{feature.title}</Text>
-                  <Text style={styles.featureHint}>{meta.hint}</Text>
-                </View>
-                <View style={[styles.featureArrow, { backgroundColor: meta.color }]}>
-                  <Text style={styles.featureArrowText}>↗</Text>
-                </View>
+                <Text style={styles.featureTitle}>{feature.title}</Text>
+                <Text style={styles.featureHint}>{meta.hint}</Text>
+                <View style={[styles.featureOrbit, { borderColor: meta.color + "55" }]} />
+                <Text style={[styles.featureArrow, { color: meta.color }]}>↗</Text>
               </Pressable>
             );
           })}
         </View>
 
-        <View style={styles.bottomPanel}>
-          <View style={styles.bottomPanelCopy}>
-            <Text style={styles.bottomEyebrow}>CREOVA ACCOUNT</Text>
-            <Text style={styles.bottomTitle}>Ijodingiz{ "\n"}bir joyda.</Text>
-          </View>
-          <View style={styles.bottomActions}>
-            <Pressable style={styles.profileAction} onPress={() => router.push("/profile")}>
-              <Text style={styles.actionGlyph}>◉</Text>
-              <Text style={styles.actionText}>Profil</Text>
-              <Text style={styles.actionArrow}>↗</Text>
+        <View style={styles.accountPanel}>
+          <Text style={styles.accountEyebrow}>YOUR SPACECRAFT</Text>
+          <Text style={styles.accountTitle}>Sayohatingizni davom ettiring.</Text>
+          <View style={styles.accountActions}>
+            <Pressable style={styles.accountAction} onPress={() => router.push("/profile")}>
+              <Text style={styles.accountActionIcon}>◉</Text>
+              <Text style={styles.accountActionText}>Profil</Text>
+              <Text style={styles.accountArrow}>↗</Text>
             </Pressable>
-            <Pressable style={styles.coinAction} onPress={() => router.push("/coin-shop")}>
-              <Text style={styles.actionGlyph}>✦</Text>
-              <Text style={styles.actionText}>Coin do‘koni</Text>
-              <Text style={styles.actionArrow}>↗</Text>
+            <Pressable style={[styles.accountAction, styles.coinAction]} onPress={() => router.push("/coin-shop")}>
+              <Text style={styles.accountActionIcon}>✦</Text>
+              <Text style={styles.accountActionText}>Coin do‘koni</Text>
+              <Text style={styles.accountArrow}>↗</Text>
             </Pressable>
           </View>
         </View>
         <View style={styles.footer}>
-          <View style={styles.footerLine} />
-          <Text style={styles.footerText}>MADE FOR THE NEXT BIG IDEA</Text>
-          <Text style={styles.footerVersion}>CREOVA®</Text>
+          <Text style={styles.footerStar}>✧</Text>
+          <Text style={styles.footerText}>THE UNIVERSE IS YOURS TO CREATE</Text>
+          <Text style={styles.footerBrand}>CREOVA®</Text>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }
 
+import React from "react";
+
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#090B0A" },
-  content: { paddingHorizontal: 19, paddingTop: 18, paddingBottom: 34 },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 19 },
-  brandLockup: { flexDirection: "row", alignItems: "center", gap: 10 },
-  brandMark: { width: 34, height: 34, borderRadius: 11, backgroundColor: "#D9FF43", alignItems: "center", justifyContent: "center", transform: [{ rotate: "-10deg" }] },
-  brandMarkCore: { width: 13, height: 13, borderRadius: 4, borderWidth: 2, borderColor: "#10130B", transform: [{ rotate: "45deg" }] },
-  brand: { color: "#F7F8F2", fontSize: 19, fontWeight: "900", letterSpacing: 3.2 },
-  brandSub: { color: "#737A6A", fontSize: 7, fontWeight: "800", letterSpacing: 2.1, marginTop: 2 },
-  settingsButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#171B15", borderWidth: 1, borderColor: "#30382A", alignItems: "center", justifyContent: "center" },
-  settingsGlyph: { color: "#D9FF43", fontSize: 22, fontWeight: "600" },
-  hero: { minHeight: 356, borderRadius: 25, backgroundColor: "#D9FF43", padding: 19, overflow: "hidden", marginBottom: 31 },
-  heroTopLine: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", zIndex: 2 },
-  heroTag: { flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: "#17200D", borderRadius: 30, paddingHorizontal: 10, paddingVertical: 7 },
-  tagDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#D9FF43" },
-  heroTagText: { color: "#E7F8B6", fontSize: 8, fontWeight: "900", letterSpacing: 1 },
-  heroIndex: { color: "#53652A", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
-  artwork: { position: "absolute", right: -12, top: 42, width: 224, height: 220 },
-  artHalo: { position: "absolute", width: 174, height: 174, borderRadius: 87, backgroundColor: "#B5E42A", right: 16, top: 16 },
-  artRingOuter: { position: "absolute", width: 220, height: 92, borderRadius: 110, borderWidth: 2, borderColor: "#526A1C", right: -1, top: 64, transform: [{ rotate: "-34deg" }] },
-  artRingInner: { position: "absolute", width: 190, height: 76, borderRadius: 100, borderWidth: 1, borderColor: "#7B9E24", right: 12, top: 73, transform: [{ rotate: "35deg" }] },
-  artSphere: { position: "absolute", width: 116, height: 116, borderRadius: 58, right: 43, top: 43, backgroundColor: "#202A13", overflow: "hidden", borderWidth: 1, borderColor: "#647D28" },
-  sphereShine: { position: "absolute", width: 92, height: 34, borderRadius: 40, backgroundColor: "#8CA83C", top: 12, left: 11, transform: [{ rotate: "-28deg" }] },
-  sphereShade: { position: "absolute", width: 130, height: 63, borderRadius: 55, backgroundColor: "#10170B", bottom: -23, left: -7 },
-  artSpark: { position: "absolute", color: "#263416", fontSize: 28, right: 23, top: 13 },
-  artMiniDot: { position: "absolute", width: 8, height: 8, borderRadius: 4, backgroundColor: "#263416", left: 23, bottom: 34 },
-  heroCopy: { position: "absolute", left: 20, right: 18, bottom: 24, zIndex: 2 },
-  heroOverline: { color: "#33451A", fontSize: 10, fontWeight: "900", letterSpacing: 2.2, marginBottom: 4 },
-  heroTitle: { color: "#10150B", fontSize: 42, lineHeight: 42, fontWeight: "900", letterSpacing: -1.7 },
-  heroDescription: { color: "#3B4A20", fontSize: 11, lineHeight: 16, maxWidth: 225, marginTop: 8, fontWeight: "600" },
-  heroCta: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#11170B", borderRadius: 13, paddingHorizontal: 14, paddingVertical: 11, width: 177, marginTop: 13 },
-  heroCtaText: { color: "#E4FF9B", fontSize: 9, fontWeight: "900", letterSpacing: 1 },
-  heroCtaArrow: { color: "#D9FF43", fontSize: 16, fontWeight: "800" },
-  ctaPressed: { opacity: 0.78, transform: [{ scale: 0.98 }] },
-  heroWatermark: { position: "absolute", right: 14, bottom: 9, color: "#6C8B20", fontSize: 6, fontWeight: "900", letterSpacing: 1.7 },
-  sectionHead: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 15 },
-  sectionEyebrow: { color: "#9DA88A", fontSize: 8, fontWeight: "900", letterSpacing: 2 },
-  sectionTitle: { color: "#F5F7EF", fontSize: 23, fontWeight: "900", letterSpacing: -0.7, marginTop: 4 },
-  countBadge: { width: 34, height: 34, borderRadius: 11, backgroundColor: "#D9FF43", alignItems: "center", justifyContent: "center" },
-  countText: { color: "#12170B", fontSize: 11, fontWeight: "900" },
-  featureGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 11 },
-  featureCard: { width: "48.4%", minHeight: 148, borderRadius: 18, backgroundColor: "#141812", borderWidth: 1, padding: 13, justifyContent: "space-between", overflow: "hidden" },
-  featureCardFeatured: { backgroundColor: "#1B2118" },
-  featureTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  featureSymbolWrap: { width: 37, height: 37, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  featureSymbol: { fontSize: 20, fontWeight: "900" },
-  featureNumber: { color: "#59634F", fontSize: 9, fontWeight: "800", letterSpacing: 1 },
-  featureLabel: { fontSize: 7, fontWeight: "900", letterSpacing: 2, marginBottom: 4 },
-  featureTitle: { color: "#F4F6EF", fontSize: 16, fontWeight: "900", letterSpacing: -0.3 },
-  featureHint: { color: "#929B85", fontSize: 9, marginTop: 4 },
-  featureArrow: { position: "absolute", right: 12, bottom: 12, width: 23, height: 23, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  featureArrowText: { color: "#11150C", fontSize: 13, fontWeight: "900" },
-  pressed: { opacity: 0.78, transform: [{ scale: 0.985 }] },
-  bottomPanel: { marginTop: 22, borderRadius: 19, padding: 16, backgroundColor: "#171C14", borderWidth: 1, borderColor: "#303A27" },
-  bottomPanelCopy: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 13 },
-  bottomEyebrow: { color: "#A8B794", fontSize: 8, fontWeight: "900", letterSpacing: 1.8 },
-  bottomTitle: { color: "#D9FF43", fontSize: 20, lineHeight: 21, fontWeight: "900", textAlign: "right" },
-  bottomActions: { flexDirection: "row", gap: 9 },
-  profileAction: { flex: 1, minHeight: 43, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 11, borderRadius: 11, backgroundColor: "#242B1E" },
-  coinAction: { flex: 1, minHeight: 43, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 11, borderRadius: 11, backgroundColor: "#D9FF43" },
-  actionGlyph: { color: "#D9FF43", fontSize: 15, fontWeight: "900" },
-  actionText: { color: "#F2F4EC", fontSize: 10, fontWeight: "800", flex: 1 },
-  actionArrow: { color: "#A8B794", fontSize: 14, fontWeight: "900" },
-  footer: { marginTop: 25, alignItems: "center" },
-  footerLine: { width: 36, height: 2, borderRadius: 1, backgroundColor: "#D9FF43", marginBottom: 10 },
-  footerText: { color: "#7C8770", fontSize: 7, fontWeight: "900", letterSpacing: 2 },
-  footerVersion: { color: "#47513D", fontSize: 7, fontWeight: "900", letterSpacing: 2, marginTop: 5 },
+  screen: { flex: 1, backgroundColor: "#030611" },
+  content: { paddingHorizontal: 17, paddingTop: 16, paddingBottom: 44 },
+  nebulaBackdrop: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
+  nebulaBlue: { position: "absolute", width: 310, height: 420, borderRadius: 210, backgroundColor: "#102A69", opacity: 0.35, top: 100, left: -150, transform: [{ rotate: "32deg" }] },
+  nebulaPurple: { position: "absolute", width: 280, height: 390, borderRadius: 180, backgroundColor: "#54266F", opacity: 0.24, top: 450, right: -150, transform: [{ rotate: "-35deg" }] },
+  nebulaTeal: { position: "absolute", width: 250, height: 330, borderRadius: 170, backgroundColor: "#0A5964", opacity: 0.2, top: 950, left: -120 },
+  star: { position: "absolute", borderRadius: 10, backgroundColor: "#EAF5FF", shadowColor: "#A9D8FF", shadowOpacity: 0.95, shadowRadius: 5, elevation: 3 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 27 },
+  brandLockup: { flexDirection: "row", alignItems: "center", gap: 11 },
+  brandGlyph: { width: 39, height: 39, borderRadius: 20, borderWidth: 1, borderColor: "#6A9DCE", backgroundColor: "#10223D", alignItems: "center", justifyContent: "center" },
+  brandGlyphText: { color: "#CDEAFF", fontSize: 20 },
+  brand: { color: "#F4F8FF", fontSize: 18, fontWeight: "900", letterSpacing: 4 },
+  brandSub: { color: "#7189AA", fontSize: 6, fontWeight: "800", letterSpacing: 1.6, marginTop: 3 },
+  settingsButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#0B1528", borderWidth: 1, borderColor: "#263C5D", alignItems: "center", justifyContent: "center" },
+  settingsGlyph: { color: "#B9D9F8", fontSize: 21 },
+  heroIntro: { alignItems: "center", marginTop: 2, marginBottom: -4 },
+  livePill: { flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderColor: "#28516A", backgroundColor: "#0B1B2C", paddingHorizontal: 12, paddingVertical: 7, borderRadius: 30, marginBottom: 18 },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#63F4D0" },
+  liveText: { color: "#9FEDE1", fontSize: 8, fontWeight: "900", letterSpacing: 1.8 },
+  heroEyebrow: { color: "#89A7CE", fontSize: 8, fontWeight: "800", letterSpacing: 2.8 },
+  heroTitle: { color: "#F2F7FF", fontSize: 35, lineHeight: 39, fontWeight: "900", letterSpacing: 1.2, textAlign: "center", marginTop: 8, textShadowColor: "#559DFF", textShadowRadius: 18 },
+  heroDescription: { color: "#A3B7D2", fontSize: 11, lineHeight: 17, textAlign: "center", maxWidth: 280, marginTop: 9 },
+  galaxyStage: { alignSelf: "center", alignItems: "center", justifyContent: "center", marginTop: 5, marginBottom: 5 },
+  galaxyGlow: { position: "absolute", width: "88%", height: "88%", borderRadius: 300, backgroundColor: "#143A70", opacity: 0.23 },
+  galaxyOrbit: { position: "absolute", borderWidth: 1, borderRadius: 500, alignItems: "center", justifyContent: "flex-start" },
+  orbitOne: { width: "94%", height: "37%", borderColor: "#8BBEFF55", transform: [{ rotate: "-25deg" }] },
+  orbitTwo: { width: "84%", height: "57%", borderColor: "#D5A9FF55", transform: [{ rotate: "38deg" }] },
+  orbitThree: { width: "73%", height: "75%", borderColor: "#62E8E455", transform: [{ rotate: "-62deg" }] },
+  orbitPlanetA: { position: "absolute", top: -7, left: "22%", width: 14, height: 14, borderRadius: 8, backgroundColor: "#C3E6FF", borderWidth: 2, borderColor: "#5E9FD7", shadowColor: "#7CCBFF", shadowOpacity: 1, shadowRadius: 13, elevation: 8 },
+  orbitPlanetB: { position: "absolute", top: "49%", right: -6, width: 11, height: 11, borderRadius: 6, backgroundColor: "#F3C9FF", shadowColor: "#D99BFF", shadowOpacity: 1, shadowRadius: 12, elevation: 7 },
+  orbitPlanetC: { position: "absolute", bottom: -6, left: "34%", width: 9, height: 9, borderRadius: 5, backgroundColor: "#8BFFE7", shadowColor: "#7BFFE7", shadowOpacity: 1, shadowRadius: 10, elevation: 6 },
+  orbitSparkA: { position: "absolute", top: "18%", right: "12%", width: 4, height: 4, borderRadius: 3, backgroundColor: "#FFFFFF" },
+  orbitSparkB: { position: "absolute", bottom: "12%", left: "18%", width: 3, height: 3, borderRadius: 2, backgroundColor: "#FFFFFF" },
+  galaxyCoreHalo: { position: "absolute", width: "49%", height: "49%", borderRadius: 200, backgroundColor: "#5C8FE0", opacity: 0.12 },
+  galaxyCore: { width: "34%", height: "34%", borderRadius: 200, overflow: "hidden", borderWidth: 1, borderColor: "#B4D9FF", backgroundColor: "#172B58", shadowColor: "#6BB9FF", shadowOpacity: 0.9, shadowRadius: 32, elevation: 20 },
+  coreLight: { position: "absolute", width: "95%", height: "42%", top: "7%", left: "1%", borderRadius: 100, backgroundColor: "#8EC9FF", opacity: 0.75, transform: [{ rotate: "-32deg" }] },
+  coreShadow: { position: "absolute", width: "120%", height: "62%", bottom: "-15%", left: "-8%", borderRadius: 100, backgroundColor: "#050A1A", opacity: 0.82 },
+  galaxyDustOne: { position: "absolute", width: 5, height: 5, borderRadius: 4, backgroundColor: "#F5C8FF", top: "19%", left: "18%", shadowColor: "#F5C8FF", shadowOpacity: 1, shadowRadius: 9 },
+  galaxyDustTwo: { position: "absolute", width: 4, height: 4, borderRadius: 3, backgroundColor: "#B2F5FF", bottom: "18%", right: "16%", shadowColor: "#B2F5FF", shadowOpacity: 1, shadowRadius: 9 },
+  galaxyDustThree: { position: "absolute", width: 3, height: 3, borderRadius: 2, backgroundColor: "#FFFFFF", top: "32%", right: "21%" },
+  galaxyCaption: { position: "absolute", bottom: 8, alignItems: "center" },
+  galaxyCaptionTop: { color: "#A8C7EA", fontSize: 7, fontWeight: "900", letterSpacing: 2.1 },
+  galaxyCaptionBottom: { color: "#526D91", fontSize: 6, fontWeight: "800", letterSpacing: 1.6, marginTop: 3 },
+  exploreRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", marginTop: 12, marginBottom: 15 },
+  sectionEyebrow: { color: "#7FA0C5", fontSize: 7, fontWeight: "900", letterSpacing: 2.1 },
+  sectionTitle: { color: "#F1F6FF", fontSize: 19, fontWeight: "800", marginTop: 5, letterSpacing: -0.3 },
+  coordinates: { alignItems: "flex-end" },
+  coordinatesTop: { color: "#58789D", fontSize: 6, fontWeight: "900", letterSpacing: 1.4 },
+  coordinatesValue: { color: "#A9C7E8", fontSize: 9, fontWeight: "800", marginTop: 3 },
+  featureGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 },
+  featureCard: { width: "48.5%", minHeight: 126, borderRadius: 17, backgroundColor: "#0A1425CC", borderWidth: 1, padding: 12, justifyContent: "space-between", overflow: "hidden" },
+  featurePlanetRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  featurePlanet: { width: 35, height: 35, borderRadius: 18, backgroundColor: "#14233B", borderWidth: 1, alignItems: "center", justifyContent: "center", shadowOpacity: 0.55, shadowRadius: 10, elevation: 4 },
+  featureSymbol: { fontSize: 17, fontWeight: "900" },
+  featureIndex: { color: "#7188A6", fontSize: 6, fontWeight: "900", letterSpacing: 1 },
+  featureTitle: { color: "#F0F6FF", fontSize: 14, fontWeight: "900", marginTop: 11 },
+  featureHint: { color: "#91A8C5", fontSize: 8, lineHeight: 12, marginTop: 4, maxWidth: "85%" },
+  featureOrbit: { position: "absolute", width: 74, height: 74, borderRadius: 40, borderWidth: 1, right: -35, top: -29, opacity: 0.5 },
+  featureArrow: { position: "absolute", right: 11, bottom: 10, fontSize: 14, fontWeight: "900" },
+  pressed: { opacity: 0.72, transform: [{ scale: 0.98 }] },
+  accountPanel: { marginTop: 23, padding: 17, borderRadius: 18, backgroundColor: "#0B1729", borderWidth: 1, borderColor: "#29415F" },
+  accountEyebrow: { color: "#6F93BB", fontSize: 7, fontWeight: "900", letterSpacing: 2 },
+  accountTitle: { color: "#ECF5FF", fontSize: 17, fontWeight: "800", marginTop: 7, marginBottom: 14 },
+  accountActions: { flexDirection: "row", gap: 9 },
+  accountAction: { flex: 1, minHeight: 43, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 11, borderRadius: 11, backgroundColor: "#152741" },
+  coinAction: { backgroundColor: "#1C3450" },
+  accountActionIcon: { color: "#A7D3FF", fontSize: 14, fontWeight: "900" },
+  accountActionText: { color: "#EAF4FF", fontSize: 10, fontWeight: "800", flex: 1 },
+  accountArrow: { color: "#8EB9E5", fontSize: 13, fontWeight: "900" },
+  footer: { marginTop: 28, alignItems: "center" },
+  footerStar: { color: "#8DBBEB", fontSize: 21, marginBottom: 5 },
+  footerText: { color: "#617B9B", fontSize: 6, fontWeight: "900", letterSpacing: 2 },
+  footerBrand: { color: "#38516F", fontSize: 7, fontWeight: "900", letterSpacing: 2, marginTop: 6 },
 });
