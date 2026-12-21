@@ -41,6 +41,39 @@ function normalizeProgress(value: unknown): number {
   return Math.max(0, Math.min(100, progress));
 }
 
+/**
+ * Recreate short-lived Supabase download URLs from the durable storage path.
+ * Stored signed URLs expire; the bucket/path pair does not.
+ */
+async function resolveStoredVideoUrl(
+  metadata: Record<string, unknown>,
+  fallbackUrl?: string | null,
+): Promise<string | undefined> {
+  const bucket =
+    typeof metadata.finalStorageBucket === "string"
+      ? metadata.finalStorageBucket
+      : typeof metadata.storageBucket === "string"
+        ? metadata.storageBucket
+        : undefined;
+  const path =
+    typeof metadata.finalStoragePath === "string"
+      ? metadata.finalStoragePath
+      : typeof metadata.storagePath === "string"
+        ? metadata.storagePath
+        : undefined;
+
+  if (bucket && path) {
+    const { data, error } = await supabase.storage
+      .from(bucket)
+      .createSignedUrl(path, 60 * 60, { download: "final.mp4" });
+    if (!error && data?.signedUrl) return data.signedUrl;
+  }
+
+  return typeof fallbackUrl === "string" && fallbackUrl.length > 0
+    ? fallbackUrl
+    : undefined;
+}
+
 function validateOptions(options: VideoOptions) {
   const durationSeconds = options.durationSeconds ?? 8;
   const aspectRatio = options.aspectRatio ?? "16:9";
@@ -324,11 +357,15 @@ export async function getVideoStatus(
         ? Math.min(95, Math.round((completed / planned) * 95))
         : 0;
 
+    const videoUrl = status === "completed"
+      ? await resolveStoredVideoUrl(metadata, generation.data.resultUrl)
+      : undefined;
+
     return {
       success: true,
       generationId,
       videoId: generationId,
-      videoUrl: generation.data.resultUrl ?? undefined,
+      videoUrl,
       status,
       progress,
       durationSeconds: Number(job?.target_duration_seconds ?? metadata.targetDurationSeconds ?? metadata.durationSeconds ?? 0),
