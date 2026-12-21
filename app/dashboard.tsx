@@ -1,3 +1,4 @@
+import React from "react";
 import { router } from "expo-router";
 import {
   Pressable,
@@ -234,8 +235,6 @@ export default function DashboardScreen() {
     </View>
   );
 }
-
-import React from "react";
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#030611" },
