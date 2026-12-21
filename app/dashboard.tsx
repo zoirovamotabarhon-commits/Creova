@@ -44,7 +44,7 @@ const FEATURE_COLORS: Record<string, string> = {
 export default function DashboardScreen() {
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="light-content" backgroundColor="#070B1A" />
+      <StatusBar barStyle="light-content" />
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.content}
