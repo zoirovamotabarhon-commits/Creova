@@ -112,6 +112,11 @@ function AppNavigator() {
       pathname ===
         "/verify-phone";
 
+    if (!isAuthenticated && pathname === "/verify-phone") {
+      router.replace("/login");
+      return;
+    }
+
     if (
       isAuthenticated &&
       (!user?.phone || !user?.phone_confirmed_at) &&
