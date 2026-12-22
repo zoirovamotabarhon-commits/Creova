@@ -52,8 +52,6 @@ export async function register(name: string, email: string, password: string, pr
     if (!cleanName) return { success: false, message: "Ism talab qilinadi." };
     if (cleanName.length > 80) return { success: false, message: "Ism juda uzun." };
     if (!cleanEmail) return { success: false, message: "Email talab qilinadi." };
-    const cleanPhone = phone.trim().replace(/[\s()-]/g, "");
-    if (!/^\+[1-9]\d{7,14}$/.test(cleanPhone)) return { success: false, message: "Telefon raqamini xalqaro formatda kiriting (+998...)." };
     if (!password || password.length < 8) return { success: false, message: "Parol kamida 8 ta belgidan iborat bo‘lishi kerak." };
 
     const { data, error } = await supabase.auth.signUp({
