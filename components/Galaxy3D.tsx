@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { PanResponder, StyleSheet, Text, View } from "react-native";
+import { PanResponder, Platform, StyleSheet, Text, View } from "react-native";
 import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
 
 const VERTEX = `
@@ -145,7 +145,9 @@ export default function Galaxy3D({ height = 390 }: Props) {
   }, []);
   const pan = useRef({ x: 0, y: 0 });
   const [responder, setResponder] = useState<ReturnType<typeof PanResponder.create> | null>(null);
-  const [glFailed, setGlFailed] = useState(false);
+  // Diagnostic safety gate: avoid mounting native GLView on Android until device crash is isolated.
+  // The full 3D renderer remains intact and can be re-enabled after native compatibility is verified.
+  const [glFailed, setGlFailed] = useState(Platform.OS === "android");
   useEffect(() => {
     setResponder(PanResponder.create({
       onStartShouldSetPanResponder: () => false,
@@ -228,7 +230,7 @@ export default function Galaxy3D({ height = 390 }: Props) {
         <Text style={styles.kicker}>CREOVA • DEEP SPACE</Text>
         <Text style={styles.instruction}>GALAKTIKANI BOSIB, FAZONI AYLANTIRING</Text>
       </View>
-      <View pointerEvents="none" style={styles.corner}><Text style={styles.cornerText}>3D / LIVE</Text></View>
+      <View pointerEvents="none" style={styles.corner}><Text style={styles.cornerText}>{glFailed ? "3D / SAFE MODE" : "3D / LIVE"}</Text></View>
     </View>
   );
 }
