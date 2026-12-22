@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Xato",
     "success": "Muvaffaqiyat",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Yaratish",
+    "analyze": "Tahlil qilish",
+    "apply": "Qo‘llash",
+    "cancel": "Bekor qilish",
+    "save": "Saqlash",
+    "loading": "Yuklanmoqda...",
+    "retry": "Qayta urinish",
+    "delete": "O‘chirish"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "CREOVA AI bilan matnni nutqqa aylantiring",
     "textPlaceholder": "Masalan: Salom, CREOVA!",
     "generateButton": "Ovoz yaratish",
-    "result": { "title": "🔊 Ovoz tayyor", "description": "Matningiz muvaffaqiyatli nutqqa aylantirildi." },
-    "player": { "play": "▶️ Ijro etish", "pause": "⏸ Pauza" },
+    "result": {
+      "title": "🔊 Ovoz tayyor",
+      "description": "Matningiz muvaffaqiyatli nutqqa aylantirildi."
+    },
+    "player": {
+      "play": "▶️ Ijro etish",
+      "pause": "⏸ Pauza"
+    },
     "errors": {
       "emptyText": "Ovoz uchun matn kiriting.",
       "generationFailed": "Ovoz yaratishda xatolik yuz berdi.",
@@ -50,7 +56,9 @@
       "unexpected": "Ovoz yaratishda kutilmagan xatolik yuz berdi.",
       "playbackFailed": "Audio ijro etishda xatolik yuz berdi."
     },
-    "success": { "generated": "Ovoz muvaffaqiyatli yaratildi." }
+    "success": {
+      "generated": "Ovoz muvaffaqiyatli yaratildi."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "CREOVA AI bilan musiqa yarating",
     "promptPlaceholder": "masalan: Quyosh botayotgan futuristik shahar",
     "generateButton": "Musiqa yaratish",
-    "result": { "title": "🎶 Musiqa tayyor", "description": "Matningiz muvaffaqiyatli musiqaga aylantirildi." },
-    "player": { "play": "▶️ Ijro etish", "pause": "⏸ Pauza" },
+    "result": {
+      "title": "🎶 Musiqa tayyor",
+      "description": "Matningiz muvaffaqiyatli musiqaga aylantirildi."
+    },
+    "player": {
+      "play": "▶️ Ijro etish",
+      "pause": "⏸ Pauza"
+    },
     "errors": {
       "emptyPrompt": "Musiqa uchun tavsif kiriting.",
       "generationFailed": "Musiqa yaratish muvaffaqiyatsiz tugadi.",
@@ -77,7 +91,9 @@
       "unexpected": "Musiqa yaratishda kutilmagan xatolik yuz berdi.",
       "playbackFailed": "Audio ijro etishda xatolik yuz berdi."
     },
-    "success": { "generated": "Musiqa muvaffaqiyatli yaratildi." }
+    "success": {
+      "generated": "Musiqa muvaffaqiyatli yaratildi."
+    }
   },
   "navigation": {
     "home": "Bosh sahifa",
@@ -126,4 +142,4 @@
     "theme": "Mavzu",
     "api_key": "Supabase va AI konfiguratsiyasi"
   }
-  }
+}
