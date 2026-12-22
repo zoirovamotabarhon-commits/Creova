@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "エラー",
     "success": "成功",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "生成",
+    "analyze": "分析",
+    "apply": "適用",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "loading": "読み込み中...",
+    "retry": "再試行",
+    "delete": "削除"
   },
   "aiVideo": {
     "title": "🎬 AI動画",
@@ -41,8 +41,14 @@
     "subtitle": "CREOVA AIでテキストを音声に変換",
     "textPlaceholder": "例：こんにちは、CREOVA！",
     "generateButton": "音声を生成",
-    "result": { "title": "🔊 音声の準備完了", "description": "テキストが正常に音声に変換されました。" },
-    "player": { "play": "▶️ 再生", "pause": "⏸ 一時停止" },
+    "result": {
+      "title": "🔊 音声の準備完了",
+      "description": "テキストが正常に音声に変換されました。"
+    },
+    "player": {
+      "play": "▶️ 再生",
+      "pause": "⏸ 一時停止"
+    },
     "errors": {
       "emptyText": "音声用のテキストを入力してください。",
       "generationFailed": "音声の生成中にエラーが発生しました。",
@@ -50,7 +56,9 @@
       "unexpected": "音声の生成中に予期しないエラーが発生しました。",
       "playbackFailed": "音声再生中にエラーが発生しました。"
     },
-    "success": { "generated": "音声が正常に生成されました。" }
+    "success": {
+      "generated": "音声が正常に生成されました。"
+    }
   },
   "profile": {
     "title": "プロフィール",
@@ -68,8 +76,14 @@
     "subtitle": "CREOVA AIで音楽を生成",
     "promptPlaceholder": "例：夕暮れの未来都市",
     "generateButton": "音楽を生成",
-    "result": { "title": "🎶 音楽の準備完了", "description": "テキストが正常に音楽に変換されました。" },
-    "player": { "play": "▶️ 再生", "pause": "⏸ 一時停止" },
+    "result": {
+      "title": "🎶 音楽の準備完了",
+      "description": "テキストが正常に音楽に変換されました。"
+    },
+    "player": {
+      "play": "▶️ 再生",
+      "pause": "⏸ 一時停止"
+    },
     "errors": {
       "emptyPrompt": "音楽のプロンプトを入力してください。",
       "generationFailed": "音楽の生成に失敗しました。",
@@ -77,7 +91,9 @@
       "unexpected": "音楽生成中に予期しないエラーが発生しました。",
       "playbackFailed": "音声再生中にエラーが発生しました。"
     },
-    "success": { "generated": "音楽が正常に生成されました。" }
+    "success": {
+      "generated": "音楽が正常に生成されました。"
+    }
   },
   "navigation": {
     "home": "ホーム",
