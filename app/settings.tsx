@@ -103,7 +103,7 @@ export default function SettingsScreen() {
     void loadNotifications();
   }, []);
 
-  const handleThemeChange =
+  const filteredLanguages = LANGUAGES.filter((language) =>\n    `${language.nativeName} ${language.name} ${language.code}`.toLowerCase().includes(languageSearch.trim().toLowerCase()),\n  );\n\n  const chooseLanguage = async (code: SupportedLanguageCode) => {\n    const changed = await setLanguage(code);\n    if (changed) {\n      setCurrentLanguage(code);\n      setLanguageModalVisible(false);\n      setLanguageSearch("");\n    } else {\n      Alert.alert("CREOVA", "Tilni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring.");\n    }\n  };\n\n  const handleThemeChange =
     (
       value: boolean,
     ) => {
