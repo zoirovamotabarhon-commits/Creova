@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Ralat",
     "success": "Berjaya",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Jana",
+    "analyze": "Analisis",
+    "apply": "Gunakan",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "loading": "Sedang memuat...",
+    "retry": "Cuba lagi",
+    "delete": "Padam"
   },
   "aiVideo": {
     "title": "🎬 Video AI",
@@ -41,8 +41,14 @@
     "subtitle": "Tukar teks kepada pertuturan dengan CREOVA AI",
     "textPlaceholder": "cth. Helo, CREOVA!",
     "generateButton": "Jana Suara",
-    "result": { "title": "🔊 Suara Sedia", "description": "Teks anda berjaya ditukar kepada pertuturan." },
-    "player": { "play": "▶️ Main", "pause": "⏸ Jeda" },
+    "result": {
+      "title": "🔊 Suara Sedia",
+      "description": "Teks anda berjaya ditukar kepada pertuturan."
+    },
+    "player": {
+      "play": "▶️ Main",
+      "pause": "⏸ Jeda"
+    },
     "errors": {
       "emptyText": "Masukkan teks untuk suara.",
       "generationFailed": "Ralat berlaku semasa menjana suara.",
@@ -50,7 +56,9 @@
       "unexpected": "Ralat tidak dijangka berlaku semasa menjana suara.",
       "playbackFailed": "Ralat berlaku semasa memainkan audio."
     },
-    "success": { "generated": "Suara berjaya dijana." }
+    "success": {
+      "generated": "Suara berjaya dijana."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Jana muzik dengan CREOVA AI",
     "promptPlaceholder": "cth. Bandar futuristik ketika matahari terbenam",
     "generateButton": "Jana Muzik",
-    "result": { "title": "🎶 Muzik Sedia", "description": "Teks anda berjaya ditukar kepada muzik." },
-    "player": { "play": "▶️ Main", "pause": "⏸ Jeda" },
+    "result": {
+      "title": "🎶 Muzik Sedia",
+      "description": "Teks anda berjaya ditukar kepada muzik."
+    },
+    "player": {
+      "play": "▶️ Main",
+      "pause": "⏸ Jeda"
+    },
     "errors": {
       "emptyPrompt": "Masukkan penerangan untuk muzik.",
       "generationFailed": "Penjanaan muzik gagal.",
@@ -77,7 +91,9 @@
       "unexpected": "Ralat tidak dijangka berlaku semasa menjana muzik.",
       "playbackFailed": "Ralat berlaku semasa memainkan audio."
     },
-    "success": { "generated": "Muzik berjaya dijana." }
+    "success": {
+      "generated": "Muzik berjaya dijana."
+    }
   },
   "navigation": {
     "home": "Laman Utama",
@@ -126,4 +142,4 @@
     "theme": "Tema",
     "api_key": "Konfigurasi Supabase & AI"
   }
-  }
+}
