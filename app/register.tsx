@@ -13,11 +13,14 @@ import {
 import { router } from "expo-router";
 
 import { register, resendSignupConfirmation } from "../services/auth";
+import { getLanguageForPhone } from "../i18n/phoneLanguage";
+import { setLanguage } from "../i18n";
 import { validateEmail, validatePassword, validatePasswordMatch } from "../utils/validators";
 
 type FieldErrors = {
   name?: string;
   email?: string;
+  phone?: string;
   password?: string;
   confirmPassword?: string;
   form?: string;
@@ -31,6 +34,8 @@ type SignUpResult = {
 export default function RegisterScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("+998");
+  const detectedLanguage = getLanguageForPhone(phone);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -59,7 +64,7 @@ export default function RegisterScreen() {
     if (!validatePassword(password)) next.password = "Parol kamida 8 ta belgidan iborat bo‘lishi kerak.";
     if (!validatePasswordMatch(password, confirmPassword)) next.confirmPassword = "Parollar bir xil emas.";
     setErrors(next);
-    setTouched({ name: true, email: true, password: true, confirmPassword: true });
+    setTouched({ name: true, email: true, phone: true, password: true, confirmPassword: true });
     return Object.keys(next).length === 0;
   };
 
@@ -82,7 +87,8 @@ export default function RegisterScreen() {
     setLoading(true);
     setErrors({});
     try {
-      const result = await register(name.trim(), email.trim().toLowerCase(), password);
+      const languageCode = detectedLanguage ?? "en";
+      const result = await register(name.trim(), email.trim().toLowerCase(), password, phone.trim(), languageCode);
       if (!result.success) {
         const message = result.message || "";
         const lower = message.toLowerCase();
@@ -98,6 +104,7 @@ export default function RegisterScreen() {
         return;
       }
 
+      await setLanguage(languageCode);
       const data = (result.data ?? {}) as SignUpResult;
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
         setErrors({ form: "Bu email bilan hisob avvaldan mavjud. Kirish yoki parolni tiklash bo‘limiga o‘ting." });
@@ -174,6 +181,28 @@ export default function RegisterScreen() {
             accessibilityLabel="Ism"
           />
           {fieldError("name") ? <Text style={styles.fieldError}>{fieldError("name")}</Text> : null}
+
+          <Text style={styles.label}>Telefon raqami</Text>
+          <TextInput
+            style={[styles.input, fieldError("phone") && styles.inputError]}
+            placeholder="+998 90 123 45 67"
+            placeholderTextColor="#8290A8"
+            value={phone}
+            onChangeText={(v) => { setPhone(v); setErrors((p) => ({ ...p, phone: undefined, form: undefined })); }}
+            onBlur={() => setTouched((p) => ({ ...p, phone: true }))}
+            keyboardType="phone-pad"
+            autoCapitalize="none"
+            editable={!loading}
+            returnKeyType="next"
+            onSubmitEditing={() => emailRef.current?.focus()}
+            accessibilityLabel="Telefon raqami"
+          />
+          {fieldError("phone") ? <Text style={styles.fieldError}>{fieldError("phone")}</Text> : null}
+          <Text style={styles.phoneHint}>
+            {detectedLanguage
+              ? `Davlat kodi aniqlandi. Tavsiya etilgan til: ${detectedLanguage.toUpperCase()}. Tilni Sozlamalar bo‘limida o‘zgartirishingiz mumkin.`
+              : "Davlat kodini + bilan kiriting. Tilni keyin Sozlamalarda tanlashingiz mumkin."}
+          </Text>
 
           <Text style={styles.label}>Email</Text>
           <TextInput
@@ -299,6 +328,7 @@ const styles = StyleSheet.create({
   matchMark: { color: "#72D6A0", fontSize: 18, fontWeight: "800", paddingLeft: 8 },
   inputError: { borderColor: "#F87171" },
   fieldError: { color: "#FDA4AF", fontSize: 12, marginTop: 5 },
+  phoneHint: { color: "#8290A8", fontSize: 11, lineHeight: 16, marginTop: 6 },
   passwordHints: { gap: 4, marginTop: 8 },
   hint: { color: "#8290A8", fontSize: 11 },
   hintOk: { color: "#72D6A0" },
