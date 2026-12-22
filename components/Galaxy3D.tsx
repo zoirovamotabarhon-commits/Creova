@@ -145,6 +145,7 @@ export default function Galaxy3D({ height = 390 }: Props) {
   }, []);
   const pan = useRef({ x: 0, y: 0 });
   const [responder, setResponder] = useState<ReturnType<typeof PanResponder.create> | null>(null);
+  const [glFailed, setGlFailed] = useState(false);
   useEffect(() => {
     setResponder(PanResponder.create({
       onStartShouldSetPanResponder: () => false,
@@ -161,6 +162,7 @@ export default function Galaxy3D({ height = 390 }: Props) {
   }, []);
 
   const onContextCreate = useCallback((gl: ExpoWebGLRenderingContext) => {
+    try {
     const compile = (type: number, source: string) => {
       const shader = gl.createShader(type);
       if (!shader) throw new Error("Unable to create galaxy shader");
@@ -205,11 +207,23 @@ export default function Galaxy3D({ height = 390 }: Props) {
       frameRef.current = requestAnimationFrame(draw);
     };
     draw();
+    } catch (error) {
+      console.warn("CREOVA galaxy renderer unavailable:", error);
+      setGlFailed(true);
+    }
   }, []);
 
   return (
     <View style={[styles.frame, { height }]} {...(responder?.panHandlers ?? {})}>
-      <GLView style={StyleSheet.absoluteFill} onContextCreate={onContextCreate} />
+      {!glFailed ? (
+        <GLView style={StyleSheet.absoluteFill} onContextCreate={onContextCreate} />
+      ) : (
+        <View pointerEvents="none" style={styles.safeFallback}>
+          <Text style={styles.fallbackStars}>✦   ·     ✧       ·   ✦</Text>
+          <Text style={styles.fallbackGalaxy}>CREOVA</Text>
+          <Text style={styles.fallbackStars}>·      ✧   ·      ✦</Text>
+        </View>
+      )}
       <View pointerEvents="none" style={styles.label}>
         <Text style={styles.kicker}>CREOVA • DEEP SPACE</Text>
         <Text style={styles.instruction}>GALAKTIKANI BOSIB, FAZONI AYLANTIRING</Text>
@@ -220,6 +234,9 @@ export default function Galaxy3D({ height = 390 }: Props) {
 }
 const styles = StyleSheet.create({
   frame: { width: "100%", overflow: "hidden", borderRadius: 24, backgroundColor: "#02040D", borderWidth: 1, borderColor: "#1B3158" },
+  safeFallback: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "#030817" },
+  fallbackStars: { color: "#8DBBEB", fontSize: 18, letterSpacing: 8, marginVertical: 12 },
+  fallbackGalaxy: { color: "#D6E9FF", fontSize: 27, fontWeight: "900", letterSpacing: 9, textShadowColor: "#387DFF", textShadowRadius: 18 },
   label: { position: "absolute", bottom: 15, left: 0, right: 0, alignItems: "center" },
   kicker: { color: "#C7DFFF", fontSize: 9, fontWeight: "900", letterSpacing: 2.2, textShadowColor: "#387DFF", textShadowRadius: 10 },
   instruction: { color: "#819FC8", fontSize: 7, fontWeight: "800", letterSpacing: 1.1, marginTop: 5 },
