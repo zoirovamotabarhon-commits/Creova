@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Хато",
     "success": "Муваффақият",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Эҷод кардан",
+    "analyze": "Таҳлил кардан",
+    "apply": "Татбиқ кардан",
+    "cancel": "Бекор кардан",
+    "save": "Захира кардан",
+    "loading": "Бор шуда истодааст...",
+    "retry": "Аз нав кӯшиш кардан",
+    "delete": "Нест кардан"
   },
   "aiVideo": {
     "title": "🎬 Видеои AI",
@@ -41,8 +41,14 @@
     "subtitle": "Бо CREOVA AI матнро ба нутқ табдил диҳед",
     "textPlaceholder": "мисол: Салом, CREOVA!",
     "generateButton": "Эҷоди овоз",
-    "result": { "title": "🔊 Овоз омода аст", "description": "Матни шумо бомуваффақият ба нутқ табдил ёфт." },
-    "player": { "play": "▶️ Пахш", "pause": "⏸ Таваққуф" },
+    "result": {
+      "title": "🔊 Овоз омода аст",
+      "description": "Матни шумо бомуваффақият ба нутқ табдил ёфт."
+    },
+    "player": {
+      "play": "▶️ Пахш",
+      "pause": "⏸ Таваққуф"
+    },
     "errors": {
       "emptyText": "Барои овоз матн ворид кунед.",
       "generationFailed": "Ҳангоми эҷоди овоз хатогӣ рух дод.",
@@ -50,7 +56,9 @@
       "unexpected": "Ҳангоми эҷоди овоз хатогии ногаҳонӣ рух дод.",
       "playbackFailed": "Ҳангоми пахши аудио хатогӣ рух дод."
     },
-    "success": { "generated": "Овоз бомуваффақият эҷод шуд." }
+    "success": {
+      "generated": "Овоз бомуваффақият эҷод шуд."
+    }
   },
   "profile": {
     "title": "Профил",
@@ -68,8 +76,14 @@
     "subtitle": "Бо CREOVA AI мусиқӣ эҷод кунед",
     "promptPlaceholder": "мисол: Шаҳри футуристӣ дар вақти ғуруб",
     "generateButton": "Эҷоди мусиқӣ",
-    "result": { "title": "🎶 Мусиқӣ омода аст", "description": "Матни шумо бомуваффақият ба мусиқӣ табдил ёфт." },
-    "player": { "play": "▶️ Пахш", "pause": "⏸ Таваққуф" },
+    "result": {
+      "title": "🎶 Мусиқӣ омода аст",
+      "description": "Матни шумо бомуваффақият ба мусиқӣ табдил ёфт."
+    },
+    "player": {
+      "play": "▶️ Пахш",
+      "pause": "⏸ Таваққуф"
+    },
     "errors": {
       "emptyPrompt": "Барои мусиқӣ тавсифро ворид кунед.",
       "generationFailed": "Эҷоди мусиқӣ ноком шуд.",
@@ -77,7 +91,9 @@
       "unexpected": "Ҳангоми эҷоди мусиқӣ хатогии ногаҳонӣ рух дод.",
       "playbackFailed": "Ҳангоми пахши аудио хатогӣ рух дод."
     },
-    "success": { "generated": "Мусиқӣ бомуваффақият эҷод шуд." }
+    "success": {
+      "generated": "Мусиқӣ бомуваффақият эҷод шуд."
+    }
   },
   "navigation": {
     "home": "Асосӣ",
@@ -126,4 +142,4 @@
     "theme": "Мавзӯъ",
     "api_key": "Танзимоти Supabase ва AI"
   }
-  }
+}
