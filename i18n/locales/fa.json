@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "خطا",
     "success": "موفقیت",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "ایجاد",
+    "analyze": "تحلیل",
+    "apply": "اعمال",
+    "cancel": "لغو",
+    "save": "ذخیره",
+    "loading": "در حال بارگذاری...",
+    "retry": "تلاش دوباره",
+    "delete": "حذف"
   },
   "aiVideo": {
     "title": "🎬 ویدیوی هوش مصنوعی",
@@ -41,8 +41,14 @@
     "subtitle": "متن را با CREOVA AI به گفتار تبدیل کنید",
     "textPlaceholder": "مثال: سلام، CREOVA!",
     "generateButton": "تولید صدا",
-    "result": { "title": "🔊 صدا آماده است", "description": "متن شما با موفقیت به گفتار تبدیل شد." },
-    "player": { "play": "▶️ پخش", "pause": "⏸ توقف موقت" },
+    "result": {
+      "title": "🔊 صدا آماده است",
+      "description": "متن شما با موفقیت به گفتار تبدیل شد."
+    },
+    "player": {
+      "play": "▶️ پخش",
+      "pause": "⏸ توقف موقت"
+    },
     "errors": {
       "emptyText": "لطفاً متنی برای صدا وارد کنید.",
       "generationFailed": "هنگام تولید صدا خطایی رخ داد.",
@@ -50,7 +56,9 @@
       "unexpected": "هنگام تولید صدا خطای غیرمنتظره‌ای رخ داد.",
       "playbackFailed": "هنگام پخش صدا خطایی رخ داد."
     },
-    "success": { "generated": "صدا با موفقیت تولید شد." }
+    "success": {
+      "generated": "صدا با موفقیت تولید شد."
+    }
   },
   "profile": {
     "title": "پروفایل",
@@ -68,8 +76,14 @@
     "subtitle": "با CREOVA AI موسیقی بسازید",
     "promptPlaceholder": "مثال: شهری آینده‌نگر در غروب آفتاب",
     "generateButton": "تولید موسیقی",
-    "result": { "title": "🎶 موسیقی آماده است", "description": "متن شما با موفقیت به موسیقی تبدیل شد." },
-    "player": { "play": "▶️ پخش", "pause": "⏸ توقف موقت" },
+    "result": {
+      "title": "🎶 موسیقی آماده است",
+      "description": "متن شما با موفقیت به موسیقی تبدیل شد."
+    },
+    "player": {
+      "play": "▶️ پخش",
+      "pause": "⏸ توقف موقت"
+    },
     "errors": {
       "emptyPrompt": "لطفاً توضیحی برای موسیقی وارد کنید.",
       "generationFailed": "تولید موسیقی ناموفق بود.",
@@ -77,7 +91,9 @@
       "unexpected": "هنگام تولید موسیقی خطای غیرمنتظره‌ای رخ داد.",
       "playbackFailed": "هنگام پخش صدا خطایی رخ داد."
     },
-    "success": { "generated": "موسیقی با موفقیت تولید شد." }
+    "success": {
+      "generated": "موسیقی با موفقیت تولید شد."
+    }
   },
   "navigation": {
     "home": "خانه",
