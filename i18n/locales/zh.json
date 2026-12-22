@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "错误",
     "success": "成功",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "生成",
+    "analyze": "分析",
+    "apply": "应用",
+    "cancel": "取消",
+    "save": "保存",
+    "loading": "加载中...",
+    "retry": "重试",
+    "delete": "删除"
   },
   "aiVideo": {
     "title": "🎬 AI 视频",
@@ -41,8 +41,14 @@
     "subtitle": "使用 CREOVA AI 将文本转换为语音",
     "textPlaceholder": "例如：你好，CREOVA！",
     "generateButton": "生成语音",
-    "result": { "title": "🔊 语音已就绪", "description": "您的文本已成功转换为语音。" },
-    "player": { "play": "▶️ 播放", "pause": "⏸ 暂停" },
+    "result": {
+      "title": "🔊 语音已就绪",
+      "description": "您的文本已成功转换为语音。"
+    },
+    "player": {
+      "play": "▶️ 播放",
+      "pause": "⏸ 暂停"
+    },
     "errors": {
       "emptyText": "请输入语音的文本。",
       "generationFailed": "生成语音时发生错误。",
@@ -50,7 +56,9 @@
       "unexpected": "生成语音时发生意外错误。",
       "playbackFailed": "播放音频时发生错误。"
     },
-    "success": { "generated": "语音生成成功。" }
+    "success": {
+      "generated": "语音生成成功。"
+    }
   },
   "profile": {
     "title": "个人资料",
@@ -68,8 +76,14 @@
     "subtitle": "使用 CREOVA AI 生成音乐",
     "promptPlaceholder": "例如：日落时分的未来城市",
     "generateButton": "生成音乐",
-    "result": { "title": "🎶 音乐已就绪", "description": "您的文本已成功转换为音乐。" },
-    "player": { "play": "▶️ 播放", "pause": "⏸ 暂停" },
+    "result": {
+      "title": "🎶 音乐已就绪",
+      "description": "您的文本已成功转换为音乐。"
+    },
+    "player": {
+      "play": "▶️ 播放",
+      "pause": "⏸ 暂停"
+    },
     "errors": {
       "emptyPrompt": "请输入音乐的描述。",
       "generationFailed": "音乐生成失败。",
@@ -77,7 +91,9 @@
       "unexpected": "生成音乐时发生意外错误。",
       "playbackFailed": "播放音频时发生错误。"
     },
-    "success": { "generated": "音乐生成成功。" }
+    "success": {
+      "generated": "音乐生成成功。"
+    }
   },
   "navigation": {
     "home": "首页",
@@ -126,4 +142,4 @@
     "theme": "主题",
     "api_key": "Supabase 和 AI 配置"
   }
-  }
+}
