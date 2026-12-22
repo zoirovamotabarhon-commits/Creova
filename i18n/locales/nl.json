@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Fout",
     "success": "Succes",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Genereren",
+    "analyze": "Analyseren",
+    "apply": "Toepassen",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "loading": "Laden...",
+    "retry": "Opnieuw proberen",
+    "delete": "Verwijderen"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "Zet tekst om naar spraak met CREOVA AI",
     "textPlaceholder": "bijv. Hallo, CREOVA!",
     "generateButton": "Stem genereren",
-    "result": { "title": "🔊 Stem klaar", "description": "Je tekst is succesvol omgezet naar spraak." },
-    "player": { "play": "▶️ Afspelen", "pause": "⏸ Pauze" },
+    "result": {
+      "title": "🔊 Stem klaar",
+      "description": "Je tekst is succesvol omgezet naar spraak."
+    },
+    "player": {
+      "play": "▶️ Afspelen",
+      "pause": "⏸ Pauze"
+    },
     "errors": {
       "emptyText": "Voer tekst in voor de stem.",
       "generationFailed": "Er is een fout opgetreden bij het genereren van de stem.",
@@ -50,7 +56,9 @@
       "unexpected": "Er is een onverwachte fout opgetreden bij het genereren van de stem.",
       "playbackFailed": "Er is een fout opgetreden tijdens het afspelen van de audio."
     },
-    "success": { "generated": "Stem succesvol gegenereerd." }
+    "success": {
+      "generated": "Stem succesvol gegenereerd."
+    }
   },
   "profile": {
     "title": "Profiel",
@@ -68,8 +76,14 @@
     "subtitle": "Genereer muziek met CREOVA AI",
     "promptPlaceholder": "bijv. Een futuristische stad bij zonsondergang",
     "generateButton": "Muziek genereren",
-    "result": { "title": "🎶 Muziek klaar", "description": "Je tekst is succesvol omgezet in muziek." },
-    "player": { "play": "▶️ Afspelen", "pause": "⏸ Pauze" },
+    "result": {
+      "title": "🎶 Muziek klaar",
+      "description": "Je tekst is succesvol omgezet in muziek."
+    },
+    "player": {
+      "play": "▶️ Afspelen",
+      "pause": "⏸ Pauze"
+    },
     "errors": {
       "emptyPrompt": "Voer een beschrijving in voor de muziek.",
       "generationFailed": "Muziekgeneratie mislukt.",
@@ -77,7 +91,9 @@
       "unexpected": "Er is een onverwachte fout opgetreden tijdens het genereren van muziek.",
       "playbackFailed": "Er is een fout opgetreden tijdens het afspelen van de audio."
     },
-    "success": { "generated": "Muziek succesvol gegenereerd." }
+    "success": {
+      "generated": "Muziek succesvol gegenereerd."
+    }
   },
   "navigation": {
     "home": "Home",
@@ -126,4 +142,4 @@
     "theme": "Thema",
     "api_key": "Supabase & AI-configuratie"
   }
-  }
+}
