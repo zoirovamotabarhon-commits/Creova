@@ -234,7 +234,7 @@ export default function Galaxy3D({ height = 390 }: Props) {
 }
 const styles = StyleSheet.create({
   frame: { width: "100%", overflow: "hidden", borderRadius: 24, backgroundColor: "#02040D", borderWidth: 1, borderColor: "#1B3158" },
-  safeFallback: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "#030817" },
+  safeFallback: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", backgroundColor: "#030817" },
   fallbackStars: { color: "#8DBBEB", fontSize: 18, letterSpacing: 8, marginVertical: 12 },
   fallbackGalaxy: { color: "#D6E9FF", fontSize: 27, fontWeight: "900", letterSpacing: 9, textShadowColor: "#387DFF", textShadowRadius: 18 },
   label: { position: "absolute", bottom: 15, left: 0, right: 0, alignItems: "center" },
