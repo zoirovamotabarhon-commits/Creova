@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Virhe",
     "success": "Onnistui",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Luo",
+    "analyze": "Analysoi",
+    "apply": "Käytä",
+    "cancel": "Peruuta",
+    "save": "Tallenna",
+    "loading": "Ladataan...",
+    "retry": "Yritä uudelleen",
+    "delete": "Poista"
   },
   "aiVideo": {
     "title": "🎬 AI-video",
@@ -41,8 +41,14 @@
     "subtitle": "Muunna teksti puheeksi CREOVA AI:lla",
     "textPlaceholder": "esim. Hei, CREOVA!",
     "generateButton": "Luo ääni",
-    "result": { "title": "🔊 Ääni valmis", "description": "Tekstisi muunnettiin onnistuneesti puheeksi." },
-    "player": { "play": "▶️ Toista", "pause": "⏸ Tauko" },
+    "result": {
+      "title": "🔊 Ääni valmis",
+      "description": "Tekstisi muunnettiin onnistuneesti puheeksi."
+    },
+    "player": {
+      "play": "▶️ Toista",
+      "pause": "⏸ Tauko"
+    },
     "errors": {
       "emptyText": "Anna teksti äänelle.",
       "generationFailed": "Äänen luonnissa tapahtui virhe.",
@@ -50,7 +56,9 @@
       "unexpected": "Äänen luonnissa tapahtui odottamaton virhe.",
       "playbackFailed": "Äänen toistossa tapahtui virhe."
     },
-    "success": { "generated": "Ääni luotu onnistuneesti." }
+    "success": {
+      "generated": "Ääni luotu onnistuneesti."
+    }
   },
   "profile": {
     "title": "Profiili",
@@ -68,8 +76,14 @@
     "subtitle": "Luo musiikkia CREOVA AI:lla",
     "promptPlaceholder": "esim. Futuristinen kaupunki auringonlaskussa",
     "generateButton": "Luo musiikkia",
-    "result": { "title": "🎶 Musiikki valmis", "description": "Tekstisi muunnettiin onnistuneesti musiikiksi." },
-    "player": { "play": "▶️ Toista", "pause": "⏸ Tauko" },
+    "result": {
+      "title": "🎶 Musiikki valmis",
+      "description": "Tekstisi muunnettiin onnistuneesti musiikiksi."
+    },
+    "player": {
+      "play": "▶️ Toista",
+      "pause": "⏸ Tauko"
+    },
     "errors": {
       "emptyPrompt": "Anna kuvaus musiikille.",
       "generationFailed": "Musiikin luonti epäonnistui.",
@@ -77,7 +91,9 @@
       "unexpected": "Musiikin luonnissa tapahtui odottamaton virhe.",
       "playbackFailed": "Äänen toistossa tapahtui virhe."
     },
-    "success": { "generated": "Musiikki luotu onnistuneesti." }
+    "success": {
+      "generated": "Musiikki luotu onnistuneesti."
+    }
   },
   "navigation": {
     "home": "Koti",
