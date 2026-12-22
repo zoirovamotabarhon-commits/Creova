@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Ката",
     "success": "Ийгилик",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Түзүү",
+    "analyze": "Талдоо",
+    "apply": "Колдонуу",
+    "cancel": "Жокко чыгаруу",
+    "save": "Сактоо",
+    "loading": "Жүктөлүүдө...",
+    "retry": "Кайталоо",
+    "delete": "Өчүрүү"
   },
   "aiVideo": {
     "title": "🎬 AI Видео",
@@ -41,8 +41,14 @@
     "subtitle": "CREOVA AI менен текстти сүйлөшүүгө айландырыңыз",
     "textPlaceholder": "мис. Салам, CREOVA!",
     "generateButton": "Үн жаратуу",
-    "result": { "title": "🔊 Үн даяр", "description": "Сиздин текст ийгиликтүү сүйлөшүүгө айландырылды." },
-    "player": { "play": "▶️ Ойнотуу", "pause": "⏸ Тыныгуу" },
+    "result": {
+      "title": "🔊 Үн даяр",
+      "description": "Сиздин текст ийгиликтүү сүйлөшүүгө айландырылды."
+    },
+    "player": {
+      "play": "▶️ Ойнотуу",
+      "pause": "⏸ Тыныгуу"
+    },
     "errors": {
       "emptyText": "Үн үчүн текст киргизиңиз.",
       "generationFailed": "Үн жаратууда ката кетти.",
@@ -50,7 +56,9 @@
       "unexpected": "Үн жаратууда күтүлбөгөн ката кетти.",
       "playbackFailed": "Аудиону ойнотууда ката кетти."
     },
-    "success": { "generated": "Үн ийгиликтүү жаратылды." }
+    "success": {
+      "generated": "Үн ийгиликтүү жаратылды."
+    }
   },
   "profile": {
     "title": "Профиль",
@@ -68,8 +76,14 @@
     "subtitle": "CREOVA AI менен музыка жаратыңыз",
     "promptPlaceholder": "мис. Күн батканда футуристтик шаар",
     "generateButton": "Музыка жаратуу",
-    "result": { "title": "🎶 Музыка даяр", "description": "Сиздин текст ийгиликтүү музыкага айландырылды." },
-    "player": { "play": "▶️ Ойнотуу", "pause": "⏸ Тыныгуу" },
+    "result": {
+      "title": "🎶 Музыка даяр",
+      "description": "Сиздин текст ийгиликтүү музыкага айландырылды."
+    },
+    "player": {
+      "play": "▶️ Ойнотуу",
+      "pause": "⏸ Тыныгуу"
+    },
     "errors": {
       "emptyPrompt": "Музыка үчүн сүрөттөмө киргизиңиз.",
       "generationFailed": "Музыканы жаратуу ишке ашкан жок.",
@@ -77,7 +91,9 @@
       "unexpected": "Музыка жаратууда күтүлбөгөн ката кетти.",
       "playbackFailed": "Аудиону ойнотууда ката кетти."
     },
-    "success": { "generated": "Музыка ийгиликтүү жаратылды." }
+    "success": {
+      "generated": "Музыка ийгиликтүү жаратылды."
+    }
   },
   "navigation": {
     "home": "Башкы бет",
@@ -126,4 +142,4 @@
     "theme": "Тема",
     "api_key": "Supabase жана AI конфигурациясы"
   }
-  }
+}
