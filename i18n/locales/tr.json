@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Hata",
     "success": "Başarılı",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Oluştur",
+    "analyze": "Analiz et",
+    "apply": "Uygula",
+    "cancel": "İptal",
+    "save": "Kaydet",
+    "loading": "Yükleniyor...",
+    "retry": "Yeniden dene",
+    "delete": "Sil"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "CREOVA AI ile metni sese dönüştürün",
     "textPlaceholder": "örn. Merhaba, CREOVA!",
     "generateButton": "Ses Oluştur",
-    "result": { "title": "🔊 Ses Hazır", "description": "Metniniz başarıyla sese dönüştürüldü." },
-    "player": { "play": "▶️ Oynat", "pause": "⏸ Duraklat" },
+    "result": {
+      "title": "🔊 Ses Hazır",
+      "description": "Metniniz başarıyla sese dönüştürüldü."
+    },
+    "player": {
+      "play": "▶️ Oynat",
+      "pause": "⏸ Duraklat"
+    },
     "errors": {
       "emptyText": "Ses için metin girin.",
       "generationFailed": "Ses oluşturulurken bir hata oluştu.",
@@ -50,7 +56,9 @@
       "unexpected": "Ses oluşturulurken beklenmeyen bir hata oluştu.",
       "playbackFailed": "Ses çalınırken bir hata oluştu."
     },
-    "success": { "generated": "Ses başarıyla oluşturuldu." }
+    "success": {
+      "generated": "Ses başarıyla oluşturuldu."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "CREOVA AI ile müzik oluşturun",
     "promptPlaceholder": "örn. Gün batımında fütüristik bir şehir",
     "generateButton": "Müzik Oluştur",
-    "result": { "title": "🎶 Müzik Hazır", "description": "Metniniz başarıyla müziğe dönüştürüldü." },
-    "player": { "play": "▶️ Oynat", "pause": "⏸ Duraklat" },
+    "result": {
+      "title": "🎶 Müzik Hazır",
+      "description": "Metniniz başarıyla müziğe dönüştürüldü."
+    },
+    "player": {
+      "play": "▶️ Oynat",
+      "pause": "⏸ Duraklat"
+    },
     "errors": {
       "emptyPrompt": "Müzik için bir açıklama girin.",
       "generationFailed": "Müzik oluşturma başarısız oldu.",
@@ -77,7 +91,9 @@
       "unexpected": "Müzik oluşturulurken beklenmeyen bir hata oluştu.",
       "playbackFailed": "Ses çalınırken bir hata oluştu."
     },
-    "success": { "generated": "Müzik başarıyla oluşturuldu." }
+    "success": {
+      "generated": "Müzik başarıyla oluşturuldu."
+    }
   },
   "navigation": {
     "home": "Ana Sayfa",
@@ -126,4 +142,4 @@
     "theme": "Tema",
     "api_key": "Supabase ve AI Yapılandırması"
   }
-  }
+}
