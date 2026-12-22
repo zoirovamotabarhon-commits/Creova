@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Błąd",
     "success": "Sukces",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Generuj",
+    "analyze": "Analizuj",
+    "apply": "Zastosuj",
+    "cancel": "Anuluj",
+    "save": "Zapisz",
+    "loading": "Ładowanie...",
+    "retry": "Spróbuj ponownie",
+    "delete": "Usuń"
   },
   "aiVideo": {
     "title": "🎬 Wideo AI",
@@ -41,8 +41,14 @@
     "subtitle": "Zamień tekst na mowę z CREOVA AI",
     "textPlaceholder": "np. Cześć, CREOVA!",
     "generateButton": "Generuj głos",
-    "result": { "title": "🔊 Głos gotowy", "description": "Twój tekst został pomyślnie przekształcony w mowę." },
-    "player": { "play": "▶️ Odtwórz", "pause": "⏸ Pauza" },
+    "result": {
+      "title": "🔊 Głos gotowy",
+      "description": "Twój tekst został pomyślnie przekształcony w mowę."
+    },
+    "player": {
+      "play": "▶️ Odtwórz",
+      "pause": "⏸ Pauza"
+    },
     "errors": {
       "emptyText": "Wprowadź tekst dla głosu.",
       "generationFailed": "Wystąpił błąd podczas generowania głosu.",
@@ -50,7 +56,9 @@
       "unexpected": "Wystąpił nieoczekiwany błąd podczas generowania głosu.",
       "playbackFailed": "Wystąpił błąd podczas odtwarzania dźwięku."
     },
-    "success": { "generated": "Głos wygenerowany pomyślnie." }
+    "success": {
+      "generated": "Głos wygenerowany pomyślnie."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Generuj muzykę z CREOVA AI",
     "promptPlaceholder": "np. Futurystyczne miasto o zachodzie słońca",
     "generateButton": "Generuj muzykę",
-    "result": { "title": "🎶 Muzyka gotowa", "description": "Twój tekst został pomyślnie przekształcony w muzykę." },
-    "player": { "play": "▶️ Odtwórz", "pause": "⏸ Pauza" },
+    "result": {
+      "title": "🎶 Muzyka gotowa",
+      "description": "Twój tekst został pomyślnie przekształcony w muzykę."
+    },
+    "player": {
+      "play": "▶️ Odtwórz",
+      "pause": "⏸ Pauza"
+    },
     "errors": {
       "emptyPrompt": "Wprowadź opis dla muzyki.",
       "generationFailed": "Generowanie muzyki nie powiodło się.",
@@ -77,7 +91,9 @@
       "unexpected": "Wystąpił nieoczekiwany błąd podczas generowania muzyki.",
       "playbackFailed": "Wystąpił błąd podczas odtwarzania dźwięku."
     },
-    "success": { "generated": "Muzyka wygenerowana pomyślnie." }
+    "success": {
+      "generated": "Muzyka wygenerowana pomyślnie."
+    }
   },
   "navigation": {
     "home": "Strona główna",
