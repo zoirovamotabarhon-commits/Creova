@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Erro",
     "success": "Sucesso",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Gerar",
+    "analyze": "Analisar",
+    "apply": "Aplicar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "loading": "Carregando...",
+    "retry": "Tentar novamente",
+    "delete": "Excluir"
   },
   "aiVideo": {
     "title": "🎬 Vídeo IA",
@@ -41,8 +41,14 @@
     "subtitle": "Converta texto em fala com CREOVA AI",
     "textPlaceholder": "ex. Olá, CREOVA!",
     "generateButton": "Gerar voz",
-    "result": { "title": "🔊 Voz pronta", "description": "Seu texto foi convertido com sucesso em fala." },
-    "player": { "play": "▶️ Reproduzir", "pause": "⏸ Pausar" },
+    "result": {
+      "title": "🔊 Voz pronta",
+      "description": "Seu texto foi convertido com sucesso em fala."
+    },
+    "player": {
+      "play": "▶️ Reproduzir",
+      "pause": "⏸ Pausar"
+    },
     "errors": {
       "emptyText": "Insira texto para a voz.",
       "generationFailed": "Ocorreu um erro ao gerar a voz.",
@@ -50,7 +56,9 @@
       "unexpected": "Ocorreu um erro inesperado ao gerar a voz.",
       "playbackFailed": "Ocorreu um erro ao reproduzir o áudio."
     },
-    "success": { "generated": "Voz gerada com sucesso." }
+    "success": {
+      "generated": "Voz gerada com sucesso."
+    }
   },
   "profile": {
     "title": "Perfil",
@@ -68,8 +76,14 @@
     "subtitle": "Gere música com CREOVA AI",
     "promptPlaceholder": "ex. Uma cidade futurista ao pôr do sol",
     "generateButton": "Gerar música",
-    "result": { "title": "🎶 Música pronta", "description": "Seu texto foi convertido com sucesso em música." },
-    "player": { "play": "▶️ Reproduzir", "pause": "⏸ Pausar" },
+    "result": {
+      "title": "🎶 Música pronta",
+      "description": "Seu texto foi convertido com sucesso em música."
+    },
+    "player": {
+      "play": "▶️ Reproduzir",
+      "pause": "⏸ Pausar"
+    },
     "errors": {
       "emptyPrompt": "Insira uma descrição para a música.",
       "generationFailed": "Falha na geração de música.",
@@ -77,7 +91,9 @@
       "unexpected": "Ocorreu um erro inesperado ao gerar a música.",
       "playbackFailed": "Ocorreu um erro ao reproduzir o áudio."
     },
-    "success": { "generated": "Música gerada com sucesso." }
+    "success": {
+      "generated": "Música gerada com sucesso."
+    }
   },
   "navigation": {
     "home": "Início",
