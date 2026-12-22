@@ -25,7 +25,7 @@ import {
   ThemeProvider,
 } from "../hooks/useTheme";
 
-import { Linking } from "react-native";
+import * as Linking from "expo-linking";
 import { supabase } from "../services/supabase";
 
 import {
