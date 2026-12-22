@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 
-import { register } from "../services/auth";
+import { register, resendSignupConfirmation } from "../services/auth";
 import { validateEmail, validatePassword, validatePasswordMatch } from "../utils/validators";
 
 type FieldErrors = {
@@ -35,6 +35,8 @@ export default function RegisterScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
   const [registeredEmail, setRegisteredEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -59,6 +61,20 @@ export default function RegisterScreen() {
     setErrors(next);
     setTouched({ name: true, email: true, password: true, confirmPassword: true });
     return Object.keys(next).length === 0;
+  };
+
+  const handleResendConfirmation = async () => {
+    if (resending || !registeredEmail) return;
+    setResending(true);
+    setResendMessage("");
+    try {
+      const result = await resendSignupConfirmation(registeredEmail);
+      setResendMessage(result.success ? "Tasdiqlash xati qayta yuborildi. Emailingizni tekshiring." : "Xatni yuborib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.");
+    } catch {
+      setResendMessage("Xatni yuborib bo‘lmadi. Internet aloqasini tekshiring.");
+    } finally {
+      setResending(false);
+    }
   };
 
   const handleRegister = async () => {
@@ -301,5 +317,5 @@ const styles = StyleSheet.create({
   mailIconText: { color: "#8AB4FF", fontSize: 34 },
   emailPill: { backgroundColor: "#111D32", borderWidth: 1, borderColor: "#263854", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, marginTop: 18, maxWidth: "100%" },
   emailPillText: { color: "#DCE8FF", fontWeight: "700", fontSize: 14 },
-  helper: { color: "#8E9DB5", textAlign: "center", fontSize: 13, lineHeight: 20, marginTop: 18 },
+  helper: { color: "#8E9DB5", textAlign: "center", fontSize: 13, lineHeight: 20, marginTop: 18 },\n  resendButton: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 12, paddingHorizontal: 10 },\n  resendText: { color: "#8AB4FF", fontSize: 13, fontWeight: "700" },\n  resendMessage: { color: "#72D6A0", textAlign: "center", fontSize: 12, marginTop: 14 },
 });
