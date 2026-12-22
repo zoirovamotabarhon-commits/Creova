@@ -47,8 +47,8 @@ export async function loginWithGoogle(): Promise<AuthResponse> {
 
 export async function startPhoneVerification(phone: string): Promise<AuthResponse> {
   try {
-    const cleanPhone = phone.trim().replace(/[\\s()-]/g, "");
-    if (!/^\\+[1-9]\\d{7,14}$/.test(cleanPhone)) {
+    const cleanPhone = phone.trim().replace(/[\s()-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(cleanPhone)) {
       return { success: false, message: "Telefon raqamini xalqaro formatda kiriting (+998...)." };
     }
     const { data: current, error: currentError } = await supabase.auth.getUser();
@@ -71,12 +71,12 @@ export async function startPhoneVerification(phone: string): Promise<AuthRespons
 
 export async function verifyPhoneCode(phone: string, token: string): Promise<AuthResponse> {
   try {
-    const cleanPhone = phone.trim().replace(/[\\s()-]/g, "");
-    const cleanToken = token.replace(/\\D/g, "");
-    if (!/^\\+[1-9]\\d{7,14}$/.test(cleanPhone)) {
+    const cleanPhone = phone.trim().replace(/[\s()-]/g, "");
+    const cleanToken = token.replace(/\D/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(cleanPhone)) {
       return { success: false, message: "Telefon raqami noto‘g‘ri." };
     }
-    if (!/^\\d{6}$/.test(cleanToken)) {
+    if (!/^\d{6}$/.test(cleanToken)) {
       return { success: false, message: "SMS kodini 6 ta raqam bilan kiriting." };
     }
     const { data, error } = await supabase.auth.verifyOtp({
