@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "შეცდომა",
     "success": "წარმატება",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "შექმნა",
+    "analyze": "ანალიზი",
+    "apply": "გამოყენება",
+    "cancel": "გაუქმება",
+    "save": "შენახვა",
+    "loading": "იტვირთება...",
+    "retry": "ხელახლა ცდა",
+    "delete": "წაშლა"
   },
   "aiVideo": {
     "title": "🎬 AI ვიდეო",
@@ -41,8 +41,14 @@
     "subtitle": "გადაიყვანეთ ტექსტი მეტყველებად CREOVA AI-ით",
     "textPlaceholder": "მაგ. გამარჯობა, CREOVA!",
     "generateButton": "ხმის გენერაცია",
-    "result": { "title": "🔊 ხმა მზადაა", "description": "თქვენი ტექსტი წარმატებით გარდაიქმნა მეტყველებად." },
-    "player": { "play": "▶️ დაკვრა", "pause": "⏸ პაუზა" },
+    "result": {
+      "title": "🔊 ხმა მზადაა",
+      "description": "თქვენი ტექსტი წარმატებით გარდაიქმნა მეტყველებად."
+    },
+    "player": {
+      "play": "▶️ დაკვრა",
+      "pause": "⏸ პაუზა"
+    },
     "errors": {
       "emptyText": "გთხოვთ, შეიყვანოთ ტექსტი ხმისთვის.",
       "generationFailed": "ხმის გენერაციისას მოხდა შეცდომა.",
@@ -50,7 +56,9 @@
       "unexpected": "ხმის შექმნისას მოხდა მოულოდნელი შეცდომა.",
       "playbackFailed": "აუდიოს დაკვრისას მოხდა შეცდომა."
     },
-    "success": { "generated": "ხმა წარმატებით შეიქმნა." }
+    "success": {
+      "generated": "ხმა წარმატებით შეიქმნა."
+    }
   },
   "profile": {
     "title": "პროფილი",
@@ -68,8 +76,14 @@
     "subtitle": "შექმენით მუსიკა CREOVA AI-ით",
     "promptPlaceholder": "მაგ. ფუტურისტული ქალაქი მზის ჩასვლისას",
     "generateButton": "მუსიკის გენერაცია",
-    "result": { "title": "🎶 მუსიკა მზადაა", "description": "თქვენი ტექსტი წარმატებით გარდაიქმნა მუსიკად." },
-    "player": { "play": "▶️ დაკვრა", "pause": "⏸ პაუზა" },
+    "result": {
+      "title": "🎶 მუსიკა მზადაა",
+      "description": "თქვენი ტექსტი წარმატებით გარდაიქმნა მუსიკად."
+    },
+    "player": {
+      "play": "▶️ დაკვრა",
+      "pause": "⏸ პაუზა"
+    },
     "errors": {
       "emptyPrompt": "გთხოვთ, შეიყვანოთ აღწერა მუსიკისთვის.",
       "generationFailed": "მუსიკის გენერაცია ვერ მოხერხდა.",
@@ -77,7 +91,9 @@
       "unexpected": "მუსიკის შექმნისას მოხდა მოულოდნელი შეცდომა.",
       "playbackFailed": "აუდიოს დაკვრისას მოხდა შეცდომა."
     },
-    "success": { "generated": "მუსიკა წარმატებით შეიქმნა." }
+    "success": {
+      "generated": "მუსიკა წარმატებით შეიქმნა."
+    }
   },
   "navigation": {
     "home": "მთავარი",
@@ -126,4 +142,4 @@
     "theme": "თემა",
     "api_key": "Supabase და AI კონფიგურაცია"
   }
-  }
+}
