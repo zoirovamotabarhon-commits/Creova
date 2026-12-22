@@ -25,6 +25,9 @@ import {
   ThemeProvider,
 } from "../hooks/useTheme";
 
+import { Linking } from "react-native";
+import { supabase } from "../services/supabase";
+
 import {
   initializeI18n,
 } from "../i18n";
@@ -70,6 +73,25 @@ function AppNavigator() {
   }, []);
 
   useEffect(() => {
+    const handleAuthUrl = async (url: string | null) => {
+      if (!url || !url.startsWith("creova://auth/callback")) return;
+      try {
+        const parsed = Linking.parse(url);
+        const code = parsed.queryParams?.code;
+        if (typeof code === "string") {
+          const { error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) console.warn("CREOVA Google OAuth callback failed:", error.message);
+        }
+      } catch (error) {
+        console.warn("CREOVA OAuth callback could not be processed:", error);
+      }
+    };
+    const subscription = Linking.addEventListener("url", ({ url }) => { void handleAuthUrl(url); });
+    void Linking.getInitialURL().then(handleAuthUrl);
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
     if (
       loading ||
       !i18nReady
@@ -83,7 +105,9 @@ function AppNavigator() {
       pathname ===
         "/forgot-password" ||
       pathname ===
-        "/reset-password";
+        "/reset-password" ||
+      pathname ===
+        "/auth/callback";
 
     if (
       !isAuthenticated &&
@@ -168,6 +192,10 @@ function AppNavigator() {
 
       <Stack.Screen
         name="reset-password"
+      />
+
+      <Stack.Screen
+        name="auth/callback"
       />
 
       <Stack.Screen
