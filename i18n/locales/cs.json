@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Chyba",
     "success": "Úspěch",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Vytvořit",
+    "analyze": "Analyzovat",
+    "apply": "Použít",
+    "cancel": "Zrušit",
+    "save": "Uložit",
+    "loading": "Načítání...",
+    "retry": "Zkusit znovu",
+    "delete": "Smazat"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "Převeďte text na řeč s CREOVA AI",
     "textPlaceholder": "např. Ahoj, CREOVA!",
     "generateButton": "Generovat hlas",
-    "result": { "title": "🔊 Hlas je připraven", "description": "Váš text byl úspěšně převeden na řeč." },
-    "player": { "play": "▶️ Přehrát", "pause": "⏸ Pozastavit" },
+    "result": {
+      "title": "🔊 Hlas je připraven",
+      "description": "Váš text byl úspěšně převeden na řeč."
+    },
+    "player": {
+      "play": "▶️ Přehrát",
+      "pause": "⏸ Pozastavit"
+    },
     "errors": {
       "emptyText": "Zadejte prosím text pro hlas.",
       "generationFailed": "Při generování hlasu došlo k chybě.",
@@ -50,7 +56,9 @@
       "unexpected": "Při generování hlasu došlo k neočekávané chybě.",
       "playbackFailed": "Při přehrávání zvuku došlo k chybě."
     },
-    "success": { "generated": "Hlas byl úspěšně vygenerován." }
+    "success": {
+      "generated": "Hlas byl úspěšně vygenerován."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Generujte hudbu s CREOVA AI",
     "promptPlaceholder": "např. Futuristické město při západu slunce",
     "generateButton": "Generovat hudbu",
-    "result": { "title": "🎶 Hudba je připravena", "description": "Váš text byl úspěšně převeden na hudbu." },
-    "player": { "play": "▶️ Přehrát", "pause": "⏸ Pozastavit" },
+    "result": {
+      "title": "🎶 Hudba je připravena",
+      "description": "Váš text byl úspěšně převeden na hudbu."
+    },
+    "player": {
+      "play": "▶️ Přehrát",
+      "pause": "⏸ Pozastavit"
+    },
     "errors": {
       "emptyPrompt": "Zadejte prosím zadání pro hudbu.",
       "generationFailed": "Generování hudby se nezdařilo.",
@@ -77,7 +91,9 @@
       "unexpected": "Při generování hudby došlo k neočekávané chybě.",
       "playbackFailed": "Při přehrávání zvuku došlo k chybě."
     },
-    "success": { "generated": "Hudba byla úspěšně vygenerována." }
+    "success": {
+      "generated": "Hudba byla úspěšně vygenerována."
+    }
   },
   "navigation": {
     "home": "Domů",
