@@ -42,6 +42,7 @@ function AppNavigator() {
   const {
     isAuthenticated,
     loading,
+    user,
   } =
     useAuthContext();
 
@@ -107,7 +108,28 @@ function AppNavigator() {
       pathname ===
         "/reset-password" ||
       pathname ===
-        "/auth/callback";
+        "/auth/callback" ||
+      pathname ===
+        "/verify-phone";
+
+    if (
+      isAuthenticated &&
+      (!user?.phone || !user?.phone_confirmed_at) &&
+      pathname !== "/verify-phone"
+    ) {
+      router.replace("/verify-phone");
+      return;
+    }
+
+    if (
+      isAuthenticated &&
+      user?.phone &&
+      user?.phone_confirmed_at &&
+      pathname === "/verify-phone"
+    ) {
+      router.replace("/dashboard");
+      return;
+    }
 
     if (
       !isAuthenticated &&
@@ -139,6 +161,7 @@ function AppNavigator() {
     i18nReady,
     isAuthenticated,
     loading,
+    user,
     pathname,
     router,
   ]);
@@ -196,6 +219,10 @@ function AppNavigator() {
 
       <Stack.Screen
         name="auth/callback"
+      />
+
+      <Stack.Screen
+        name="verify-phone"
       />
 
       <Stack.Screen
