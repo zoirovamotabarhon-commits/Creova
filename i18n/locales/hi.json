@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "त्रुटि",
     "success": "सफलता",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "बनाएँ",
+    "analyze": "विश्लेषण करें",
+    "apply": "लागू करें",
+    "cancel": "रद्द करें",
+    "save": "सहेजें",
+    "loading": "लोड हो रहा है...",
+    "retry": "पुनः प्रयास करें",
+    "delete": "हटाएँ"
   },
   "aiVideo": {
     "title": "🎬 AI वीडियो",
@@ -41,8 +41,14 @@
     "subtitle": "CREOVA AI के साथ टेक्स्ट को आवाज़ में बदलें",
     "textPlaceholder": "उदा: नमस्ते, CREOVA!",
     "generateButton": "आवाज़ बनाएं",
-    "result": { "title": "🔊 आवाज़ तैयार है", "description": "टेक्स्ट सफलतापूर्वक आवाज़ में बदल दिया गया।" },
-    "player": { "play": "▶️ चलाएं", "pause": "⏸ रोकें" },
+    "result": {
+      "title": "🔊 आवाज़ तैयार है",
+      "description": "टेक्स्ट सफलतापूर्वक आवाज़ में बदल दिया गया।"
+    },
+    "player": {
+      "play": "▶️ चलाएं",
+      "pause": "⏸ रोकें"
+    },
     "errors": {
       "emptyText": "आवाज़ के लिए टेक्स्ट दर्ज करें।",
       "generationFailed": "आवाज़ बनाते समय त्रुटि हुई।",
@@ -50,7 +56,9 @@
       "unexpected": "आवाज़ बनाते समय एक अप्रत्याशित त्रुटि हुई।",
       "playbackFailed": "ऑडियो चलाते समय त्रुटि हुई।"
     },
-    "success": { "generated": "आवाज़ सफलतापूर्वक तैयार हुई।" }
+    "success": {
+      "generated": "आवाज़ सफलतापूर्वक तैयार हुई।"
+    }
   },
   "profile": {
     "title": "प्रोफ़ाइल",
@@ -68,8 +76,14 @@
     "subtitle": "CREOVA AI के साथ संगीत बनाएं",
     "promptPlaceholder": "उदा: सूर्यास्त के समय एक भविष्यवादी शहर",
     "generateButton": "संगीत बनाएं",
-    "result": { "title": "🎶 संगीत तैयार है", "description": "आपका टेक्स्ट सफलतापूर्वक संगीत में बदल दिया गया।" },
-    "player": { "play": "▶️ चलाएं", "pause": "⏸ रोकें" },
+    "result": {
+      "title": "🎶 संगीत तैयार है",
+      "description": "आपका टेक्स्ट सफलतापूर्वक संगीत में बदल दिया गया।"
+    },
+    "player": {
+      "play": "▶️ चलाएं",
+      "pause": "⏸ रोकें"
+    },
     "errors": {
       "emptyPrompt": "कृपया संगीत के लिए एक विवरण दर्ज करें।",
       "generationFailed": "संगीत निर्माण विफल रहा।",
@@ -77,7 +91,9 @@
       "unexpected": "संगीत बनाते समय एक अप्रत्याशित त्रुटि हुई।",
       "playbackFailed": "ऑडियो चलाते समय त्रुटि हुई।"
     },
-    "success": { "generated": "संगीत सफलतापूर्वक बनाया गया।" }
+    "success": {
+      "generated": "संगीत सफलतापूर्वक बनाया गया।"
+    }
   },
   "navigation": {
     "home": "होम",
