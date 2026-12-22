@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "오류",
     "success": "성공",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "생성",
+    "analyze": "분석",
+    "apply": "적용",
+    "cancel": "취소",
+    "save": "저장",
+    "loading": "불러오는 중...",
+    "retry": "다시 시도",
+    "delete": "삭제"
   },
   "aiVideo": {
     "title": "🎬 AI 비디오",
@@ -41,8 +41,14 @@
     "subtitle": "CREOVA AI로 텍스트를 음성으로 변환",
     "textPlaceholder": "예: 안녕하세요, CREOVA!",
     "generateButton": "음성 생성",
-    "result": { "title": "🔊 음성 준비 완료", "description": "텍스트가 성공적으로 음성으로 변환되었습니다." },
-    "player": { "play": "▶️ 재생", "pause": "⏸ 일시정지" },
+    "result": {
+      "title": "🔊 음성 준비 완료",
+      "description": "텍스트가 성공적으로 음성으로 변환되었습니다."
+    },
+    "player": {
+      "play": "▶️ 재생",
+      "pause": "⏸ 일시정지"
+    },
     "errors": {
       "emptyText": "음성에 대한 텍스트를 입력하세요.",
       "generationFailed": "음성을 생성하는 동안 오류가 발생했습니다.",
@@ -50,7 +56,9 @@
       "unexpected": "음성을 생성하는 동안 예기치 않은 오류가 발생했습니다.",
       "playbackFailed": "오디오를 재생하는 동안 오류가 발생했습니다."
     },
-    "success": { "generated": "음성이 성공적으로 생성되었습니다." }
+    "success": {
+      "generated": "음성이 성공적으로 생성되었습니다."
+    }
   },
   "profile": {
     "title": "프로필",
@@ -68,8 +76,14 @@
     "subtitle": "CREOVA AI로 음악 생성",
     "promptPlaceholder": "예: 석양의 미래 도시",
     "generateButton": "음악 생성",
-    "result": { "title": "🎶 음악 준비 완료", "description": "텍스트가 성공적으로 음악으로 변환되었습니다." },
-    "player": { "play": "▶️ 재생", "pause": "⏸ 일시정지" },
+    "result": {
+      "title": "🎶 음악 준비 완료",
+      "description": "텍스트가 성공적으로 음악으로 변환되었습니다."
+    },
+    "player": {
+      "play": "▶️ 재생",
+      "pause": "⏸ 일시정지"
+    },
     "errors": {
       "emptyPrompt": "음악에 대한 설명을 입력하세요.",
       "generationFailed": "음악 생성에 실패했습니다.",
@@ -77,7 +91,9 @@
       "unexpected": "음악을 생성하는 동안 예기치 않은 오류가 발생했습니다.",
       "playbackFailed": "오디오를 재생하는 동안 오류가 발생했습니다."
     },
-    "success": { "generated": "음악이 성공적으로 생성되었습니다." }
+    "success": {
+      "generated": "음악이 성공적으로 생성되었습니다."
+    }
   },
   "navigation": {
     "home": "홈",
@@ -126,4 +142,4 @@
     "theme": "테마",
     "api_key": "Supabase 및 AI 구성"
   }
-    }
+}
