@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Xəta",
     "success": "Uğurlu",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Yarat",
+    "analyze": "Təhlil et",
+    "apply": "Tətbiq et",
+    "cancel": "Ləğv et",
+    "save": "Yadda saxla",
+    "loading": "Yüklənir...",
+    "retry": "Yenidən cəhd et",
+    "delete": "Sil"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "CREOVA AI ilə mətni səsə çevirin",
     "textPlaceholder": "Məsələn: Salam, CREOVA!",
     "generateButton": "Səs yarat",
-    "result": { "title": "🔊 Səs hazırdır", "description": "Mətn uğurla səsə çevrildi." },
-    "player": { "play": "▶️ Səsləndir", "pause": "⏸ Fasilə" },
+    "result": {
+      "title": "🔊 Səs hazırdır",
+      "description": "Mətn uğurla səsə çevrildi."
+    },
+    "player": {
+      "play": "▶️ Səsləndir",
+      "pause": "⏸ Fasilə"
+    },
     "errors": {
       "emptyText": "Səs üçün mətn daxil edin.",
       "generationFailed": "Səs yaradılarkən xəta baş verdi.",
@@ -50,7 +56,9 @@
       "unexpected": "Səs yaradılarkən gözlənilməz xəta baş verdi.",
       "playbackFailed": "Audio səsləndirilərkən xəta baş verdi."
     },
-    "success": { "generated": "Səs hazırdır." }
+    "success": {
+      "generated": "Səs hazırdır."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "CREOVA AI ilə musiqi yaradın",
     "promptPlaceholder": "Məsələn: Gün batımında futuristik şəhər",
     "generateButton": "Musiqi yarat",
-    "result": { "title": "🎶 Musiqi hazırdır", "description": "Mətn uğurla musiqiyə çevrildi." },
-    "player": { "play": "▶️ Səsləndir", "pause": "⏸ Fasilə" },
+    "result": {
+      "title": "🎶 Musiqi hazırdır",
+      "description": "Mətn uğurla musiqiyə çevrildi."
+    },
+    "player": {
+      "play": "▶️ Səsləndir",
+      "pause": "⏸ Fasilə"
+    },
     "errors": {
       "emptyPrompt": "Musiqi üçün təsvir daxil edin.",
       "generationFailed": "Musiqi yaradılması uğursuz oldu.",
@@ -77,7 +91,9 @@
       "unexpected": "Musiqi yaradılarkən gözlənilməz xəta baş verdi.",
       "playbackFailed": "Audio səsləndirilərkən xəta baş verdi."
     },
-    "success": { "generated": "Musiqi uğurla yaradıldı." }
+    "success": {
+      "generated": "Musiqi uğurla yaradıldı."
+    }
   },
   "navigation": {
     "home": "Ana səhifə",
