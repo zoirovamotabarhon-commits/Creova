@@ -633,7 +633,11 @@ export default function AIChatScreen() {
   // Missing locales are translated and cached. Retry transient provider/network failures
   // so a temporary Gemini outage does not leave the chat permanently in English.
   useEffect(() => {
-    const code = i18n.language;
+    // i18next may expose regional tags (for example pt-BR or zh-Hans),
+    // while CREOVA registers base language codes in LANGUAGES.
+    const code = String(i18n.resolvedLanguage ?? i18n.language ?? "")
+      .split(/[-_]/)[0]
+      .toLowerCase();
     if (!code || AI_CHAT_STRINGS[code]) return;
     let cancelled = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -661,11 +665,19 @@ export default function AIChatScreen() {
       }
     };
     void translate();
+
+    // If translation failed while offline or the provider was busy, retry
+    // when the app returns to the foreground instead of leaving English forever.
+    const appStateSubscription = AppState.addEventListener("change", (state) => {
+      if (state === "active" && !cancelled) void translate();
+    });
+
     return () => {
       cancelled = true;
+      appStateSubscription.remove();
       if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [i18n.language]);
+  }, [i18n.language, i18n.resolvedLanguage]);
 
   const convTitle = (c: ConversationSummary): string => {
     if (c.title) return c.title;
