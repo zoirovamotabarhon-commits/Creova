@@ -151,7 +151,9 @@ function AppNavigator() {
       isAuthenticated &&
       isAuthRoute &&
       pathname !==
-        "/reset-password"
+        "/reset-password" &&
+      pathname !==
+        "/verify-phone"
     ) {
       router.replace(
         "/dashboard",
