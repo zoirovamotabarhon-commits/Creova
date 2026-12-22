@@ -278,8 +278,11 @@ function isTransient(err: any): boolean {
   const status: number | undefined = typeof err?.status === "number" ? err.status : undefined;
   const lower = String(err?.message ?? "").toLowerCase();
   const name = String(err?.name ?? "");
-  if (status === 502 || status === 503 || status === 504) return true;
+  if (status === 429 || status === 502 || status === 503 || status === 504) return true;
   if (name === "FunctionsFetchError" || name === "FunctionsRelayError") return true;
+  // Edge Functions may wrap provider 429/503 errors in a 200 JSON body;
+  // detect the provider's overload message too, so the client retries silently.
+  if (/all models failed|high demand|overloaded|temporarily unavailable|resource exhausted|try again later/.test(lower)) return true;
   return !status && /network request failed|failed to fetch|fetch failed/.test(lower);
 }
 
@@ -322,7 +325,7 @@ async function callFunction(
       lastError = e;
     }
     if (!isTransient(lastError)) break;
-    await new Promise((r) => setTimeout(r, 1200));
+    await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
   }
   throw lastError;
 }
@@ -1106,7 +1109,7 @@ export default function AIChatScreen() {
       const data = await callFunction(
         endpoint,
         body,
-        endpoint === "chat-file" ? { timeoutMs: 150000, attempts: 1 } : undefined,
+        endpoint === "chat-file" ? { timeoutMs: 150000, attempts: 1 } : { timeoutMs: 60000, attempts: 3 },
       );
       const rawAnswer = String(data?.text || data?.description || data?.message || "").trim();
       if (!rawAnswer) {
