@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Eroare",
     "success": "Succes",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Generează",
+    "analyze": "Analizează",
+    "apply": "Aplică",
+    "cancel": "Anulează",
+    "save": "Salvează",
+    "loading": "Se încarcă...",
+    "retry": "Încearcă din nou",
+    "delete": "Șterge"
   },
   "aiVideo": {
     "title": "🎬 Video AI",
@@ -41,8 +41,14 @@
     "subtitle": "Convertiți text în vorbire cu CREOVA AI",
     "textPlaceholder": "ex. Salut, CREOVA!",
     "generateButton": "Generează voce",
-    "result": { "title": "🔊 Voce gata", "description": "Textul dvs. a fost convertit cu succes în vorbire." },
-    "player": { "play": "▶️ Redă", "pause": "⏸ Pauză" },
+    "result": {
+      "title": "🔊 Voce gata",
+      "description": "Textul dvs. a fost convertit cu succes în vorbire."
+    },
+    "player": {
+      "play": "▶️ Redă",
+      "pause": "⏸ Pauză"
+    },
     "errors": {
       "emptyText": "Introduceți text pentru voce.",
       "generationFailed": "A apărut o eroare la generarea vocii.",
@@ -50,7 +56,9 @@
       "unexpected": "A apărut o eroare neașteptată la generarea vocii.",
       "playbackFailed": "A apărut o eroare la redarea audio."
     },
-    "success": { "generated": "Voce generată cu succes." }
+    "success": {
+      "generated": "Voce generată cu succes."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Generați muzică cu CREOVA AI",
     "promptPlaceholder": "ex. Un oraș futurist la apus",
     "generateButton": "Generează muzică",
-    "result": { "title": "🎶 Muzică gata", "description": "Textul dvs. a fost transformat cu succes în muzică." },
-    "player": { "play": "▶️ Redă", "pause": "⏸ Pauză" },
+    "result": {
+      "title": "🎶 Muzică gata",
+      "description": "Textul dvs. a fost transformat cu succes în muzică."
+    },
+    "player": {
+      "play": "▶️ Redă",
+      "pause": "⏸ Pauză"
+    },
     "errors": {
       "emptyPrompt": "Introduceți o descriere pentru muzică.",
       "generationFailed": "Generarea muzicii a eșuat.",
@@ -77,7 +91,9 @@
       "unexpected": "A apărut o eroare neașteptată la generarea muzicii.",
       "playbackFailed": "A apărut o eroare la redarea audio."
     },
-    "success": { "generated": "Muzică generată cu succes." }
+    "success": {
+      "generated": "Muzică generată cu succes."
+    }
   },
   "navigation": {
     "home": "Acasă",
