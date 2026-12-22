@@ -32,7 +32,7 @@ import {
 import {
   logout,
   deleteAccount,
-} from "../services/auth";
+} from "../services/auth";\nimport { LANGUAGES, getCurrentLanguage, setLanguage, type SupportedLanguageCode } from "../i18n";
 
 const DEFAULT_NOTIFICATIONS =
   true;
@@ -103,7 +103,7 @@ export default function SettingsScreen() {
     void loadNotifications();
   }, []);
 
-  const filteredLanguages = LANGUAGES.filter((language) =>\n    `${language.nativeName} ${language.name} ${language.code}`.toLowerCase().includes(languageSearch.trim().toLowerCase()),\n  );\n\n  const chooseLanguage = async (code: SupportedLanguageCode) => {\n    const changed = await setLanguage(code);\n    if (changed) {\n      setCurrentLanguage(code);\n      setLanguageModalVisible(false);\n      setLanguageSearch("");\n    } else {\n      Alert.alert("CREOVA", "Tilni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring.");\n    }\n  };\n\n  const handleThemeChange =
+  const filteredLanguages = LANGUAGES.filter((language) =>\n    `${language.nativeName} ${language.name} ${language.code}`.toLowerCase().includes(languageSearch.trim().toLowerCase()),\n  );\n\n  const chooseLanguage = async (code: SupportedLanguageCode) => {\n    const changed = await setLanguage(code);\n    if (changed) {\n      setCurrentLanguage(code);\n      setLanguageModalVisible(false);\n      setLanguageSearch("");\n    } else {\n      Alert.alert("CREOVA", "Tilni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring.");\n    }\n  };\n\n  const filteredLanguages = LANGUAGES.filter((language) =>\n    `${language.nativeName} ${language.name} ${language.code}`.toLowerCase().includes(languageSearch.trim().toLowerCase()),\n  );\n\n  const chooseLanguage = async (code: SupportedLanguageCode) => {\n    const changed = await setLanguage(code);\n    if (changed) {\n      setCurrentLanguage(code);\n      setLanguageModalVisible(false);\n      setLanguageSearch("");\n    } else {\n      Alert.alert("CREOVA", "Tilni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring.");\n    }\n  };\n\n  const handleThemeChange =
     (
       value: boolean,
     ) => {
@@ -270,6 +270,18 @@ export default function SettingsScreen() {
           },
         ]}
       >
+        <Pressable style={styles.row} onPress={() => setLanguageModalVisible(true)}>
+          <View style={styles.textBlock}>
+            <Text style={[styles.label, { color: colors.text }]}>Til / Language</Text>
+            <Text style={[styles.description, { color: colors.mutedText }]}>
+              {LANGUAGES.find((item) => item.code === currentLanguage)?.nativeName ?? currentLanguage} · 48 ta til
+            </Text>
+          </View>
+          <Text style={[styles.languageAction, { color: colors.primary }]}>Tanlash ›</Text>
+        </Pressable>
+
+        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
         <View
           style={styles.row}
         >
@@ -380,6 +392,44 @@ export default function SettingsScreen() {
           />
         </View>
       </View>
+
+      <Modal
+        visible={languageModalVisible}
+        animationType="slide"
+        onRequestClose={() => setLanguageModalVisible(false)}
+      >
+        <View style={[styles.languageModal, { backgroundColor: colors.background }]}>
+          <View style={styles.languageModalHeader}>
+            <Text style={[styles.languageModalTitle, { color: colors.text }]}>Ilova tilini tanlang</Text>
+            <Pressable onPress={() => setLanguageModalVisible(false)}><Text style={[styles.languageAction, { color: colors.primary }]}>Yopish</Text></Pressable>
+          </View>
+          <TextInput
+            value={languageSearch}
+            onChangeText={setLanguageSearch}
+            placeholder="Tilni qidirish..."
+            placeholderTextColor={colors.mutedText}
+            style={[styles.languageSearch, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
+          />
+          <FlatList
+            data={filteredLanguages}
+            keyExtractor={(item) => item.code}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => (
+              <Pressable
+                style={[styles.languageOption, { borderBottomColor: colors.border }]}
+                onPress={() => { void chooseLanguage(item.code as SupportedLanguageCode); }}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.languageNative, { color: colors.text }]}>{item.nativeName}</Text>
+                  <Text style={[styles.description, { color: colors.mutedText }]}>{item.name}</Text>
+                </View>
+                <Text style={[styles.languageAction, { color: colors.primary }]}>{item.code === currentLanguage ? "✓" : ""}</Text>
+              </Pressable>
+            )}
+            ListEmptyComponent={<Text style={[styles.description, { color: colors.mutedText, padding: 20 }]}>Til topilmadi.</Text>}
+          />
+        </View>
+      </Modal>
 
       <Pressable
         style={styles.privacyButton}
