@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Modal,
+  FlatList,
   Platform,
   Pressable,
   ScrollView,
@@ -13,14 +15,12 @@ import {
 import { router } from "expo-router";
 
 import { register, resendSignupConfirmation } from "../services/auth";
-import { getLanguageForPhone } from "../i18n/phoneLanguage";
-import { setLanguage } from "../i18n";
+import { LANGUAGES, setLanguage, type SupportedLanguageCode } from "../i18n";
 import { validateEmail, validatePassword, validatePasswordMatch } from "../utils/validators";
 
 type FieldErrors = {
   name?: string;
   email?: string;
-  phone?: string;
   password?: string;
   confirmPassword?: string;
   form?: string;
@@ -34,8 +34,9 @@ type SignUpResult = {
 export default function RegisterScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("+998");
-  const detectedLanguage = getLanguageForPhone(phone);
+  const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguageCode | null>(null);
+  const [languageModalVisible, setLanguageModalVisible] = useState(false);
+  const [languageSearch, setLanguageSearch] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -65,7 +66,7 @@ export default function RegisterScreen() {
     if (!validatePassword(password)) next.password = "Parol kamida 8 ta belgidan iborat bo‘lishi kerak.";
     if (!validatePasswordMatch(password, confirmPassword)) next.confirmPassword = "Parollar bir xil emas.";
     setErrors(next);
-    setTouched({ name: true, email: true, phone: true, password: true, confirmPassword: true });
+    setTouched({ name: true, email: true, password: true, confirmPassword: true });
     return Object.keys(next).length === 0;
   };
 
@@ -88,8 +89,9 @@ export default function RegisterScreen() {
     setLoading(true);
     setErrors({});
     try {
-      const languageCode = detectedLanguage ?? "en";
-      const result = await register(name.trim(), email.trim().toLowerCase(), password, phone.trim(), languageCode);
+      const languageCode = selectedLanguage;
+      if (!languageCode) { setErrors({ form: "Davom etish uchun ilova tilini tanlang." }); return; }
+      const result = await register(name.trim(), email.trim().toLowerCase(), password, languageCode);
       if (!result.success) {
         const message = result.message || "";
         const lower = message.toLowerCase();
@@ -183,27 +185,54 @@ export default function RegisterScreen() {
           />
           {fieldError("name") ? <Text style={styles.fieldError}>{fieldError("name")}</Text> : null}
 
-          <Text style={styles.label}>Telefon raqami</Text>
-          <TextInput
-            style={[styles.input, fieldError("phone") && styles.inputError]}
-            placeholder="+998 90 123 45 67"
-            placeholderTextColor="#8290A8"
-            value={phone}
-            onChangeText={(v) => { setPhone(v); setErrors((p) => ({ ...p, phone: undefined, form: undefined })); }}
-            onBlur={() => setTouched((p) => ({ ...p, phone: true }))}
-            keyboardType="phone-pad"
-            autoCapitalize="none"
-            editable={!loading}
-            returnKeyType="next"
-            onSubmitEditing={() => emailRef.current?.focus()}
-            accessibilityLabel="Telefon raqami"
-          />
-          {fieldError("phone") ? <Text style={styles.fieldError}>{fieldError("phone")}</Text> : null}
-          <Text style={styles.phoneHint}>
-            {detectedLanguage
-              ? `Davlat kodi aniqlandi. Tavsiya etilgan til: ${detectedLanguage.toUpperCase()}. Tilni Sozlamalar bo‘limida o‘zgartirishingiz mumkin.`
-              : "Davlat kodini + bilan kiriting. Tilni keyin Sozlamalarda tanlashingiz mumkin."}
-          </Text>
+          <Text style={styles.label}>Ilova tili * (majburiy)</Text>
+          <Pressable
+            style={[styles.input, styles.languagePicker, errors.form && !selectedLanguage && styles.inputError]}
+            onPress={() => setLanguageModalVisible(true)}
+            disabled={loading}
+            accessibilityRole="button"
+            accessibilityLabel="Ilova tilini tanlash"
+          >
+            <Text style={selectedLanguage ? styles.languageSelected : styles.languagePlaceholder}>
+              {selectedLanguage
+                ? LANGUAGES.find((item) => item.code === selectedLanguage)?.nativeName
+                : "48 tildan birini tanlang"}
+            </Text>
+            <Text style={styles.languageChevron}>⌄</Text>
+          </Pressable>
+          {!selectedLanguage && errors.form ? <Text style={styles.fieldError}>Til tanlash majburiy.</Text> : null}
+
+          <Modal visible={languageModalVisible} animationType="slide" onRequestClose={() => setLanguageModalVisible(false)}>
+            <View style={styles.languageModal}>
+              <Text style={styles.languageModalTitle}>Ilova tilini tanlang</Text>
+              <TextInput
+                style={styles.input}
+                value={languageSearch}
+                onChangeText={setLanguageSearch}
+                placeholder="Tilni qidirish..."
+                placeholderTextColor="#8290A8"
+              />
+              <FlatList
+                data={LANGUAGES.filter((item) => (item.name + " " + item.nativeName).toLowerCase().includes(languageSearch.toLowerCase()))}
+                keyExtractor={(item) => item.code}
+                keyboardShouldPersistTaps="handled"
+                renderItem={({ item }) => (
+                  <Pressable style={styles.languageOption} onPress={() => {
+                    setSelectedLanguage(item.code as SupportedLanguageCode);
+                    setErrors((p) => ({ ...p, form: undefined }));
+                    setLanguageModalVisible(false);
+                    setLanguageSearch("");
+                  }}>
+                    <Text style={styles.languageOptionText}>{item.nativeName} — {item.name}</Text>
+                    <Text style={styles.languageCheck}>{selectedLanguage === item.code ? "✓" : ""}</Text>
+                  </Pressable>
+                )}
+              />
+              <Pressable style={styles.languageClose} onPress={() => setLanguageModalVisible(false)}>
+                <Text style={styles.primaryButtonText}>Yopish</Text>
+              </Pressable>
+            </View>
+          </Modal>
 
           <Text style={styles.label}>Email</Text>
           <TextInput
@@ -329,7 +358,16 @@ const styles = StyleSheet.create({
   matchMark: { color: "#72D6A0", fontSize: 18, fontWeight: "800", paddingLeft: 8 },
   inputError: { borderColor: "#F87171" },
   fieldError: { color: "#FDA4AF", fontSize: 12, marginTop: 5 },
-  phoneHint: { color: "#8290A8", fontSize: 11, lineHeight: 16, marginTop: 6 },
+  languagePicker: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 15 },
+  languageSelected: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  languagePlaceholder: { color: "#8290A8", fontSize: 15 },
+  languageChevron: { color: "#8AB4FF", fontSize: 22 },
+  languageModal: { flex: 1, backgroundColor: "#080F20", paddingTop: 54, paddingHorizontal: 22 },
+  languageModalTitle: { color: "#FFFFFF", fontSize: 23, fontWeight: "800", marginBottom: 20 },
+  languageOption: { minHeight: 56, borderBottomWidth: 1, borderBottomColor: "#263854", flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  languageOptionText: { color: "#FFFFFF", fontSize: 15 },
+  languageCheck: { color: "#72D6A0", fontSize: 18, fontWeight: "800" },
+  languageClose: { minHeight: 50, marginVertical: 16, borderRadius: 12, backgroundColor: "#24344F", alignItems: "center", justifyContent: "center" },
   passwordHints: { gap: 4, marginTop: 8 },
   hint: { color: "#8290A8", fontSize: 11 },
   hintOk: { color: "#72D6A0" },
