@@ -630,25 +630,40 @@ export default function AIChatScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Tarjimasi yo'q tillar uchun chat matnlari bir marta AI bilan tarjima qilinadi (keshlanadi)
+  // Missing locales are translated and cached. Retry transient provider/network failures
+  // so a temporary Gemini outage does not leave the chat permanently in English.
   useEffect(() => {
     const code = i18n.language;
     if (!code || AI_CHAT_STRINGS[code]) return;
     let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const name = LANGUAGES.find((l) => l.code === code)?.name ?? code;
-    void ensureAiChatTranslation(code, name, async (prompt, systemPrompt) => {
-      const data = await callFunction("gemini-chat", {
-        prompt,
-        message: prompt,
-        systemPrompt,
-        max_tokens: 4096,
-      });
-      return String(data?.text ?? "");
-    }).then((installed) => {
-      if (installed && !cancelled) setLangVersion((v) => v + 1);
-    });
+    const translate = async () => {
+      for (let attempt = 0; attempt < 4 && !cancelled; attempt += 1) {
+        const installed = await ensureAiChatTranslation(code, name, async (prompt, systemPrompt) => {
+          const data = await callFunction("gemini-chat", {
+            prompt,
+            message: prompt,
+            systemPrompt,
+            max_tokens: 4096,
+          });
+          return String(data?.text ?? "");
+        });
+        if (installed) {
+          if (!cancelled) setLangVersion((v) => v + 1);
+          return;
+        }
+        if (attempt < 3 && !cancelled) {
+          await new Promise<void>((resolve) => {
+            retryTimer = setTimeout(resolve, 1500 * (attempt + 1));
+          });
+        }
+      }
+    };
+    void translate();
     return () => {
       cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
     };
   }, [i18n.language]);
 
