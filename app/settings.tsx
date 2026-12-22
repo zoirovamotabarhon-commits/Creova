@@ -6,11 +6,14 @@ import {
 import {
   ActivityIndicator,
   Alert,
+  FlatList,
   Linking,
+  Modal,
   Pressable,
   StyleSheet,
   Switch,
   Text,
+  TextInput,
   View,
 } from "react-native";
 
@@ -72,6 +75,10 @@ export default function SettingsScreen() {
   ] =
     useState(false);
 
+  const [languageModalVisible, setLanguageModalVisible] = useState(false);
+  const [languageSearch, setLanguageSearch] = useState("");
+  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguageCode>(getCurrentLanguage());
+
   useEffect(() => {
     const loadNotifications =
       async () => {
@@ -103,21 +110,6 @@ export default function SettingsScreen() {
 
     void loadNotifications();
   }, []);
-
-  const filteredLanguages = LANGUAGES.filter((language) =>
-    `${language.nativeName} ${language.name} ${language.code}`.toLowerCase().includes(languageSearch.trim().toLowerCase()),
-  );
-
-  const chooseLanguage = async (code: SupportedLanguageCode) => {
-    const changed = await setLanguage(code);
-    if (changed) {
-      setCurrentLanguage(code);
-      setLanguageModalVisible(false);
-      setLanguageSearch("");
-    } else {
-      Alert.alert("CREOVA", "Tilni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring.");
-    }
-  };
 
   const filteredLanguages = LANGUAGES.filter((language) =>
     `${language.nativeName} ${language.name} ${language.code}`.toLowerCase().includes(languageSearch.trim().toLowerCase()),
@@ -538,6 +530,14 @@ const styles =
       padding: 20,
       paddingTop: 60,
     },
+
+    languageModal: { flex: 1, paddingTop: 54, paddingHorizontal: 20 },
+    languageModalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
+    languageModalTitle: { fontSize: 22, fontWeight: "800" },
+    languageSearch: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, marginBottom: 12 },
+    languageOption: { minHeight: 64, flexDirection: "row", alignItems: "center", borderBottomWidth: StyleSheet.hairlineWidth },
+    languageNative: { fontSize: 16, fontWeight: "700" },
+    languageAction: { fontSize: 14, fontWeight: "700" },
 
     loading: {
       flex: 1,
