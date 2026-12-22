@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Kļūda",
     "success": "Veiksmīgi",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Ģenerēt",
+    "analyze": "Analizēt",
+    "apply": "Lietot",
+    "cancel": "Atcelt",
+    "save": "Saglabāt",
+    "loading": "Ielādē...",
+    "retry": "Mēģināt vēlreiz",
+    "delete": "Dzēst"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "Pārvērtiet tekstu runā ar CREOVA AI",
     "textPlaceholder": "piem. Sveiki, CREOVA!",
     "generateButton": "Ģenerēt balsi",
-    "result": { "title": "🔊 Balss gatava", "description": "Jūsu teksts tika veiksmīgi pārveidots runā." },
-    "player": { "play": "▶️ Atskaņot", "pause": "⏸ Pauze" },
+    "result": {
+      "title": "🔊 Balss gatava",
+      "description": "Jūsu teksts tika veiksmīgi pārveidots runā."
+    },
+    "player": {
+      "play": "▶️ Atskaņot",
+      "pause": "⏸ Pauze"
+    },
     "errors": {
       "emptyText": "Lūdzu, ievadiet tekstu balsij.",
       "generationFailed": "Ģenerējot balsi, radās kļūda.",
@@ -50,7 +56,9 @@
       "unexpected": "Ģenerējot balsi, radās negaidīta kļūda.",
       "playbackFailed": "Atskaņojot audio, radās kļūda."
     },
-    "success": { "generated": "Balss veiksmīgi izveidota." }
+    "success": {
+      "generated": "Balss veiksmīgi izveidota."
+    }
   },
   "profile": {
     "title": "Profils",
@@ -68,8 +76,14 @@
     "subtitle": "Radiet mūziku ar CREOVA AI",
     "promptPlaceholder": "piem. Futūristiska pilsēta saulrietā",
     "generateButton": "Ģenerēt mūziku",
-    "result": { "title": "🎶 Mūzika gatava", "description": "Jūsu teksts tika veiksmīgi pārveidots par mūziku." },
-    "player": { "play": "▶️ Atskaņot", "pause": "⏸ Pauze" },
+    "result": {
+      "title": "🎶 Mūzika gatava",
+      "description": "Jūsu teksts tika veiksmīgi pārveidots par mūziku."
+    },
+    "player": {
+      "play": "▶️ Atskaņot",
+      "pause": "⏸ Pauze"
+    },
     "errors": {
       "emptyPrompt": "Lūdzu, ievadiet aprakstu mūzikai.",
       "generationFailed": "Mūzikas ģenerēšana neizdevās.",
@@ -77,7 +91,9 @@
       "unexpected": "Ģenerējot mūziku, radās negaidīta kļūda.",
       "playbackFailed": "Atskaņojot audio, radās kļūda."
     },
-    "success": { "generated": "Mūzika veiksmīgi izveidota." }
+    "success": {
+      "generated": "Mūzika veiksmīgi izveidota."
+    }
   },
   "navigation": {
     "home": "Sākums",
@@ -126,4 +142,4 @@
     "theme": "Tēma",
     "api_key": "Supabase un AI konfigurācija"
   }
-  }
+}
