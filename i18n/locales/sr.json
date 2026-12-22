@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Грешка",
     "success": "Успех",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Креирај",
+    "analyze": "Анализирај",
+    "apply": "Примени",
+    "cancel": "Откажи",
+    "save": "Сачувај",
+    "loading": "Учитавање...",
+    "retry": "Покушај поново",
+    "delete": "Обриши"
   },
   "aiVideo": {
     "title": "🎬 AI Видео",
@@ -41,8 +41,14 @@
     "subtitle": "Претворите текст у говор са CREOVA AI",
     "textPlaceholder": "нпр. Здраво, CREOVA!",
     "generateButton": "Направи глас",
-    "result": { "title": "🔊 Глас спреман", "description": "Ваш текст је успешно претворен у говор." },
-    "player": { "play": "▶️ Пусти", "pause": "⏸ Паузирај" },
+    "result": {
+      "title": "🔊 Глас спреман",
+      "description": "Ваш текст је успешно претворен у говор."
+    },
+    "player": {
+      "play": "▶️ Пусти",
+      "pause": "⏸ Паузирај"
+    },
     "errors": {
       "emptyText": "Унесите текст за глас.",
       "generationFailed": "Дошло је до грешке приликом прављења гласа.",
@@ -50,7 +56,9 @@
       "unexpected": "Дошло је до неочекиване грешке приликом прављења гласа.",
       "playbackFailed": "Дошло је до грешке приликом репродукције звука."
     },
-    "success": { "generated": "Глас је успешно направљен." }
+    "success": {
+      "generated": "Глас је успешно направљен."
+    }
   },
   "profile": {
     "title": "Профил",
@@ -68,8 +76,14 @@
     "subtitle": "Генеришите музику са CREOVA AI",
     "promptPlaceholder": "нпр. Футуристички град у сумрак",
     "generateButton": "Генериши музику",
-    "result": { "title": "🎶 Музика спремна", "description": "Ваш текст је успешно претворен у музику." },
-    "player": { "play": "▶️ Пусти", "pause": "⏸ Паузирај" },
+    "result": {
+      "title": "🎶 Музика спремна",
+      "description": "Ваш текст је успешно претворен у музику."
+    },
+    "player": {
+      "play": "▶️ Пусти",
+      "pause": "⏸ Паузирај"
+    },
     "errors": {
       "emptyPrompt": "Унесите опис за музику.",
       "generationFailed": "Генерисање музике није успело.",
@@ -77,7 +91,9 @@
       "unexpected": "Дошло је до неочекиване грешке приликом генерисања музике.",
       "playbackFailed": "Дошло је до грешке приликом репродукције звука."
     },
-    "success": { "generated": "Музика је успешно генерисана." }
+    "success": {
+      "generated": "Музика је успешно генерисана."
+    }
   },
   "navigation": {
     "home": "Почетна",
