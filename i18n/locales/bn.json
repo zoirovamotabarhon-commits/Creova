@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "ত্রুটি",
     "success": "সফল",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "তৈরি করুন",
+    "analyze": "বিশ্লেষণ করুন",
+    "apply": "প্রয়োগ করুন",
+    "cancel": "বাতিল করুন",
+    "save": "সংরক্ষণ করুন",
+    "loading": "লোড হচ্ছে...",
+    "retry": "আবার চেষ্টা করুন",
+    "delete": "মুছুন"
   },
   "aiVideo": {
     "title": "🎬 AI ভিডিও",
@@ -41,8 +41,14 @@
     "subtitle": "CREOVA AI দিয়ে টেক্সটকে স্পিচে রূপান্তর করুন",
     "textPlaceholder": "যেমন: হ্যালো, CREOVA!",
     "generateButton": "ভয়েস তৈরি করুন",
-    "result": { "title": "🔊 ভয়েস প্রস্তুত", "description": "আপনার টেক্সট সফলভাবে স্পিচে রূপান্তরিত হয়েছে।" },
-    "player": { "play": "▶️ প্লে", "pause": "⏸ পজ" },
+    "result": {
+      "title": "🔊 ভয়েস প্রস্তুত",
+      "description": "আপনার টেক্সট সফলভাবে স্পিচে রূপান্তরিত হয়েছে।"
+    },
+    "player": {
+      "play": "▶️ প্লে",
+      "pause": "⏸ পজ"
+    },
     "errors": {
       "emptyText": "ভয়েসের জন্য টেক্সট লিখুন।",
       "generationFailed": "ভয়েস তৈরির সময় একটি ত্রুটি ঘটেছে।",
@@ -50,7 +56,9 @@
       "unexpected": "ভয়েস তৈরির সময় একটি অপ্রত্যাশিত ত্রুটি ঘটেছে।",
       "playbackFailed": "অডিও চালানোর সময় একটি ত্রুটি ঘটেছে।"
     },
-    "success": { "generated": "ভয়েস সফলভাবে তৈরি হয়েছে।" }
+    "success": {
+      "generated": "ভয়েস সফলভাবে তৈরি হয়েছে।"
+    }
   },
   "profile": {
     "title": "প্রোফাইল",
@@ -68,8 +76,14 @@
     "subtitle": "CREOVA AI দিয়ে সঙ্গীত তৈরি করুন",
     "promptPlaceholder": "যেমন: সূর্যাস্তে একটি ভবিষ্যত শহর",
     "generateButton": "সঙ্গীত তৈরি করুন",
-    "result": { "title": "🎶 সঙ্গীত প্রস্তুত", "description": "আপনার লেখা সফলভাবে সঙ্গীতে রূপান্তরিত হয়েছে।" },
-    "player": { "play": "▶️ প্লে", "pause": "⏸ পজ" },
+    "result": {
+      "title": "🎶 সঙ্গীত প্রস্তুত",
+      "description": "আপনার লেখা সফলভাবে সঙ্গীতে রূপান্তরিত হয়েছে।"
+    },
+    "player": {
+      "play": "▶️ প্লে",
+      "pause": "⏸ পজ"
+    },
     "errors": {
       "emptyPrompt": "সঙ্গীতের জন্য একটি প্রম্পট লিখুন।",
       "generationFailed": "সঙ্গীত তৈরি ব্যর্থ হয়েছে।",
@@ -77,7 +91,9 @@
       "unexpected": "সঙ্গীত তৈরির সময় একটি অপ্রত্যাশিত ত্রুটি ঘটেছে।",
       "playbackFailed": "অডিও চালানোর সময় একটি ত্রুটি ঘটেছে।"
     },
-    "success": { "generated": "সঙ্গীত সফলভাবে তৈরি হয়েছে।" }
+    "success": {
+      "generated": "সঙ্গীত সফলভাবে তৈরি হয়েছে।"
+    }
   },
   "navigation": {
     "home": "হোম",
