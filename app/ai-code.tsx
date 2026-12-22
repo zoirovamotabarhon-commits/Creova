@@ -11,7 +11,10 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
   useTranslation,
@@ -55,6 +58,7 @@ export default function AICodeScreen() {
   const {
     t,
   } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   const {
     user,
@@ -355,10 +359,9 @@ export default function AICodeScreen() {
     };
 
   return (
-    <View
-      style={
-        styles.container
-      }
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      style={[styles.container, { paddingTop: insets.top, paddingBottom: 0 }]}
     >
       <Text
         style={
@@ -482,9 +485,10 @@ export default function AICodeScreen() {
       </ScrollView>
 
       <View
-        style={
-          styles.inputContainer
-        }
+        style={[
+          styles.inputContainer,
+          { paddingBottom: Math.max(insets.bottom, 12) + 10 },
+        ]}
       >
         <TextInput
           style={
@@ -536,7 +540,7 @@ export default function AICodeScreen() {
           )}
         </TouchableOpacity>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -546,7 +550,7 @@ const styles =
       flex: 1,
       backgroundColor:
         "#121212",
-      paddingTop: 40,
+      paddingTop: 8,
       paddingHorizontal: 16,
     },
 
@@ -610,8 +614,9 @@ const styles =
     inputContainer: {
       flexDirection:
         "row",
-      paddingVertical:
-        12,
+      alignItems: "center",
+      paddingTop: 10,
+      paddingBottom: 10,
       borderTopWidth:
         1,
       borderTopColor:
@@ -629,7 +634,8 @@ const styles =
       paddingHorizontal:
         12,
       paddingVertical:
-        10,
+        12,
+      minHeight: 48,
       fontSize: 14,
       marginRight:
         8,
@@ -644,6 +650,7 @@ const styles =
         "center",
       paddingHorizontal:
         16,
+      minHeight: 48,
       borderRadius:
         8,
     },
