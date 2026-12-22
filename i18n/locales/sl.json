@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Napaka",
     "success": "Uspeh",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Ustvari",
+    "analyze": "Analiziraj",
+    "apply": "Uporabi",
+    "cancel": "Prekliči",
+    "save": "Shrani",
+    "loading": "Nalaganje...",
+    "retry": "Poskusi znova",
+    "delete": "Izbriši"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "Pretvorite besedilo v govor s CREOVA AI",
     "textPlaceholder": "npr. Živjo, CREOVA!",
     "generateButton": "Ustvari glas",
-    "result": { "title": "🔊 Glas pripravljen", "description": "Vaše besedilo je bilo uspešno pretvorjeno v govor." },
-    "player": { "play": "▶️ Predvajaj", "pause": "⏸ Premor" },
+    "result": {
+      "title": "🔊 Glas pripravljen",
+      "description": "Vaše besedilo je bilo uspešno pretvorjeno v govor."
+    },
+    "player": {
+      "play": "▶️ Predvajaj",
+      "pause": "⏸ Premor"
+    },
     "errors": {
       "emptyText": "Vnesite besedilo za glas.",
       "generationFailed": "Pri ustvarjanju glasu je prišlo do napake.",
@@ -50,7 +56,9 @@
       "unexpected": "Med ustvarjanjem glasu je prišlo do nepričakovane napake.",
       "playbackFailed": "Med predvajanjem zvoka je prišlo do napake."
     },
-    "success": { "generated": "Glas je bil uspešno ustvarjen." }
+    "success": {
+      "generated": "Glas je bil uspešno ustvarjen."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Ustvarite glasbo s CREOVA AI",
     "promptPlaceholder": "npr. Futuristično mesto ob sončnem zahodu",
     "generateButton": "Ustvari glasbo",
-    "result": { "title": "🎶 Glasba pripravljena", "description": "Vaše besedilo je bilo uspešno pretvorjeno v glasbo." },
-    "player": { "play": "▶️ Predvajaj", "pause": "⏸ Premor" },
+    "result": {
+      "title": "🎶 Glasba pripravljena",
+      "description": "Vaše besedilo je bilo uspešno pretvorjeno v glasbo."
+    },
+    "player": {
+      "play": "▶️ Predvajaj",
+      "pause": "⏸ Premor"
+    },
     "errors": {
       "emptyPrompt": "Vnesite opis za glasbo.",
       "generationFailed": "Ustvarjanje glasbe ni uspelo.",
@@ -77,7 +91,9 @@
       "unexpected": "Med ustvarjanjem glasbe je prišlo do nepričakovane napake.",
       "playbackFailed": "Med predvajanjem zvoka je prišlo do napake."
     },
-    "success": { "generated": "Glasba je bila uspešno ustvarjena." }
+    "success": {
+      "generated": "Glasba je bila uspešno ustvarjena."
+    }
   },
   "navigation": {
     "home": "Domov",
