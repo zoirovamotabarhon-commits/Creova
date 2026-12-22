@@ -64,6 +64,7 @@ export default function RegisterScreen() {
     else if (!validateEmail(email.trim())) next.email = "Email manzili noto‘g‘ri ko‘rinmoqda.";
     if (!validatePassword(password)) next.password = "Parol kamida 8 ta belgidan iborat bo‘lishi kerak.";
     if (!validatePasswordMatch(password, confirmPassword)) next.confirmPassword = "Parollar bir xil emas.";
+    if (!selectedLanguage) next.form = "Davom etish uchun ilova tilini tanlang.";
     setErrors(next);
     setTouched({ name: true, email: true, password: true, confirmPassword: true });
     return Object.keys(next).length === 0;
