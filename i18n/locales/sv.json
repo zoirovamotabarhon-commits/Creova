@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Fel",
     "success": "Lyckades",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Skapa",
+    "analyze": "Analysera",
+    "apply": "Tillämpa",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "loading": "Laddar...",
+    "retry": "Försök igen",
+    "delete": "Ta bort"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "Konvertera text till tal med CREOVA AI",
     "textPlaceholder": "t.ex. Hej, CREOVA!",
     "generateButton": "Generera röst",
-    "result": { "title": "🔊 Röst klar", "description": "Din text konverterades framgångsrikt till tal." },
-    "player": { "play": "▶️ Spela upp", "pause": "⏸ Paus" },
+    "result": {
+      "title": "🔊 Röst klar",
+      "description": "Din text konverterades framgångsrikt till tal."
+    },
+    "player": {
+      "play": "▶️ Spela upp",
+      "pause": "⏸ Paus"
+    },
     "errors": {
       "emptyText": "Ange text för rösten.",
       "generationFailed": "Ett fel uppstod vid generering av rösten.",
@@ -50,7 +56,9 @@
       "unexpected": "Ett oväntat fel uppstod vid generering av rösten.",
       "playbackFailed": "Ett fel uppstod vid uppspelning av ljud."
     },
-    "success": { "generated": "Röst genererades framgångsrikt." }
+    "success": {
+      "generated": "Röst genererades framgångsrikt."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Generera musik med CREOVA AI",
     "promptPlaceholder": "t.ex. En futuristisk stad vid solnedgången",
     "generateButton": "Generera musik",
-    "result": { "title": "🎶 Musik klar", "description": "Din text konverterades framgångsrikt till musik." },
-    "player": { "play": "▶️ Spela upp", "pause": "⏸ Paus" },
+    "result": {
+      "title": "🎶 Musik klar",
+      "description": "Din text konverterades framgångsrikt till musik."
+    },
+    "player": {
+      "play": "▶️ Spela upp",
+      "pause": "⏸ Paus"
+    },
     "errors": {
       "emptyPrompt": "Ange en beskrivning för musiken.",
       "generationFailed": "Musikgenerering misslyckades.",
@@ -77,7 +91,9 @@
       "unexpected": "Ett oväntat fel uppstod vid generering av musik.",
       "playbackFailed": "Ett fel uppstod vid uppspelning av ljud."
     },
-    "success": { "generated": "Musik genererades framgångsrikt." }
+    "success": {
+      "generated": "Musik genererades framgångsrikt."
+    }
   },
   "navigation": {
     "home": "Hem",
@@ -126,4 +142,4 @@
     "theme": "Tema",
     "api_key": "Supabase- och AI-konfiguration"
   }
-  }
+}
