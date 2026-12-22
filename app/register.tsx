@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,217 +13,253 @@ import {
 import { router } from "expo-router";
 
 import { register } from "../services/auth";
-import {
-  validateEmail,
-  validatePassword,
-  validatePasswordMatch,
-} from "../utils/validators";
+import { validateEmail, validatePassword, validatePasswordMatch } from "../utils/validators";
+
+type FieldErrors = {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+  form?: string;
+};
+
+type SignUpResult = {
+  user?: { identities?: unknown[] | null } | null;
+  session?: unknown | null;
+};
 
 export default function RegisterScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] =
-    useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+  const confirmRef = useRef<TextInput>(null);
+
+  const passwordChecks = useMemo(() => ({
+    length: password.length >= 8,
+    mixed: /[A-Za-zА-Яа-яЁё]/.test(password) && /\d/.test(password),
+  }), [password]);
+
+  const validate = (): boolean => {
+    const next: FieldErrors = {};
+    if (!name.trim()) next.name = "Ismingizni kiriting.";
+    else if (name.trim().length > 80) next.name = "Ism 80 belgidan oshmasligi kerak.";
+    if (!email.trim()) next.email = "Email manzilini kiriting.";
+    else if (!validateEmail(email.trim())) next.email = "Email manzili noto‘g‘ri ko‘rinmoqda.";
+    if (!validatePassword(password)) next.password = "Parol kamida 8 ta belgidan iborat bo‘lishi kerak.";
+    if (!validatePasswordMatch(password, confirmPassword)) next.confirmPassword = "Parollar bir xil emas.";
+    setErrors(next);
+    setTouched({ name: true, email: true, password: true, confirmPassword: true });
+    return Object.keys(next).length === 0;
+  };
 
   const handleRegister = async () => {
-    const cleanName = name.trim();
-    const cleanEmail = email.trim();
-
-    if (!cleanName) {
-      Alert.alert("CREOVA", "Ismingizni kiriting.");
-      return;
-    }
-
-    if (!cleanEmail) {
-      Alert.alert("CREOVA", "Email kiriting.");
-      return;
-    }
-
-    if (!validateEmail(cleanEmail)) {
-      Alert.alert(
-        "CREOVA",
-        "Email manzil noto'g'ri."
-      );
-      return;
-    }
-
-    if (!validatePassword(password)) {
-      Alert.alert(
-        "CREOVA",
-        "Parol kamida 8 ta belgidan iborat bo'lishi kerak."
-      );
-      return;
-    }
-
-    if (
-      !validatePasswordMatch(
-        password,
-        confirmPassword
-      )
-    ) {
-      Alert.alert(
-        "CREOVA",
-        "Parollar bir xil emas."
-      );
-      return;
-    }
-
+    if (loading || !validate()) return;
     setLoading(true);
-
+    setErrors({});
     try {
-      const result = await register(
-        cleanName,
-        cleanEmail,
-        password
-      );
-
+      const result = await register(name.trim(), email.trim().toLowerCase(), password);
       if (!result.success) {
-        Alert.alert(
-          "Ro&apos;yxatdan o&apos;tish xatosi",
-          result.message
-        );
+        const message = result.message || "";
+        const lower = message.toLowerCase();
+        let friendly = "Ro‘yxatdan o‘tib bo‘lmadi. Ma’lumotlarni tekshirib, qayta urinib ko‘ring.";
+        if (lower.includes("already") || lower.includes("registered") || lower.includes("exists")) {
+          friendly = "Bu email bilan hisob mavjud. Kirish sahifasidan foydalaning yoki parolni tiklang.";
+        } else if (lower.includes("password") || lower.includes("weak")) {
+          friendly = "Parol xavfsizlik talablariga mos emas. Boshqa, kuchliroq parol kiriting.";
+        } else if (lower.includes("network") || lower.includes("fetch")) {
+          friendly = "Internet aloqasi uzildi. Ulanishni tekshirib, qayta urinib ko‘ring.";
+        }
+        setErrors({ form: friendly });
         return;
       }
 
-      Alert.alert(
-        "CREOVA",
-        result.message ||
-          "Ro&apos;yxatdan o&apos;tish muvaffaqiyatli yakunlandi.",
-        [
-          {
-            text: "Kirish",
-            onPress: () =>
-              router.replace("/login"),
-          },
-        ]
-      );
-    } catch (error) {
-      Alert.alert(
-        "Xatolik",
-        error instanceof Error
-          ? error.message
-          : "Ro&apos;yxatdan o&apos;tishda kutilmagan xatolik yuz berdi."
-      );
+      const data = (result.data ?? {}) as SignUpResult;
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        setErrors({ form: "Bu email bilan hisob avvaldan mavjud. Kirish yoki parolni tiklash bo‘limiga o‘ting." });
+        return;
+      }
+      if (data.session) {
+        router.replace("/dashboard");
+        return;
+      }
+      setRegisteredEmail(email.trim().toLowerCase());
+      setShowConfirmation(true);
+    } catch {
+      setErrors({ form: "Kutilmagan xatolik yuz berdi. Internet aloqasini tekshirib, qayta urinib ko‘ring." });
     } finally {
       setLoading(false);
     }
   };
 
+  if (showConfirmation) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.confirmation}>
+          <View style={styles.mailIcon}><Text style={styles.mailIconText}>✉</Text></View>
+          <Text style={styles.brand}>CREOVA</Text>
+          <Text style={styles.title}>Emailingizni tasdiqlang</Text>
+          <Text style={styles.subtitle}>
+            Hisobingizni faollashtirish uchun tasdiqlash havolasini emailingizga yubordik.
+          </Text>
+          <View style={styles.emailPill}><Text style={styles.emailPillText}>{registeredEmail}</Text></View>
+          <Text style={styles.helper}>
+            Xat kelmasa, Spam papkasini ham tekshiring. Tasdiqlagach, CREOVA’ga qaytib kiring.
+          </Text>
+          <Pressable style={styles.primaryButton} onPress={() => router.replace("/login")}>
+            <Text style={styles.primaryButtonText}>Kirish sahifasiga o‘tish</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
+  const fieldError = (key: keyof FieldErrors) => touched[key] ? errors[key] : undefined;
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={
-        Platform.OS === "ios"
-          ? "padding"
-          : undefined
-      }
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 12 : 0}
     >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
-          <Text style={styles.title}>
-            CREOVA
-          </Text>
+          <View style={styles.brandMark}><Text style={styles.brandMarkText}>C</Text></View>
+          <Text style={styles.brand}>CREOVA</Text>
+          <Text style={styles.title}>Yangi hisob yarating</Text>
+          <Text style={styles.subtitle}>AI imkoniyatlaridan foydalanishni boshlang</Text>
 
-          <Text style={styles.subtitle}>
-            Yangi hisob yarating
-          </Text>
-
-          <Text style={styles.label}>
-            Ism
-          </Text>
-
+          <Text style={styles.label}>Ism</Text>
           <TextInput
-            style={styles.input}
-            placeholder="Ismingizni kiriting"
-            placeholderTextColor="#64748B"
+            style={[styles.input, fieldError("name") && styles.inputError]}
+            placeholder="Ismingiz"
+            placeholderTextColor="#8290A8"
             value={name}
-            onChangeText={setName}
+            onChangeText={(v) => { setName(v); setErrors((p) => ({ ...p, name: undefined, form: undefined })); }}
+            onBlur={() => setTouched((p) => ({ ...p, name: true }))}
             autoCapitalize="words"
             autoCorrect={false}
+            maxLength={80}
             editable={!loading}
+            returnKeyType="next"
+            onSubmitEditing={() => emailRef.current?.focus()}
+            accessibilityLabel="Ism"
           />
+          {fieldError("name") ? <Text style={styles.fieldError}>{fieldError("name")}</Text> : null}
 
-          <Text style={styles.label}>
-            Email
-          </Text>
-
+          <Text style={styles.label}>Email</Text>
           <TextInput
-            style={styles.input}
-            placeholder="Email"
-            placeholderTextColor="#64748B"
+            ref={emailRef}
+            style={[styles.input, fieldError("email") && styles.inputError]}
+            placeholder="name@example.com"
+            placeholderTextColor="#8290A8"
             value={email}
-            onChangeText={setEmail}
+            onChangeText={(v) => { setEmail(v); setErrors((p) => ({ ...p, email: undefined, form: undefined })); }}
+            onBlur={() => setTouched((p) => ({ ...p, email: true }))}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
+            textContentType="emailAddress"
+            autoComplete="email"
             editable={!loading}
+            returnKeyType="next"
+            onSubmitEditing={() => passwordRef.current?.focus()}
+            accessibilityLabel="Email"
           />
+          {fieldError("email") ? <Text style={styles.fieldError}>{fieldError("email")}</Text> : null}
 
-          <Text style={styles.label}>
-            Parol
-          </Text>
+          <Text style={styles.label}>Parol</Text>
+          <View style={[styles.passwordWrap, fieldError("password") && styles.inputError]}>
+            <TextInput
+              ref={passwordRef}
+              style={styles.passwordInput}
+              placeholder="Kamida 8 ta belgi"
+              placeholderTextColor="#8290A8"
+              value={password}
+              onChangeText={(v) => { setPassword(v); setErrors((p) => ({ ...p, password: undefined, confirmPassword: undefined, form: undefined })); }}
+              onBlur={() => setTouched((p) => ({ ...p, password: true }))}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+              textContentType="newPassword"
+              autoComplete="new-password"
+              editable={!loading}
+              returnKeyType="next"
+              onSubmitEditing={() => confirmRef.current?.focus()}
+              accessibilityLabel="Parol"
+            />
+            <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={10} accessibilityRole="button" accessibilityLabel={showPassword ? "Parolni yashirish" : "Parolni ko‘rsatish"}>
+              <Text style={styles.showPassword}>{showPassword ? "Yashirish" : "Ko‘rsatish"}</Text>
+            </Pressable>
+          </View>
+          <View style={styles.passwordHints}>
+            <Text style={[styles.hint, passwordChecks.length && styles.hintOk]}>{passwordChecks.length ? "✓" : "○"} Kamida 8 ta belgi</Text>
+            <Text style={[styles.hint, passwordChecks.mixed && styles.hintOk]}>{passwordChecks.mixed ? "✓" : "○"} Harf va raqam ishlatish tavsiya etiladi</Text>
+          </View>
+          {fieldError("password") ? <Text style={styles.fieldError}>{fieldError("password")}</Text> : null}
 
-          <TextInput
-            style={styles.input}
-            placeholder="Parol"
-            placeholderTextColor="#64748B"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
-            editable={!loading}
-          />
+          <Text style={styles.label}>Parolni tasdiqlang</Text>
+          <View style={[styles.passwordWrap, fieldError("confirmPassword") && styles.inputError]}>
+            <TextInput
+              ref={confirmRef}
+              style={styles.passwordInput}
+              placeholder="Parolni qayta kiriting"
+              placeholderTextColor="#8290A8"
+              value={confirmPassword}
+              onChangeText={(v) => { setConfirmPassword(v); setErrors((p) => ({ ...p, confirmPassword: undefined, form: undefined })); }}
+              onBlur={() => setTouched((p) => ({ ...p, confirmPassword: true }))}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+              textContentType="newPassword"
+              editable={!loading}
+              returnKeyType="done"
+              onSubmitEditing={handleRegister}
+              accessibilityLabel="Parolni tasdiqlash"
+            />
+            <Text style={styles.matchMark}>
+              {confirmPassword.length > 0 ? (password === confirmPassword ? "✓" : "…") : ""}
+            </Text>
+          </View>
+          {fieldError("confirmPassword") ? <Text style={styles.fieldError}>{fieldError("confirmPassword")}</Text> : null}
 
-          <Text style={styles.label}>
-            Parolni qayta kiriting
-          </Text>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Parolni qayta kiriting"
-            placeholderTextColor="#64748B"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
-            editable={!loading}
-          />
+          {errors.form ? (
+            <View style={styles.formErrorBox}>
+              <Text style={styles.formError}>{errors.form}</Text>
+              {errors.form.includes("hisob") || errors.form.includes("email") ? (
+                <Pressable onPress={() => router.push("/login")}><Text style={styles.errorLink}>Kirish yoki parolni tiklash</Text></Pressable>
+              ) : null}
+            </View>
+          ) : null}
 
           <Pressable
-            style={[
-              styles.button,
-              loading && styles.buttonDisabled,
-            ]}
+            style={[styles.primaryButton, loading && styles.buttonDisabled]}
             onPress={handleRegister}
             disabled={loading}
+            accessibilityRole="button"
           >
-            {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.buttonText}>
-                Ro&apos;yxatdan o&apos;tish
-              </Text>
-            )}
+            {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>Hisob yaratish</Text>}
           </Pressable>
 
-          <Pressable
-            style={styles.linkButton}
-            onPress={() =>
-              router.replace("/login")
-            }
-            disabled={loading}
-          >
-            <Text style={styles.linkText}>
-              Hisobingiz bormi? Kirish
-            </Text>
-          </Pressable>
+          <View style={styles.footerRow}>
+            <Text style={styles.footerText}>Hisobingiz bormi?</Text>
+            <Pressable onPress={() => router.replace("/login")} disabled={loading}>
+              <Text style={styles.footerLink}> Kirish</Text>
+            </Pressable>
+          </View>
+          <Text style={styles.secureNote}>Ma’lumotlaringiz xavfsiz saqlanadi.</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -232,82 +267,39 @@ export default function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#0F172A",
-  },
-
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-    padding: 20,
-  },
-
-  content: {
-    width: "100%",
-  },
-
-  title: {
-    color: "#FFFFFF",
-    fontSize: 34,
-    fontWeight: "800",
-    textAlign: "center",
-  },
-
-  subtitle: {
-    color: "#94A3B8",
-    fontSize: 16,
-    textAlign: "center",
-    marginTop: 8,
-    marginBottom: 28,
-  },
-
-  label: {
-    color: "#CBD5E1",
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: 7,
-    marginTop: 10,
-  },
-
-  input: {
-    height: 52,
-    backgroundColor: "#1E293B",
-    borderWidth: 1,
-    borderColor: "#334155",
-    borderRadius: 12,
-    color: "#FFFFFF",
-    paddingHorizontal: 14,
-    fontSize: 16,
-  },
-
-  button: {
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: "#2563EB",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 24,
-  },
-
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-
-  linkButton: {
-    alignItems: "center",
-    marginTop: 18,
-  },
-
-  linkText: {
-    color: "#60A5FA",
-    fontSize: 15,
-    fontWeight: "600",
-  },
+  container: { flex: 1, backgroundColor: "#080F20" },
+  scrollContent: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 22, paddingVertical: 28 },
+  content: { width: "100%", maxWidth: 480, alignSelf: "center" },
+  brandMark: { width: 54, height: 54, borderRadius: 18, alignSelf: "center", alignItems: "center", justifyContent: "center", backgroundColor: "#172B52", borderWidth: 1, borderColor: "#315B9C", marginBottom: 10 },
+  brandMarkText: { color: "#8AB4FF", fontSize: 30, fontWeight: "900" },
+  brand: { color: "#EAF1FF", fontSize: 17, fontWeight: "800", letterSpacing: 4, textAlign: "center" },
+  title: { color: "#FFFFFF", fontSize: 26, fontWeight: "800", textAlign: "center", marginTop: 22 },
+  subtitle: { color: "#9BAAC4", fontSize: 14, textAlign: "center", lineHeight: 21, marginTop: 8, marginBottom: 22 },
+  label: { color: "#D8E2F4", fontSize: 13, fontWeight: "700", marginBottom: 7, marginTop: 13 },
+  input: { height: 54, borderWidth: 1, borderColor: "#263854", borderRadius: 14, paddingHorizontal: 15, backgroundColor: "#111D32", color: "#FFFFFF", fontSize: 15 },
+  passwordWrap: { minHeight: 54, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "#263854", borderRadius: 14, paddingHorizontal: 14, backgroundColor: "#111D32" },
+  passwordInput: { flex: 1, minHeight: 52, color: "#FFFFFF", fontSize: 15, paddingVertical: 8 },
+  showPassword: { color: "#8AB4FF", fontSize: 12, fontWeight: "700", paddingLeft: 8 },
+  matchMark: { color: "#72D6A0", fontSize: 18, fontWeight: "800", paddingLeft: 8 },
+  inputError: { borderColor: "#F87171" },
+  fieldError: { color: "#FDA4AF", fontSize: 12, marginTop: 5 },
+  passwordHints: { gap: 4, marginTop: 8 },
+  hint: { color: "#8290A8", fontSize: 11 },
+  hintOk: { color: "#72D6A0" },
+  primaryButton: { minHeight: 54, borderRadius: 14, backgroundColor: "#3478F6", alignItems: "center", justifyContent: "center", marginTop: 24, shadowColor: "#3478F6", shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4 },
+  buttonDisabled: { opacity: 0.65 },
+  primaryButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
+  formErrorBox: { marginTop: 16, padding: 12, borderRadius: 12, backgroundColor: "#3A1D2A", borderWidth: 1, borderColor: "#713449" },
+  formError: { color: "#FECACA", fontSize: 13, lineHeight: 19 },
+  errorLink: { color: "#93C5FD", fontSize: 13, fontWeight: "700", marginTop: 8 },
+  footerRow: { flexDirection: "row", justifyContent: "center", alignItems: "center", marginTop: 22 },
+  footerText: { color: "#A6B3C9", fontSize: 13 },
+  footerLink: { color: "#8AB4FF", fontSize: 13, fontWeight: "800" },
+  secureNote: { color: "#62728C", fontSize: 11, textAlign: "center", marginTop: 18 },
+  confirmation: { flex: 1, justifyContent: "center", alignItems: "center", padding: 26 },
+  mailIcon: { width: 74, height: 74, borderRadius: 25, backgroundColor: "#172B52", borderWidth: 1, borderColor: "#315B9C", alignItems: "center", justifyContent: "center", marginBottom: 20 },
+  mailIconText: { color: "#8AB4FF", fontSize: 34 },
+  emailPill: { backgroundColor: "#111D32", borderWidth: 1, borderColor: "#263854", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, marginTop: 18, maxWidth: "100%" },
+  emailPillText: { color: "#DCE8FF", fontWeight: "700", fontSize: 14 },
+  helper: { color: "#8E9DB5", textAlign: "center", fontSize: 13, lineHeight: 20, marginTop: 18 },
 });
