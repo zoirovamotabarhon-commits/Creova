@@ -61,6 +61,7 @@ export default function RegisterScreen() {
     else if (name.trim().length > 80) next.name = "Ism 80 belgidan oshmasligi kerak.";
     if (!email.trim()) next.email = "Email manzilini kiriting.";
     else if (!validateEmail(email.trim())) next.email = "Email manzili noto‘g‘ri ko‘rinmoqda.";
+    if (!/^\+[1-9]\d{7,14}$/.test(phone.trim().replace(/[\s()-]/g, ""))) next.phone = "Telefon raqamini xalqaro formatda kiriting (+998...).";
     if (!validatePassword(password)) next.password = "Parol kamida 8 ta belgidan iborat bo‘lishi kerak.";
     if (!validatePasswordMatch(password, confirmPassword)) next.confirmPassword = "Parollar bir xil emas.";
     setErrors(next);
@@ -347,5 +348,8 @@ const styles = StyleSheet.create({
   mailIconText: { color: "#8AB4FF", fontSize: 34 },
   emailPill: { backgroundColor: "#111D32", borderWidth: 1, borderColor: "#263854", borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, marginTop: 18, maxWidth: "100%" },
   emailPillText: { color: "#DCE8FF", fontWeight: "700", fontSize: 14 },
-  helper: { color: "#8E9DB5", textAlign: "center", fontSize: 13, lineHeight: 20, marginTop: 18 },\n  resendButton: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 12, paddingHorizontal: 10 },\n  resendText: { color: "#8AB4FF", fontSize: 13, fontWeight: "700" },\n  resendMessage: { color: "#72D6A0", textAlign: "center", fontSize: 12, marginTop: 14 },
+  helper: { color: "#8E9DB5", textAlign: "center", fontSize: 13, lineHeight: 20, marginTop: 18 },
+  resendButton: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 12, paddingHorizontal: 10 },
+  resendText: { color: "#8AB4FF", fontSize: 13, fontWeight: "700" },
+  resendMessage: { color: "#72D6A0", textAlign: "center", fontSize: 12, marginTop: 14 },
 });
