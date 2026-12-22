@@ -62,7 +62,6 @@ export default function RegisterScreen() {
     else if (name.trim().length > 80) next.name = "Ism 80 belgidan oshmasligi kerak.";
     if (!email.trim()) next.email = "Email manzilini kiriting.";
     else if (!validateEmail(email.trim())) next.email = "Email manzili noto‘g‘ri ko‘rinmoqda.";
-    if (!/^\+[1-9]\d{7,14}$/.test(phone.trim().replace(/[\s()-]/g, ""))) next.phone = "Telefon raqamini xalqaro formatda kiriting (+998...).";
     if (!validatePassword(password)) next.password = "Parol kamida 8 ta belgidan iborat bo‘lishi kerak.";
     if (!validatePasswordMatch(password, confirmPassword)) next.confirmPassword = "Parollar bir xil emas.";
     setErrors(next);
