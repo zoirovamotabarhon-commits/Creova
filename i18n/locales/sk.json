@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Chyba",
     "success": "Úspech",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Vytvoriť",
+    "analyze": "Analyzovať",
+    "apply": "Použiť",
+    "cancel": "Zrušiť",
+    "save": "Uložiť",
+    "loading": "Načítava sa...",
+    "retry": "Skúsiť znova",
+    "delete": "Odstrániť"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "Prevádzajte text na reč s CREOVA AI",
     "textPlaceholder": "napr. Ahoj, CREOVA!",
     "generateButton": "Generovať hlas",
-    "result": { "title": "🔊 Hlas pripravený", "description": "Váš text bol úspešne prevedený na reč." },
-    "player": { "play": "▶️ Prehrať", "pause": "⏸ Pozastaviť" },
+    "result": {
+      "title": "🔊 Hlas pripravený",
+      "description": "Váš text bol úspešne prevedený na reč."
+    },
+    "player": {
+      "play": "▶️ Prehrať",
+      "pause": "⏸ Pozastaviť"
+    },
     "errors": {
       "emptyText": "Zadajte text pre hlas.",
       "generationFailed": "Pri generovaní hlasu došlo k chybe.",
@@ -50,7 +56,9 @@
       "unexpected": "Pri generovaní hlasu došlo k neočakávanej chybe.",
       "playbackFailed": "Pri prehrávaní zvuku došlo k chybe."
     },
-    "success": { "generated": "Hlas bol úspešne vygenerovaný." }
+    "success": {
+      "generated": "Hlas bol úspešne vygenerovaný."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Generujte hudbu s CREOVA AI",
     "promptPlaceholder": "napr. Futuristické mesto pri západe slnka",
     "generateButton": "Generovať hudbu",
-    "result": { "title": "🎶 Hudba je pripravená", "description": "Váš text bol úspešne premenený na hudbu." },
-    "player": { "play": "▶️ Prehrať", "pause": "⏸ Pozastaviť" },
+    "result": {
+      "title": "🎶 Hudba je pripravená",
+      "description": "Váš text bol úspešne premenený na hudbu."
+    },
+    "player": {
+      "play": "▶️ Prehrať",
+      "pause": "⏸ Pozastaviť"
+    },
     "errors": {
       "emptyPrompt": "Zadajte popis pre hudbu.",
       "generationFailed": "Generovanie hudby zlyhalo.",
@@ -77,7 +91,9 @@
       "unexpected": "Pri generovaní hudby došlo k neočakávanej chybe.",
       "playbackFailed": "Pri prehrávaní zvuku došlo k chybe."
     },
-    "success": { "generated": "Hudba bola úspešne vygenerovaná." }
+    "success": {
+      "generated": "Hudba bola úspešne vygenerovaná."
+    }
   },
   "navigation": {
     "home": "Domov",
@@ -126,4 +142,4 @@
     "theme": "Téma",
     "api_key": "Konfigurácia Supabase a AI"
   }
-  }
+}
