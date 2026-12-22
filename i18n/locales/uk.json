@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Помилка",
     "success": "Успіх",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Створити",
+    "analyze": "Аналізувати",
+    "apply": "Застосувати",
+    "cancel": "Скасувати",
+    "save": "Зберегти",
+    "loading": "Завантаження...",
+    "retry": "Повторити",
+    "delete": "Видалити"
   },
   "aiVideo": {
     "title": "🎬 AI Відео",
@@ -41,8 +41,14 @@
     "subtitle": "Перетворіть текст на мовлення з CREOVA AI",
     "textPlaceholder": "напр. Привіт, CREOVA!",
     "generateButton": "Створити голос",
-    "result": { "title": "🔊 Голос готовий", "description": "Ваш текст успішно перетворено на мовлення." },
-    "player": { "play": "▶️ Відтворити", "pause": "⏸ Пауза" },
+    "result": {
+      "title": "🔊 Голос готовий",
+      "description": "Ваш текст успішно перетворено на мовлення."
+    },
+    "player": {
+      "play": "▶️ Відтворити",
+      "pause": "⏸ Пауза"
+    },
     "errors": {
       "emptyText": "Введіть текст для голосу.",
       "generationFailed": "Під час створення голосу сталася помилка.",
@@ -50,7 +56,9 @@
       "unexpected": "Під час створення голосу сталася неочікувана помилка.",
       "playbackFailed": "Під час відтворення аудіо сталася помилка."
     },
-    "success": { "generated": "Голос успішно створено." }
+    "success": {
+      "generated": "Голос успішно створено."
+    }
   },
   "profile": {
     "title": "Профіль",
@@ -68,8 +76,14 @@
     "subtitle": "Створюйте музику з CREOVA AI",
     "promptPlaceholder": "напр. Футуристичне місто на заході сонця",
     "generateButton": "Створити музику",
-    "result": { "title": "🎶 Музика готова", "description": "Ваш текст успішно перетворено на музику." },
-    "player": { "play": "▶️ Відтворити", "pause": "⏸ Пауза" },
+    "result": {
+      "title": "🎶 Музика готова",
+      "description": "Ваш текст успішно перетворено на музику."
+    },
+    "player": {
+      "play": "▶️ Відтворити",
+      "pause": "⏸ Пауза"
+    },
     "errors": {
       "emptyPrompt": "Введіть опис для музики.",
       "generationFailed": "Не вдалося створити музику.",
@@ -77,7 +91,9 @@
       "unexpected": "Під час створення музики сталася неочікувана помилка.",
       "playbackFailed": "Під час відтворення аудіо сталася помилка."
     },
-    "success": { "generated": "Музику успішно створено." }
+    "success": {
+      "generated": "Музику успішно створено."
+    }
   },
   "navigation": {
     "home": "Головна",
@@ -126,4 +142,4 @@
     "theme": "Тема",
     "api_key": "Конфігурація Supabase та AI"
   }
-  }
+}
