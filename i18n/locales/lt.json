@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Klaida",
     "success": "Sėkmė",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Generuoti",
+    "analyze": "Analizuoti",
+    "apply": "Taikyti",
+    "cancel": "Atšaukti",
+    "save": "Išsaugoti",
+    "loading": "Įkeliama...",
+    "retry": "Bandyti dar kartą",
+    "delete": "Ištrinti"
   },
   "aiVideo": {
     "title": "🎬 AI Vaizdo įrašas",
@@ -41,8 +41,14 @@
     "subtitle": "Konvertuokite tekstą į kalbą su CREOVA AI",
     "textPlaceholder": "Pvz.: Sveiki, CREOVA!",
     "generateButton": "Generuoti balsą",
-    "result": { "title": "🔊 Balsas paruoštas", "description": "Jūsų tekstas sėkmingai konvertuotas į kalbą." },
-    "player": { "play": "▶️ Groti", "pause": "⏸ Pristabdyti" },
+    "result": {
+      "title": "🔊 Balsas paruoštas",
+      "description": "Jūsų tekstas sėkmingai konvertuotas į kalbą."
+    },
+    "player": {
+      "play": "▶️ Groti",
+      "pause": "⏸ Pristabdyti"
+    },
     "errors": {
       "emptyText": "Įveskite tekstą balsui.",
       "generationFailed": "Generuojant balsą įvyko klaida.",
@@ -50,15 +56,23 @@
       "unexpected": "Generuojant balsą įvyko netikėta klaida.",
       "playbackFailed": "Atkuriant garsą įvyko klaida."
     },
-    "success": { "generated": "Balsas sėkmingai sugeneruotas." }
+    "success": {
+      "generated": "Balsas sėkmingai sugeneruotas."
+    }
   },
   "aiMusic": {
     "title": "🎶 AI Muzika",
     "subtitle": "Generuokite muziką su CREOVA AI",
     "promptPlaceholder": "Pvz.: Futuristinis miestas saulėlydžio metu",
     "generateButton": "Generuoti muziką",
-    "result": { "title": "🎶 Muzika paruošta", "description": "Jūsų tekstas sėkmingai paverstas muzika." },
-    "player": { "play": "▶️ Groti", "pause": "⏸ Pristabdyti" },
+    "result": {
+      "title": "🎶 Muzika paruošta",
+      "description": "Jūsų tekstas sėkmingai paverstas muzika."
+    },
+    "player": {
+      "play": "▶️ Groti",
+      "pause": "⏸ Pristabdyti"
+    },
     "errors": {
       "emptyPrompt": "Įveskite užklausą muzikai.",
       "generationFailed": "Nepavyko sugeneruoti muzikos.",
@@ -66,7 +80,9 @@
       "unexpected": "Generuojant muziką įvyko netikėta klaida.",
       "playbackFailed": "Atkuriant garsą įvyko klaida."
     },
-    "success": { "generated": "Muzika sėkmingai sugeneruota." }
+    "success": {
+      "generated": "Muzika sėkmingai sugeneruota."
+    }
   },
   "profile": {
     "title": "Profilis",
@@ -126,4 +142,4 @@
     "theme": "Tema",
     "api_key": "Supabase ir AI konfigūracija"
   }
-  }
+}
