@@ -108,7 +108,27 @@ function AppNavigator() {
       pathname ===
         "/reset-password" ||
       pathname ===
-        "/auth/callback";
+        "/auth/callback" ||
+      pathname ===
+        "/choose-language";
+
+    if (
+      isAuthenticated &&
+      !user?.user_metadata?.preferred_language &&
+      pathname !== "/choose-language"
+    ) {
+      router.replace("/choose-language");
+      return;
+    }
+
+    if (
+      isAuthenticated &&
+      user?.user_metadata?.preferred_language &&
+      pathname === "/choose-language"
+    ) {
+      router.replace("/dashboard");
+      return;
+    }
 
     if (
       !isAuthenticated &&
@@ -132,7 +152,7 @@ function AppNavigator() {
       pathname !==
         "/reset-password" &&
       pathname !==
-        "/verify-phone"
+        "/choose-language"
     ) {
       router.replace(
         "/dashboard",
@@ -200,6 +220,10 @@ function AppNavigator() {
 
       <Stack.Screen
         name="auth/callback"
+      />
+
+      <Stack.Screen
+        name="choose-language"
       />
 
       <Stack.Screen
