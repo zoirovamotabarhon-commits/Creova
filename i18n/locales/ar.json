@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "خطأ",
     "success": "نجاح",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "إنشاء",
+    "analyze": "تحليل",
+    "apply": "تطبيق",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "loading": "جارٍ التحميل...",
+    "retry": "إعادة المحاولة",
+    "delete": "حذف"
   },
   "aiVideo": {
     "title": "🎬 فيديو الذكاء الاصطناعي",
@@ -142,4 +142,4 @@
     "theme": "المظهر",
     "api_key": "إعدادات Supabase والذكاء الاصطناعي"
   }
-  }
+}
