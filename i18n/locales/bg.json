@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Грешка",
     "success": "Успех",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Генериране",
+    "analyze": "Анализиране",
+    "apply": "Прилагане",
+    "cancel": "Отказ",
+    "save": "Запазване",
+    "loading": "Зареждане...",
+    "retry": "Опитай отново",
+    "delete": "Изтриване"
   },
   "aiVideo": {
     "title": "🎬 AI Видео",
@@ -41,8 +41,14 @@
     "subtitle": "Превърнете текст в реч с CREOVA AI",
     "textPlaceholder": "напр. Здравей, CREOVA!",
     "generateButton": "Генерирай глас",
-    "result": { "title": "🔊 Гласът е готов", "description": "Текстът беше успешно превърнат в реч." },
-    "player": { "play": "▶️ Пусни", "pause": "⏸ Пауза" },
+    "result": {
+      "title": "🔊 Гласът е готов",
+      "description": "Текстът беше успешно превърнат в реч."
+    },
+    "player": {
+      "play": "▶️ Пусни",
+      "pause": "⏸ Пауза"
+    },
     "errors": {
       "emptyText": "Моля, въведете текст за гласа.",
       "generationFailed": "Възникна грешка при генериране на гласа.",
@@ -50,7 +56,9 @@
       "unexpected": "Възникна неочаквана грешка при генериране на гласа.",
       "playbackFailed": "Възникна грешка при възпроизвеждане на аудиото."
     },
-    "success": { "generated": "Гласът е генериран успешно." }
+    "success": {
+      "generated": "Гласът е генериран успешно."
+    }
   },
   "profile": {
     "title": "Профил",
@@ -68,8 +76,14 @@
     "subtitle": "Генерирайте музика с CREOVA AI",
     "promptPlaceholder": "напр. Футуристичен град по залез",
     "generateButton": "Генерирай музика",
-    "result": { "title": "🎶 Музиката е готова", "description": "Текстът беше успешно превърнат в музика." },
-    "player": { "play": "▶️ Пусни", "pause": "⏸ Пауза" },
+    "result": {
+      "title": "🎶 Музиката е готова",
+      "description": "Текстът беше успешно превърнат в музика."
+    },
+    "player": {
+      "play": "▶️ Пусни",
+      "pause": "⏸ Пауза"
+    },
     "errors": {
       "emptyPrompt": "Моля, въведете описание за музиката.",
       "generationFailed": "Генерирането на музика се провали.",
@@ -77,7 +91,9 @@
       "unexpected": "Възникна неочаквана грешка при генериране на музика.",
       "playbackFailed": "Възникна грешка при възпроизвеждане на аудиото."
     },
-    "success": { "generated": "Музиката е генерирана успешно." }
+    "success": {
+      "generated": "Музиката е генерирана успешно."
+    }
   },
   "navigation": {
     "home": "Начало",
