@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Fejl",
     "success": "Succes",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Opret",
+    "analyze": "Analyser",
+    "apply": "Anvend",
+    "cancel": "Annuller",
+    "save": "Gem",
+    "loading": "Indlæser...",
+    "retry": "Prøv igen",
+    "delete": "Slet"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "Konverter tekst til tale med CREOVA AI",
     "textPlaceholder": "f.eks. Hej, CREOVA!",
     "generateButton": "Generer stemme",
-    "result": { "title": "🔊 Stemme klar", "description": "Din tekst blev succesfuldt konverteret til tale." },
-    "player": { "play": "▶️ Afspil", "pause": "⏸ Pause" },
+    "result": {
+      "title": "🔊 Stemme klar",
+      "description": "Din tekst blev succesfuldt konverteret til tale."
+    },
+    "player": {
+      "play": "▶️ Afspil",
+      "pause": "⏸ Pause"
+    },
     "errors": {
       "emptyText": "Indtast venligst tekst til stemmen.",
       "generationFailed": "Der opstod en fejl under generering af stemmen.",
@@ -50,7 +56,9 @@
       "unexpected": "Der opstod en uventet fejl under generering af stemmen.",
       "playbackFailed": "Der opstod en fejl under afspilning af lyden."
     },
-    "success": { "generated": "Stemme genereret med succes." }
+    "success": {
+      "generated": "Stemme genereret med succes."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Generer musik med CREOVA AI",
     "promptPlaceholder": "f.eks. En futuristisk by ved solnedgang",
     "generateButton": "Generer musik",
-    "result": { "title": "🎶 Musik klar", "description": "Din tekst blev succesfuldt omdannet til musik." },
-    "player": { "play": "▶️ Afspil", "pause": "⏸ Pause" },
+    "result": {
+      "title": "🎶 Musik klar",
+      "description": "Din tekst blev succesfuldt omdannet til musik."
+    },
+    "player": {
+      "play": "▶️ Afspil",
+      "pause": "⏸ Pause"
+    },
     "errors": {
       "emptyPrompt": "Indtast venligst en prompt til musikken.",
       "generationFailed": "Musikgenerering mislykkedes.",
@@ -77,7 +91,9 @@
       "unexpected": "Der opstod en uventet fejl under generering af musik.",
       "playbackFailed": "Der opstod en fejl under afspilning af lyden."
     },
-    "success": { "generated": "Musik genereret med succes." }
+    "success": {
+      "generated": "Musik genereret med succes."
+    }
   },
   "navigation": {
     "home": "Hjem",
