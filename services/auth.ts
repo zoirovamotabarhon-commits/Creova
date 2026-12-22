@@ -42,6 +42,19 @@ export async function register(name: string, email: string, password: string): P
   }
 }
 
+
+export async function resendSignupConfirmation(email: string): Promise<AuthResponse> {
+  try {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) return { success: false, message: "Email manzilini kiriting." };
+    const { error } = await supabase.auth.resend({ type: "signup", email: cleanEmail });
+    if (error) return { success: false, message: error.message };
+    return { success: true, message: "Tasdiqlash xati qayta yuborildi." };
+  } catch (error) {
+    return { success: false, message: error instanceof Error ? error.message : "Tasdiqlash xatini yuborib bo‘lmadi." };
+  }
+}
+
 export async function logout(): Promise<AuthResponse> {
   try {
     const { error } = await supabase.auth.signOut();
