@@ -45,6 +45,55 @@ export async function loginWithGoogle(): Promise<AuthResponse> {
   }
 }
 
+export async function startPhoneVerification(phone: string): Promise<AuthResponse> {
+  try {
+    const cleanPhone = phone.trim().replace(/[\\s()-]/g, "");
+    if (!/^\\+[1-9]\\d{7,14}$/.test(cleanPhone)) {
+      return { success: false, message: "Telefon raqamini xalqaro formatda kiriting (+998...)." };
+    }
+    const { data: current, error: currentError } = await supabase.auth.getUser();
+    if (currentError || !current.user) {
+      return { success: false, message: "Telefonni tasdiqlash uchun avval hisobga kiring." };
+    }
+    const { data, error } = await supabase.auth.updateUser({
+      phone: cleanPhone,
+      data: { ...current.user.user_metadata, phone: cleanPhone },
+    });
+    if (error) return { success: false, message: error.message };
+    if (data.user?.phone_confirmed_at && data.user.phone === cleanPhone) {
+      return { success: false, message: "SMS tasdiqlash kodi yuborilmadi. Supabase Auth’da Phone confirmations yoqilganini tekshiring." };
+    }
+    return { success: true, message: "6 xonali SMS tasdiqlash kodi yuborildi." };
+  } catch (error) {
+    return { success: false, message: error instanceof Error ? error.message : "SMS kodini yuborib bo‘lmadi." };
+  }
+}
+
+export async function verifyPhoneCode(phone: string, token: string): Promise<AuthResponse> {
+  try {
+    const cleanPhone = phone.trim().replace(/[\\s()-]/g, "");
+    const cleanToken = token.replace(/\\D/g, "");
+    if (!/^\\+[1-9]\\d{7,14}$/.test(cleanPhone)) {
+      return { success: false, message: "Telefon raqami noto‘g‘ri." };
+    }
+    if (!/^\\d{6}$/.test(cleanToken)) {
+      return { success: false, message: "SMS kodini 6 ta raqam bilan kiriting." };
+    }
+    const { data, error } = await supabase.auth.verifyOtp({
+      phone: cleanPhone,
+      token: cleanToken,
+      type: "phone_change",
+    });
+    if (error) return { success: false, message: error.message };
+    if (!data.user?.phone_confirmed_at || data.user.phone !== cleanPhone) {
+      return { success: false, message: "Telefon raqami tasdiqlanmadi. Kodni tekshiring." };
+    }
+    return { success: true, message: "Telefon raqami muvaffaqiyatli tasdiqlandi.", data };
+  } catch (error) {
+    return { success: false, message: error instanceof Error ? error.message : "SMS kodini tekshirib bo‘lmadi." };
+  }
+}
+
 export async function register(name: string, email: string, password: string, phone: string, preferredLanguage: string): Promise<AuthResponse> {
   try {
     const cleanName = name.trim();
