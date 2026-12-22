@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "שגיאה",
     "success": "הצלחה",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "יצירה",
+    "analyze": "ניתוח",
+    "apply": "החל",
+    "cancel": "ביטול",
+    "save": "שמירה",
+    "loading": "בטעינה...",
+    "retry": "נסה שוב",
+    "delete": "מחיקה"
   },
   "aiVideo": {
     "title": "🎬 וידאו AI",
@@ -41,8 +41,14 @@
     "subtitle": "המירו טקסט לדיבור עם CREOVA AI",
     "textPlaceholder": "לדוגמה: שלום, CREOVA!",
     "generateButton": "צור קול",
-    "result": { "title": "🔊 הקול מוכן", "description": "הטקסט שלך הומר בהצלחה לדיבור." },
-    "player": { "play": "▶️ נגן", "pause": "⏸ השהה" },
+    "result": {
+      "title": "🔊 הקול מוכן",
+      "description": "הטקסט שלך הומר בהצלחה לדיבור."
+    },
+    "player": {
+      "play": "▶️ נגן",
+      "pause": "⏸ השהה"
+    },
     "errors": {
       "emptyText": "נא להזין טקסט עבור הקול.",
       "generationFailed": "אירעה שגיאה במהלך יצירת הקול.",
@@ -50,7 +56,9 @@
       "unexpected": "אירעה שגיאה לא צפויה במהלך יצירת הקול.",
       "playbackFailed": "אירעה שגיאה בעת ניגון השמע."
     },
-    "success": { "generated": "הקול נוצר בהצלחה." }
+    "success": {
+      "generated": "הקול נוצר בהצלחה."
+    }
   },
   "profile": {
     "title": "פרופיל",
@@ -68,8 +76,14 @@
     "subtitle": "צרו מוזיקה עם CREOVA AI",
     "promptPlaceholder": "לדוגמה: עיר עתידנית בשקיעה",
     "generateButton": "צור מוזיקה",
-    "result": { "title": "🎶 המוזיקה מוכנה", "description": "הטקסט שלך הומר בהצלחה למוזיקה." },
-    "player": { "play": "▶️ נגן", "pause": "⏸ השהה" },
+    "result": {
+      "title": "🎶 המוזיקה מוכנה",
+      "description": "הטקסט שלך הומר בהצלחה למוזיקה."
+    },
+    "player": {
+      "play": "▶️ נגן",
+      "pause": "⏸ השהה"
+    },
     "errors": {
       "emptyPrompt": "נא להזין תיאור למוזיקה.",
       "generationFailed": "יצירת המוזיקה נכשלה.",
@@ -77,7 +91,9 @@
       "unexpected": "אירעה שגיאה לא צפויה במהלך יצירת המוזיקה.",
       "playbackFailed": "אירעה שגיאה בעת ניגון השמע."
     },
-    "success": { "generated": "המוזיקה נוצרה בהצלחה." }
+    "success": {
+      "generated": "המוזיקה נוצרה בהצלחה."
+    }
   },
   "navigation": {
     "home": "בית",
@@ -126,4 +142,4 @@
     "theme": "ערכת נושא",
     "api_key": "תצורת Supabase ו-AI"
   }
-  }
+}
