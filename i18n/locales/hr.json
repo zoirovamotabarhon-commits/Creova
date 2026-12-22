@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Pogreška",
     "success": "Uspjeh",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Generiraj",
+    "analyze": "Analiziraj",
+    "apply": "Primijeni",
+    "cancel": "Odustani",
+    "save": "Spremi",
+    "loading": "Učitavanje...",
+    "retry": "Pokušaj ponovno",
+    "delete": "Izbriši"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "Pretvorite tekst u govor s CREOVA AI",
     "textPlaceholder": "npr. Bok, CREOVA!",
     "generateButton": "Generiraj glas",
-    "result": { "title": "🔊 Glas spreman", "description": "Vaš tekst uspješno je pretvoren u govor." },
-    "player": { "play": "▶️ Reproduciraj", "pause": "⏸ Pauza" },
+    "result": {
+      "title": "🔊 Glas spreman",
+      "description": "Vaš tekst uspješno je pretvoren u govor."
+    },
+    "player": {
+      "play": "▶️ Reproduciraj",
+      "pause": "⏸ Pauza"
+    },
     "errors": {
       "emptyText": "Unesite tekst za glas.",
       "generationFailed": "Došlo je do pogreške tijekom generiranja glasa.",
@@ -50,7 +56,9 @@
       "unexpected": "Došlo je do neočekivane pogreške tijekom generiranja glasa.",
       "playbackFailed": "Došlo je do pogreške tijekom reprodukcije zvuka."
     },
-    "success": { "generated": "Glas je uspješno generiran." }
+    "success": {
+      "generated": "Glas je uspješno generiran."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Generirajte glazbu s CREOVA AI",
     "promptPlaceholder": "npr. Futuristički grad u sumrak",
     "generateButton": "Generiraj glazbu",
-    "result": { "title": "🎶 Glazba spremna", "description": "Vaš tekst uspješno je pretvoren u glazbu." },
-    "player": { "play": "▶️ Reproduciraj", "pause": "⏸ Pauza" },
+    "result": {
+      "title": "🎶 Glazba spremna",
+      "description": "Vaš tekst uspješno je pretvoren u glazbu."
+    },
+    "player": {
+      "play": "▶️ Reproduciraj",
+      "pause": "⏸ Pauza"
+    },
     "errors": {
       "emptyPrompt": "Unesite opis za glazbu.",
       "generationFailed": "Generiranje glazbe nije uspjelo.",
@@ -77,7 +91,9 @@
       "unexpected": "Došlo je do neočekivane pogreške tijekom generiranja glazbe.",
       "playbackFailed": "Došlo je do pogreške tijekom reprodukcije zvuka."
     },
-    "success": { "generated": "Glazba je uspješno generirana." }
+    "success": {
+      "generated": "Glazba je uspješno generirana."
+    }
   },
   "navigation": {
     "home": "Početna",
