@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Hiba",
     "success": "Siker",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Létrehozás",
+    "analyze": "Elemzés",
+    "apply": "Alkalmazás",
+    "cancel": "Mégse",
+    "save": "Mentés",
+    "loading": "Betöltés...",
+    "retry": "Újrapróbálás",
+    "delete": "Törlés"
   },
   "aiVideo": {
     "title": "🎬 AI Videó",
@@ -41,8 +41,14 @@
     "subtitle": "Alakítsa át a szöveget beszéddé a CREOVA AI-val",
     "textPlaceholder": "pl. Szia, CREOVA!",
     "generateButton": "Hang generálása",
-    "result": { "title": "🔊 Hang kész", "description": "A szövege sikeresen beszéddé alakult." },
-    "player": { "play": "▶️ Lejátszás", "pause": "⏸ Szünet" },
+    "result": {
+      "title": "🔊 Hang kész",
+      "description": "A szövege sikeresen beszéddé alakult."
+    },
+    "player": {
+      "play": "▶️ Lejátszás",
+      "pause": "⏸ Szünet"
+    },
     "errors": {
       "emptyText": "Adjon meg szöveget a hanghoz.",
       "generationFailed": "Hiba történt a hang generálása közben.",
@@ -50,7 +56,9 @@
       "unexpected": "Váratlan hiba történt a hang generálása közben.",
       "playbackFailed": "Hiba történt az audió lejátszása közben."
     },
-    "success": { "generated": "A hang sikeresen elkészült." }
+    "success": {
+      "generated": "A hang sikeresen elkészült."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Készítsen zenét a CREOVA AI-val",
     "promptPlaceholder": "pl. Egy futurisztikus város naplementében",
     "generateButton": "Zene generálása",
-    "result": { "title": "🎶 Zene kész", "description": "A szövege sikeresen zenévé alakult." },
-    "player": { "play": "▶️ Lejátszás", "pause": "⏸ Szünet" },
+    "result": {
+      "title": "🎶 Zene kész",
+      "description": "A szövege sikeresen zenévé alakult."
+    },
+    "player": {
+      "play": "▶️ Lejátszás",
+      "pause": "⏸ Szünet"
+    },
     "errors": {
       "emptyPrompt": "Adjon meg egy leírást a zenéhez.",
       "generationFailed": "A zene generálása sikertelen volt.",
@@ -77,7 +91,9 @@
       "unexpected": "Váratlan hiba történt a zene generálása közben.",
       "playbackFailed": "Hiba történt az audió lejátszása közben."
     },
-    "success": { "generated": "A zene sikeresen elkészült." }
+    "success": {
+      "generated": "A zene sikeresen elkészült."
+    }
   },
   "navigation": {
     "home": "Kezdőlap",
