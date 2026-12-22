@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Hitilafu",
     "success": "Mafanikio",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Unda",
+    "analyze": "Changanua",
+    "apply": "Tumia",
+    "cancel": "Ghairi",
+    "save": "Hifadhi",
+    "loading": "Inapakia...",
+    "retry": "Jaribu tena",
+    "delete": "Futa"
   },
   "aiVideo": {
     "title": "🎬 Video ya AI",
@@ -41,8 +41,14 @@
     "subtitle": "Badilisha maandishi kuwa sauti na CREOVA AI",
     "textPlaceholder": "mfano: Habari, CREOVA!",
     "generateButton": "Tengeneza Sauti",
-    "result": { "title": "🔊 Sauti Iko Tayari", "description": "Maandishi yako yamebadilishwa kwa mafanikio kuwa sauti." },
-    "player": { "play": "▶️ Cheza", "pause": "⏸ Simamisha" },
+    "result": {
+      "title": "🔊 Sauti Iko Tayari",
+      "description": "Maandishi yako yamebadilishwa kwa mafanikio kuwa sauti."
+    },
+    "player": {
+      "play": "▶️ Cheza",
+      "pause": "⏸ Simamisha"
+    },
     "errors": {
       "emptyText": "Weka maandishi kwa ajili ya sauti.",
       "generationFailed": "Hitilafu ilitokea wakati wa kutengeneza sauti.",
@@ -50,7 +56,9 @@
       "unexpected": "Hitilafu isiyotarajiwa ilitokea wakati wa kutengeneza sauti.",
       "playbackFailed": "Hitilafu ilitokea wakati wa kucheza sauti."
     },
-    "success": { "generated": "Sauti imetengenezwa kwa mafanikio." }
+    "success": {
+      "generated": "Sauti imetengenezwa kwa mafanikio."
+    }
   },
   "profile": {
     "title": "Wasifu",
@@ -68,8 +76,14 @@
     "subtitle": "Tengeneza muziki na CREOVA AI",
     "promptPlaceholder": "mfano: Jiji la kisasa wakati wa machweo",
     "generateButton": "Tengeneza Muziki",
-    "result": { "title": "🎶 Muziki Uko Tayari", "description": "Maandishi yako yamebadilishwa kuwa muziki kwa mafanikio." },
-    "player": { "play": "▶️ Cheza", "pause": "⏸ Simamisha" },
+    "result": {
+      "title": "🎶 Muziki Uko Tayari",
+      "description": "Maandishi yako yamebadilishwa kuwa muziki kwa mafanikio."
+    },
+    "player": {
+      "play": "▶️ Cheza",
+      "pause": "⏸ Simamisha"
+    },
     "errors": {
       "emptyPrompt": "Weka maelezo ya muziki.",
       "generationFailed": "Utengenezaji wa muziki umeshindwa.",
@@ -77,7 +91,9 @@
       "unexpected": "Hitilafu isiyotarajiwa ilitokea wakati wa kutengeneza muziki.",
       "playbackFailed": "Hitilafu ilitokea wakati wa kucheza sauti."
     },
-    "success": { "generated": "Muziki umetengenezwa kwa mafanikio." }
+    "success": {
+      "generated": "Muziki umetengenezwa kwa mafanikio."
+    }
   },
   "navigation": {
     "home": "Nyumbani",
