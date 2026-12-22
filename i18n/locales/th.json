@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "ข้อผิดพลาด",
     "success": "สำเร็จ",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "สร้าง",
+    "analyze": "วิเคราะห์",
+    "apply": "นำไปใช้",
+    "cancel": "ยกเลิก",
+    "save": "บันทึก",
+    "loading": "กำลังโหลด...",
+    "retry": "ลองอีกครั้ง",
+    "delete": "ลบ"
   },
   "aiVideo": {
     "title": "🎬 วิดีโอ AI",
@@ -41,8 +41,14 @@
     "subtitle": "แปลงข้อความเป็นเสียงพูดด้วย CREOVA AI",
     "textPlaceholder": "เช่น สวัสดี CREOVA!",
     "generateButton": "สร้างเสียง",
-    "result": { "title": "🔊 เสียงพร้อมแล้ว", "description": "ข้อความของคุณถูกแปลงเป็นเสียงพูดเรียบร้อยแล้ว" },
-    "player": { "play": "▶️ เล่น", "pause": "⏸ หยุดชั่วคราว" },
+    "result": {
+      "title": "🔊 เสียงพร้อมแล้ว",
+      "description": "ข้อความของคุณถูกแปลงเป็นเสียงพูดเรียบร้อยแล้ว"
+    },
+    "player": {
+      "play": "▶️ เล่น",
+      "pause": "⏸ หยุดชั่วคราว"
+    },
     "errors": {
       "emptyText": "กรุณาป้อนข้อความสำหรับเสียง",
       "generationFailed": "เกิดข้อผิดพลาดขณะสร้างเสียง",
@@ -50,7 +56,9 @@
       "unexpected": "เกิดข้อผิดพลาดที่ไม่คาดคิดขณะสร้างเสียง",
       "playbackFailed": "เกิดข้อผิดพลาดขณะเล่นเสียง"
     },
-    "success": { "generated": "สร้างเสียงสำเร็จแล้ว" }
+    "success": {
+      "generated": "สร้างเสียงสำเร็จแล้ว"
+    }
   },
   "profile": {
     "title": "โปรไฟล์",
@@ -68,8 +76,14 @@
     "subtitle": "สร้างเพลงด้วย CREOVA AI",
     "promptPlaceholder": "เช่น เมืองแห่งอนาคตยามพระอาทิตย์ตก",
     "generateButton": "สร้างเพลง",
-    "result": { "title": "🎶 เพลงพร้อมแล้ว", "description": "ข้อความของคุณถูกแปลงเป็นเพลงเรียบร้อยแล้ว" },
-    "player": { "play": "▶️ เล่น", "pause": "⏸ หยุดชั่วคราว" },
+    "result": {
+      "title": "🎶 เพลงพร้อมแล้ว",
+      "description": "ข้อความของคุณถูกแปลงเป็นเพลงเรียบร้อยแล้ว"
+    },
+    "player": {
+      "play": "▶️ เล่น",
+      "pause": "⏸ หยุดชั่วคราว"
+    },
     "errors": {
       "emptyPrompt": "กรุณาป้อนคำอธิบายสำหรับเพลง",
       "generationFailed": "การสร้างเพลงล้มเหลว",
@@ -77,7 +91,9 @@
       "unexpected": "เกิดข้อผิดพลาดที่ไม่คาดคิดขณะสร้างเพลง",
       "playbackFailed": "เกิดข้อผิดพลาดขณะเล่นเสียง"
     },
-    "success": { "generated": "สร้างเพลงสำเร็จแล้ว" }
+    "success": {
+      "generated": "สร้างเพลงสำเร็จแล้ว"
+    }
   },
   "navigation": {
     "home": "หน้าแรก",
@@ -126,4 +142,4 @@
     "theme": "ธีม",
     "api_key": "การกำหนดค่า Supabase และ AI"
   }
-  }
+}
