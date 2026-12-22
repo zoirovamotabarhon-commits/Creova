@@ -108,33 +108,7 @@ function AppNavigator() {
       pathname ===
         "/reset-password" ||
       pathname ===
-        "/auth/callback" ||
-      pathname ===
-        "/verify-phone";
-
-    if (!isAuthenticated && pathname === "/verify-phone") {
-      router.replace("/login");
-      return;
-    }
-
-    if (
-      isAuthenticated &&
-      (!user?.phone || !user?.phone_confirmed_at) &&
-      pathname !== "/verify-phone"
-    ) {
-      router.replace("/verify-phone");
-      return;
-    }
-
-    if (
-      isAuthenticated &&
-      user?.phone &&
-      user?.phone_confirmed_at &&
-      pathname === "/verify-phone"
-    ) {
-      router.replace("/dashboard");
-      return;
-    }
+        "/auth/callback";
 
     if (
       !isAuthenticated &&
@@ -226,10 +200,6 @@ function AppNavigator() {
 
       <Stack.Screen
         name="auth/callback"
-      />
-
-      <Stack.Screen
-        name="verify-phone"
       />
 
       <Stack.Screen
