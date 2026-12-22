@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Lỗi",
     "success": "Thành công",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Tạo",
+    "analyze": "Phân tích",
+    "apply": "Áp dụng",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "loading": "Đang tải...",
+    "retry": "Thử lại",
+    "delete": "Xóa"
   },
   "aiVideo": {
     "title": "🎬 Video AI",
@@ -41,8 +41,14 @@
     "subtitle": "Chuyển văn bản thành giọng nói với CREOVA AI",
     "textPlaceholder": "vd. Xin chào, CREOVA!",
     "generateButton": "Tạo giọng nói",
-    "result": { "title": "🔊 Giọng nói đã sẵn sàng", "description": "Văn bản của bạn đã được chuyển đổi thành công thành giọng nói." },
-    "player": { "play": "▶️ Phát", "pause": "⏸ Tạm dừng" },
+    "result": {
+      "title": "🔊 Giọng nói đã sẵn sàng",
+      "description": "Văn bản của bạn đã được chuyển đổi thành công thành giọng nói."
+    },
+    "player": {
+      "play": "▶️ Phát",
+      "pause": "⏸ Tạm dừng"
+    },
     "errors": {
       "emptyText": "Vui lòng nhập văn bản cho giọng nói.",
       "generationFailed": "Đã xảy ra lỗi khi tạo giọng nói.",
@@ -50,7 +56,9 @@
       "unexpected": "Đã xảy ra lỗi không mong muốn khi tạo giọng nói.",
       "playbackFailed": "Đã xảy ra lỗi khi phát âm thanh."
     },
-    "success": { "generated": "Tạo giọng nói thành công." }
+    "success": {
+      "generated": "Tạo giọng nói thành công."
+    }
   },
   "profile": {
     "title": "Hồ sơ",
@@ -68,8 +76,14 @@
     "subtitle": "Tạo nhạc với CREOVA AI",
     "promptPlaceholder": "vd. Một thành phố tương lai lúc hoàng hôn",
     "generateButton": "Tạo nhạc",
-    "result": { "title": "🎶 Nhạc đã sẵn sàng", "description": "Văn bản của bạn đã được chuyển đổi thành công thành nhạc." },
-    "player": { "play": "▶️ Phát", "pause": "⏸ Tạm dừng" },
+    "result": {
+      "title": "🎶 Nhạc đã sẵn sàng",
+      "description": "Văn bản của bạn đã được chuyển đổi thành công thành nhạc."
+    },
+    "player": {
+      "play": "▶️ Phát",
+      "pause": "⏸ Tạm dừng"
+    },
     "errors": {
       "emptyPrompt": "Vui lòng nhập mô tả cho bản nhạc.",
       "generationFailed": "Tạo nhạc thất bại.",
@@ -77,7 +91,9 @@
       "unexpected": "Đã xảy ra lỗi không mong muốn khi tạo nhạc.",
       "playbackFailed": "Đã xảy ra lỗi khi phát âm thanh."
     },
-    "success": { "generated": "Tạo nhạc thành công." }
+    "success": {
+      "generated": "Tạo nhạc thành công."
+    }
   },
   "navigation": {
     "home": "Trang chủ",
