@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Viga",
     "success": "Õnnestus",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Loo",
+    "analyze": "Analüüsi",
+    "apply": "Rakenda",
+    "cancel": "Tühista",
+    "save": "Salvesta",
+    "loading": "Laadimine...",
+    "retry": "Proovi uuesti",
+    "delete": "Kustuta"
   },
   "aiVideo": {
     "title": "🎬 AI Video",
@@ -41,8 +41,14 @@
     "subtitle": "Teisendage tekst kõneks CREOVA AI-ga",
     "textPlaceholder": "nt. Tere, CREOVA!",
     "generateButton": "Genereeri hääl",
-    "result": { "title": "🔊 Hääl valmis", "description": "Teie tekst teisendati edukalt kõneks." },
-    "player": { "play": "▶️ Esita", "pause": "⏸ Paus" },
+    "result": {
+      "title": "🔊 Hääl valmis",
+      "description": "Teie tekst teisendati edukalt kõneks."
+    },
+    "player": {
+      "play": "▶️ Esita",
+      "pause": "⏸ Paus"
+    },
     "errors": {
       "emptyText": "Sisestage palun hääle jaoks tekst.",
       "generationFailed": "Hääle genereerimisel tekkis viga.",
@@ -50,7 +56,9 @@
       "unexpected": "Hääle genereerimisel tekkis ootamatu viga.",
       "playbackFailed": "Heli esitamisel tekkis viga."
     },
-    "success": { "generated": "Hääl genereeriti edukalt." }
+    "success": {
+      "generated": "Hääl genereeriti edukalt."
+    }
   },
   "profile": {
     "title": "Profiil",
@@ -68,8 +76,14 @@
     "subtitle": "Genereerige muusikat CREOVA AI-ga",
     "promptPlaceholder": "nt. Futuristlik linn päikeseloojangul",
     "generateButton": "Genereeri muusika",
-    "result": { "title": "🎶 Muusika valmis", "description": "Teie tekst teisendati edukalt muusikaks." },
-    "player": { "play": "▶️ Esita", "pause": "⏸ Paus" },
+    "result": {
+      "title": "🎶 Muusika valmis",
+      "description": "Teie tekst teisendati edukalt muusikaks."
+    },
+    "player": {
+      "play": "▶️ Esita",
+      "pause": "⏸ Paus"
+    },
     "errors": {
       "emptyPrompt": "Sisestage palun muusika jaoks kirjeldus.",
       "generationFailed": "Muusika genereerimine ebaõnnestus.",
@@ -77,7 +91,9 @@
       "unexpected": "Muusika loomisel tekkis ootamatu viga.",
       "playbackFailed": "Heli esitamisel tekkis viga."
     },
-    "success": { "generated": "Muusika genereeriti edukalt." }
+    "success": {
+      "generated": "Muusika genereeriti edukalt."
+    }
   },
   "navigation": {
     "home": "Avaleht",
@@ -126,4 +142,4 @@
     "theme": "Teema",
     "api_key": "Supabase ja AI seadistus"
   }
-  }
+}
