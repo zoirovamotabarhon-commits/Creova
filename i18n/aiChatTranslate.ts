@@ -88,7 +88,6 @@ function install(code: string, bundle: Bundle): void {
 }
 
 const inFlight = new Map<string, Promise<boolean>>();
-const rejectedThisSession = new Set<string>();
 
 // Returns true when a translation was installed (the screen should re-render).
 export async function ensureAiChatTranslation(
@@ -119,13 +118,10 @@ export async function ensureAiChatTranslation(
       // cache unreadable: fall through and translate again
     }
 
-    if (rejectedThisSession.has(code)) return false;
-
     try {
       const raw = await translate(buildPrompt(code, languageName, source), SYSTEM_PROMPT);
       const parsed = parseTranslation(raw, source);
       if (!parsed) {
-        rejectedThisSession.add(code); // do not ask (and pay) again this session
         return false;
       }
       try {
