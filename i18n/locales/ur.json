@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "خرابی",
     "success": "کامیابی",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "بنائیں",
+    "analyze": "تجزیہ کریں",
+    "apply": "لاگو کریں",
+    "cancel": "منسوخ کریں",
+    "save": "محفوظ کریں",
+    "loading": "لوڈ ہو رہا ہے...",
+    "retry": "دوبارہ کوشش کریں",
+    "delete": "حذف کریں"
   },
   "aiVideo": {
     "title": "🎬 AI ویڈیو",
@@ -41,8 +41,14 @@
     "subtitle": "CREOVA AI کے ساتھ متن کو تقریر میں تبدیل کریں",
     "textPlaceholder": "مثال: ہیلو، CREOVA!",
     "generateButton": "آواز بنائیں",
-    "result": { "title": "🔊 آواز تیار ہے", "description": "آپ کا متن کامیابی سے تقریر میں تبدیل ہو گیا۔" },
-    "player": { "play": "▶️ چلائیں", "pause": "⏸ روکیں" },
+    "result": {
+      "title": "🔊 آواز تیار ہے",
+      "description": "آپ کا متن کامیابی سے تقریر میں تبدیل ہو گیا۔"
+    },
+    "player": {
+      "play": "▶️ چلائیں",
+      "pause": "⏸ روکیں"
+    },
     "errors": {
       "emptyText": "آواز کے لیے متن درج کریں۔",
       "generationFailed": "آواز بناتے وقت خرابی پیش آئی۔",
@@ -50,7 +56,9 @@
       "unexpected": "آواز بناتے وقت ایک غیر متوقع خرابی پیش آئی۔",
       "playbackFailed": "آڈیو چلاتے وقت خرابی پیش آئی۔"
     },
-    "success": { "generated": "آواز کامیابی سے بنائی گئی۔" }
+    "success": {
+      "generated": "آواز کامیابی سے بنائی گئی۔"
+    }
   },
   "profile": {
     "title": "پروفائل",
@@ -68,8 +76,14 @@
     "subtitle": "CREOVA AI کے ساتھ موسیقی بنائیں",
     "promptPlaceholder": "مثال: غروب آفتاب کے وقت ایک مستقبل کا شہر",
     "generateButton": "موسیقی بنائیں",
-    "result": { "title": "🎶 موسیقی تیار ہے", "description": "آپ کا متن کامیابی سے موسیقی میں تبدیل ہو گیا۔" },
-    "player": { "play": "▶️ چلائیں", "pause": "⏸ روکیں" },
+    "result": {
+      "title": "🎶 موسیقی تیار ہے",
+      "description": "آپ کا متن کامیابی سے موسیقی میں تبدیل ہو گیا۔"
+    },
+    "player": {
+      "play": "▶️ چلائیں",
+      "pause": "⏸ روکیں"
+    },
     "errors": {
       "emptyPrompt": "براہ کرم موسیقی کے لیے ایک تفصیل درج کریں۔",
       "generationFailed": "موسیقی بنانے میں ناکامی ہوئی۔",
@@ -77,7 +91,9 @@
       "unexpected": "موسیقی بناتے وقت ایک غیر متوقع خرابی پیش آئی۔",
       "playbackFailed": "آڈیو چلاتے وقت خرابی پیش آئی۔"
     },
-    "success": { "generated": "موسیقی کامیابی سے بنائی گئی۔" }
+    "success": {
+      "generated": "موسیقی کامیابی سے بنائی گئی۔"
+    }
   },
   "navigation": {
     "home": "ہوم",
@@ -126,4 +142,4 @@
     "theme": "تھیم",
     "api_key": "Supabase اور AI کنفیگریشن"
   }
-  }
+}
