@@ -1,3 +1,4 @@
+import { Linking } from "react-native";
 import { supabase } from "./supabase";
 
 export interface AuthResponse {
@@ -18,6 +19,29 @@ export async function login(email: string, password: string): Promise<AuthRespon
     return { success: true, message: "Kirish muvaffaqiyatli.", data };
   } catch (error) {
     return { success: false, message: error instanceof Error ? error.message : "Kirish amalga oshmadi." };
+  }
+}
+
+/** Start Google OAuth in the system browser; the app receives the PKCE callback. */
+export async function loginWithGoogle(): Promise<AuthResponse> {
+  try {
+    const redirectTo = Linking.createURL("auth/callback");
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo,
+        skipBrowserRedirect: true,
+      },
+    });
+    if (error) return { success: false, message: error.message };
+    if (!data.url) return { success: false, message: "Google kirish havolasi olinmadi." };
+    await Linking.openURL(data.url);
+    return { success: true, message: "Google orqali kirish davom etmoqda." };
+  } catch (error) {
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "Google orqali kirish amalga oshmadi.",
+    };
   }
 }
 
