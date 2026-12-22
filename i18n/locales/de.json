@@ -3,14 +3,14 @@
     "appName": "CREOVA",
     "error": "Fehler",
     "success": "Erfolg",
-    "generate": "Generate",
-    "analyze": "Analyze",
-    "apply": "Apply",
-    "cancel": "Cancel",
-    "save": "Save",
-    "loading": "Loading...",
-    "retry": "Retry",
-    "delete": "Delete"
+    "generate": "Erstellen",
+    "analyze": "Analysieren",
+    "apply": "Anwenden",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "loading": "Wird geladen...",
+    "retry": "Erneut versuchen",
+    "delete": "Löschen"
   },
   "aiVideo": {
     "title": "🎬 KI-Video",
@@ -41,8 +41,14 @@
     "subtitle": "Konvertieren Sie Text mit CREOVA AI in Sprache",
     "textPlaceholder": "z. B. Hallo, CREOVA!",
     "generateButton": "Stimme generieren",
-    "result": { "title": "🔊 Stimme fertig", "description": "Ihr Text wurde erfolgreich in Sprache umgewandelt." },
-    "player": { "play": "▶️ Abspielen", "pause": "⏸ Pause" },
+    "result": {
+      "title": "🔊 Stimme fertig",
+      "description": "Ihr Text wurde erfolgreich in Sprache umgewandelt."
+    },
+    "player": {
+      "play": "▶️ Abspielen",
+      "pause": "⏸ Pause"
+    },
     "errors": {
       "emptyText": "Bitte geben Sie Text für die Stimme ein.",
       "generationFailed": "Beim Generieren der Stimme ist ein Fehler aufgetreten.",
@@ -50,7 +56,9 @@
       "unexpected": "Beim Generieren der Stimme ist ein unerwarteter Fehler aufgetreten.",
       "playbackFailed": "Beim Abspielen des Audios ist ein Fehler aufgetreten."
     },
-    "success": { "generated": "Stimme erfolgreich generiert." }
+    "success": {
+      "generated": "Stimme erfolgreich generiert."
+    }
   },
   "profile": {
     "title": "Profil",
@@ -68,8 +76,14 @@
     "subtitle": "Erstellen Sie Musik mit CREOVA AI",
     "promptPlaceholder": "z. B. Eine futuristische Stadt bei Sonnenuntergang",
     "generateButton": "Musik generieren",
-    "result": { "title": "🎶 Musik fertig", "description": "Ihr Text wurde erfolgreich in Musik umgewandelt." },
-    "player": { "play": "▶️ Abspielen", "pause": "⏸ Pause" },
+    "result": {
+      "title": "🎶 Musik fertig",
+      "description": "Ihr Text wurde erfolgreich in Musik umgewandelt."
+    },
+    "player": {
+      "play": "▶️ Abspielen",
+      "pause": "⏸ Pause"
+    },
     "errors": {
       "emptyPrompt": "Bitte geben Sie eine Beschreibung für die Musik ein.",
       "generationFailed": "Die Musikgenerierung ist fehlgeschlagen.",
@@ -77,7 +91,9 @@
       "unexpected": "Beim Erstellen der Musik ist ein unerwarteter Fehler aufgetreten.",
       "playbackFailed": "Beim Abspielen des Audios ist ein Fehler aufgetreten."
     },
-    "success": { "generated": "Musik erfolgreich generiert." }
+    "success": {
+      "generated": "Musik erfolgreich generiert."
+    }
   },
   "navigation": {
     "home": "Startseite",
@@ -126,4 +142,4 @@
     "theme": "Design",
     "api_key": "Supabase- & KI-Konfiguration"
   }
-  }
+}
