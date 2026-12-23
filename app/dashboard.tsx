@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import Galaxy3D from "../components/Galaxy3D";
 import { FEATURES } from "../constants/features";
+import { useTranslation } from "react-i18next";
 
 const FEATURE_ROUTES: Record<string, string> = {
   "AI Chat": "/ai-chat",
@@ -23,19 +24,20 @@ const FEATURE_ROUTES: Record<string, string> = {
   "Kontent Studio": "/content-studio",
 };
 
-const FEATURE_META: Record<string, { color: string; symbol: string; title: string; hint: string }> = {
-  "AI Chat": { color: "#A9B8FF", symbol: "✧", title: "NEBULA / 01", hint: "Aqlli suhbat olami" },
-  "AI Image": { color: "#FFB18C", symbol: "◈", title: "ORION / 02", hint: "Tasavvurni tasvirga aylantir" },
-  "AI Video": { color: "#83E9E1", symbol: "▷", title: "PULSAR / 03", hint: "G‘oyalarga harakat ber" },
-  "AI Music": { color: "#F4D18B", symbol: "♫", title: "LYRA / 04", hint: "O‘z musiqiy olamingni yarat" },
-  "AI Voice": { color: "#9ED5FF", symbol: "〰", title: "ECHO / 05", hint: "Ovoz bilan jonlantir" },
-  "AI Code": { color: "#C7F18E", symbol: "⌘", title: "QUANTUM / 06", hint: "Kelajak texnologiyasini qur" },
-  "AI Vision": { color: "#E9A9FF", symbol: "◎", title: "LUMEN / 07", hint: "Tasvirlar sirini och" },
-  "Kontent Studio": { color: "#FFC28D", symbol: "✦", title: "COSMOS / 08", hint: "Kontent koinotingni boshqar" },
+const FEATURE_META: Record<string, { color: string; symbol: string; title: string; hintKey: string; titleKey: string }> = {
+  "AI Chat": { color: "#A9B8FF", symbol: "✧", title: "NEBULA / 01", titleKey: "chat", hintKey: "chatHint" },
+  "AI Image": { color: "#FFB18C", symbol: "◈", title: "ORION / 02", titleKey: "image", hintKey: "imageHint" },
+  "AI Video": { color: "#83E9E1", symbol: "▷", title: "PULSAR / 03", titleKey: "video", hintKey: "videoHint" },
+  "AI Music": { color: "#F4D18B", symbol: "♫", title: "LYRA / 04", titleKey: "music", hintKey: "musicHint" },
+  "AI Voice": { color: "#9ED5FF", symbol: "〰", title: "ECHO / 05", titleKey: "voice", hintKey: "voiceHint" },
+  "AI Code": { color: "#C7F18E", symbol: "⌘", title: "QUANTUM / 06", titleKey: "code", hintKey: "codeHint" },
+  "AI Vision": { color: "#E9A9FF", symbol: "◎", title: "LUMEN / 07", titleKey: "vision", hintKey: "visionHint" },
+  "Kontent Studio": { color: "#FFC28D", symbol: "✦", title: "COSMOS / 08", titleKey: "content", hintKey: "contentHint" },
 };
 
 export default function DashboardScreen() {
   const { width } = useWindowDimensions();
+  const { t } = useTranslation();
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="light-content" />
@@ -50,7 +52,7 @@ export default function DashboardScreen() {
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Sozlamalar"
+            accessibilityLabel={t("home.settings", "Settings")}
             style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}
             onPress={() => router.push("/settings")}
           >
@@ -59,18 +61,18 @@ export default function DashboardScreen() {
         </View>
 
         <View style={styles.heroIntro}>
-          <View style={styles.livePill}><View style={styles.liveDot} /><Text style={styles.liveText}>GALAKTIKA FAOL</Text></View>
-          <Text style={styles.heroEyebrow}>CHEKSIZLIKKA XUSH KELIBSIZ</Text>
-          <Text style={styles.heroTitle}>FIKRINGIZ —{ "\n" }YANGI OLAM.</Text>
-          <Text style={styles.heroDescription}>Har bir g‘oya — yangi galaktika. Uni CREOVA bilan kashf eting.</Text>
+          <View style={styles.livePill}><View style={styles.liveDot} /><Text style={styles.liveText}>{t("home.galaxyActive", "GALAXY ACTIVE")}</Text></View>
+          <Text style={styles.heroEyebrow}>{t("home.eyebrow", "WELCOME TO INFINITY")}</Text>
+          <Text style={styles.heroTitle}>{t("home.heroTitle", "YOUR MIND —\nA NEW UNIVERSE.")}</Text>
+          <Text style={styles.heroDescription}>{t("home.heroDescription", "Every idea is a new galaxy. Explore it with CREOVA.")}</Text>
         </View>
 
         <Galaxy3D height={Math.min(420, Math.max(320, width * 0.96))} />
 
         <View style={styles.exploreRow}>
           <View>
-            <Text style={styles.sectionEyebrow}>KOINOT XARITASI</Text>
-            <Text style={styles.sectionTitle}>Qaysi olamga sayohat?</Text>
+            <Text style={styles.sectionEyebrow}>{t("home.mapEyebrow", "COSMIC MAP")}</Text>
+            <Text style={styles.sectionTitle}>{t("home.exploreTitle", "Which world will you explore?")}</Text>
           </View>
           <View style={styles.coordinates}>
             <Text style={styles.coordinatesTop}>COORD</Text>
@@ -100,8 +102,8 @@ export default function DashboardScreen() {
                   </View>
                   <Text style={styles.featureIndex}>{meta.title}</Text>
                 </View>
-                <Text style={styles.featureTitle}>{feature.title}</Text>
-                <Text style={styles.featureHint}>{meta.hint}</Text>
+                <Text style={styles.featureTitle}>{t(`home.features.${meta.titleKey}`, feature.title)}</Text>
+                <Text style={styles.featureHint}>{t(`home.features.${meta.hintKey}`)}</Text>
                 <View style={[styles.featureOrbit, { borderColor: meta.color + "55" }]} />
                 <Text style={[styles.featureArrow, { color: meta.color }]}>↗</Text>
               </Pressable>
@@ -110,24 +112,24 @@ export default function DashboardScreen() {
         </View>
 
         <View style={styles.accountPanel}>
-          <Text style={styles.accountEyebrow}>YOUR SPACECRAFT</Text>
-          <Text style={styles.accountTitle}>Sayohatingizni davom ettiring.</Text>
+          <Text style={styles.accountEyebrow}>{t("home.yourSpacecraft", "YOUR SPACECRAFT")}</Text>
+          <Text style={styles.accountTitle}>{t("home.continueJourney", "Continue your journey.")}</Text>
           <View style={styles.accountActions}>
             <Pressable style={styles.accountAction} onPress={() => router.push("/profile")}>
               <Text style={styles.accountActionIcon}>◉</Text>
-              <Text style={styles.accountActionText}>Profil</Text>
+              <Text style={styles.accountActionText}>{t("home.profile", "Profile")}</Text>
               <Text style={styles.accountArrow}>↗</Text>
             </Pressable>
             <Pressable style={[styles.accountAction, styles.coinAction]} onPress={() => router.push("/coin-shop")}>
               <Text style={styles.accountActionIcon}>✦</Text>
-              <Text style={styles.accountActionText}>Coin do‘koni</Text>
+              <Text style={styles.accountActionText}>{t("home.coinShop", "Coin shop")}</Text>
               <Text style={styles.accountArrow}>↗</Text>
             </Pressable>
           </View>
         </View>
         <View style={styles.footer}>
           <Text style={styles.footerStar}>✧</Text>
-          <Text style={styles.footerText}>THE UNIVERSE IS YOURS TO CREATE</Text>
+          <Text style={styles.footerText}>{t("home.footer", "THE UNIVERSE IS YOURS TO CREATE")}</Text>
           <Text style={styles.footerBrand}>CREOVA®</Text>
         </View>
       </ScrollView>
