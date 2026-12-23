@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable,
   ScrollView, StyleSheet, Text, TextInput, View,
@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 
 export default function LoginScreen() {
   const { t } = useTranslation();
+  const passwordInput = useRef<TextInput>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -82,11 +83,11 @@ export default function LoginScreen() {
             autoComplete="email"
             returnKeyType="next"
             blurOnSubmit={false}
-            onSubmitEditing={() => passwordInput?.focus()}
+            onSubmitEditing={() => passwordInput.current?.focus()}
             editable={!busy}
           />
           <TextInput
-            ref={(ref) => { passwordInput = ref; }}
+            ref={passwordInput}
             style={styles.input}
             placeholder={t("authUi.password", "Password")}
             placeholderTextColor="#8290A8"
