@@ -3,8 +3,10 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, Vi
 import { router } from "expo-router";
 import { LANGUAGES, setLanguage, type SupportedLanguageCode } from "../i18n";
 import { supabase } from "../services/supabase";
+import { useTranslation } from "react-i18next";
 
 export default function ChooseLanguageScreen() {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<SupportedLanguageCode | null>(null);
   const [search, setSearch] = useState("");
   const [saving, setSaving] = useState(false);
@@ -23,10 +25,10 @@ export default function ChooseLanguageScreen() {
       });
       if (updateError) throw updateError;
       const applied = await setLanguage(selected);
-      if (!applied) throw new Error("Til sozlamasini saqlab bo‘lmadi.");
+      if (!applied) throw new Error(t("languageUi.saveFailed", "Could not save language settings."));
       router.replace("/dashboard");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Tilni saqlash amalga oshmadi.");
+      setError(e instanceof Error ? e.message : t("languageUi.saveFailed", "Could not save language."));
     } finally {
       setSaving(false);
     }
@@ -35,13 +37,13 @@ export default function ChooseLanguageScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.brand}>CREOVA</Text>
-      <Text style={styles.title}>Ilova tilini tanlang</Text>
-      <Text style={styles.subtitle}>Davom etish uchun 48 tildan birini tanlashingiz shart.</Text>
+      <Text style={styles.title}>{t("languageUi.title", "Choose app language")}</Text>
+      <Text style={styles.subtitle}>{t("languageUi.subtitle", "Choose one of 48 languages to continue.")}</Text>
       <TextInput
         style={styles.search}
         value={search}
         onChangeText={setSearch}
-        placeholder="Tilni qidirish..."
+        placeholder={t("languageUi.search", "Search languages...")}
         placeholderTextColor="#8290A8"
       />
       <FlatList
