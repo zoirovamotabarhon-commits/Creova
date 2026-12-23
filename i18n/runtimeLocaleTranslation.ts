@@ -98,7 +98,7 @@ export async function ensureLocaleTranslation(code: SupportedLanguageCode): Prom
     const target = flatten(current);
     const missing = Object.fromEntries(
       Object.entries(source).filter(([key, value]) =>
-        target[key] === value &&
+        (target[key] === undefined || target[key] === value) &&
         value.trim().length > 2 &&
         !/^CREOVA$/i.test(value) &&
         !/^(?:AI|ID: ?\{\{id\}\})$/i.test(value)
