@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "ΕΞΕΡΕΥΝΗΣΤΕ ΤΟ ΑΔΥΝΑΤΟ",
+    "galaxyKicker": "CREOVA • ΒΑΘΥ ΔΙΑΣΤΗΜΑ",
+    "galaxyInstruction": "ΑΓΓΙΞΤΕ ΤΟΝ ΓΑΛΑΞΙΑ ΚΑΙ ΕΞΕΡΕΥΝΗΣΤΕ ΤΟ ΣΥΜΠΑΝ",
+    "safeMode": "3D / ΑΣΦΑΛΗΣ ΛΕΙΤΟΥΡΓΙΑ",
+    "live3d": "3D / ΖΩΝΤΑΝΑ",
+    "coordinateLabel": "ΣΥΝΤ."
   }
 }
