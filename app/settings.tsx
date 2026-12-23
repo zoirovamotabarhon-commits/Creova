@@ -292,7 +292,7 @@ export default function SettingsScreen() {
           },
         ]}
       >
-        Созламалар
+        {t("settings.title", "Settings")}
       </Text>
 
       <View
@@ -335,7 +335,7 @@ export default function SettingsScreen() {
                 },
               ]}
             >
-              Dark Mode
+              {t("settings.theme", "Dark mode")}
             </Text>
 
             <Text
@@ -347,7 +347,7 @@ export default function SettingsScreen() {
                 },
               ]}
             >
-              Қоронғи интерфейсни ишлатиш
+              {t("settingsUi.darkModeDescription", "Use the dark interface")}
             </Text>
           </View>
 
@@ -407,7 +407,7 @@ export default function SettingsScreen() {
                 },
               ]}
             >
-              Билдиришномаларни қабул қилиш
+              {t("settingsUi.notificationsDescription", "Receive notifications")}
             </Text>
           </View>
 
@@ -474,7 +474,7 @@ export default function SettingsScreen() {
         }}
       >
         <Text style={styles.privacyText}>
-          Maxfiylik siyosati
+          {t("settingsUi.privacyPolicy", "Privacy policy")}
         </Text>
       </Pressable>
 
@@ -490,7 +490,7 @@ export default function SettingsScreen() {
           <ActivityIndicator color="#B42318" />
         ) : (
           <Text style={styles.deleteText}>
-            Hisobni butunlay o‘chirish
+            {t("settingsUi.deleteAccount", "Delete account permanently")}
           </Text>
         )}
       </Pressable>
