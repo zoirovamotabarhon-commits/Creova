@@ -172,7 +172,13 @@
       "visionHint": "Tasvirlar sirini oching",
       "content": "Kontent studiyasi",
       "contentHint": "Kontent olamingizni boshqaring"
-    }
+    },
+    "brandTagline": "IMKONSIZLIKLARNI KASHF ETING",
+    "galaxyKicker": "CREOVA • CHUQUR KOINOT",
+    "galaxyInstruction": "GALAKTIKANI BOSING, KOINOTNI KASHF ETING",
+    "safeMode": "3D / XAVFSIZ REJIM",
+    "live3d": "3D / JONLI",
+    "coordinateLabel": "KOORDINATA"
   },
   "authUi": {
     "emailRequired": "Email manzilini kiriting.",
