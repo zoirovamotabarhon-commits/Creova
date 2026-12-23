@@ -188,7 +188,8 @@
     "password": "Parol",
     "login": "Kirish",
     "noAccount": "Akkauntingiz yo‘qmi? Ro‘yxatdan o‘ting",
-    "forgotPassword": "Parolni unutdingizmi?"
+    "forgotPassword": "Parolni unutdingizmi?",
+    "email": "Email"
   },
   "languageUi": {
     "title": "Ilova tilini tanlang",
@@ -275,5 +276,39 @@
     "sources": "Manbalar URL manzillari (har biri yangi qatorda)",
     "submitReview": "Ko‘rib chiqishga yuborish",
     "deleteProject": "Loyihani o‘chirish"
+  },
+  "profileUi": {
+    "walletTitle": "CREOVA coin hamyoni",
+    "walletDescription": "CREOVA xizmatlari uchun coin balansingizni boshqaring.",
+    "buyCoins": "Coin sotib olish",
+    "refreshBalance": "Balansni yangilash"
+  },
+  "settingsUi": {
+    "choose": "Tanlash",
+    "languageFailed": "Tilni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring."
+  },
+  "registerUi": {
+    "confirmEmail": "Emailingizni tasdiqlang",
+    "confirmEmailText": "Hisobingizni faollashtirish uchun tasdiqlash havolasini emailingizga yubordik.",
+    "spamHint": "Xat kelmasa, Spam papkasini ham tekshiring. Tasdiqlagach, CREOVA’ga qaytib kiring.",
+    "goToLogin": "Kirish sahifasiga o‘tish",
+    "title": "Yangi hisob yarating",
+    "subtitle": "AI imkoniyatlaridan foydalanishni boshlang",
+    "name": "Ism",
+    "namePlaceholder": "Ismingiz",
+    "languageRequired": "Ilova tili * (majburiy)",
+    "selectLanguage": "48 tildan birini tanlang",
+    "passwordPlaceholder": "Kamida 8 ta belgi",
+    "confirmPassword": "Parolni tasdiqlang",
+    "confirmPasswordPlaceholder": "Parolni qayta kiriting"
+  },
+  "forgotUi": {
+    "sent": "Parolni tiklash havolasi emailingizga yuborildi.",
+    "unexpected": "Parolni tiklash vaqtida kutilmagan xatolik yuz berdi.",
+    "title": "Parolni tiklash",
+    "subtitle": "Email manzilingizni kiriting.",
+    "instruction": "Sizga parolni tiklash havolasini yuboramiz.",
+    "send": "Tiklash havolasini yuborish",
+    "backToLogin": "Login sahifasiga qaytish"
   }
 }
