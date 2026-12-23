@@ -30,8 +30,6 @@ import { supabase } from "../services/supabase";
 
 import {
   initializeI18n,
-  isSupportedLanguage,
-  setLanguage,
 } from "../i18n";
 
 function AppNavigator() {
@@ -64,20 +62,25 @@ function AppNavigator() {
 
     void (async () => {
       try {
-        await initializeI18n();
+        // Read the latest account metadata instead of relying only on a
+        // possibly stale cached session. The selected account language must
+        // win over the device locale and any old local AsyncStorage value.
+        const { data: { user: freshUser }, error: userError } =
+          await supabase.auth.getUser();
+
+        if (userError) {
+          console.warn("CREOVA: could not refresh profile language:", userError.message);
+        }
 
         const preferredLanguage =
+          freshUser?.user_metadata?.preferred_language ??
           user?.user_metadata?.preferred_language;
 
-        if (
-          typeof preferredLanguage === "string" &&
-          isSupportedLanguage(preferredLanguage)
-        ) {
-          const applied = await setLanguage(preferredLanguage);
-          if (!applied) {
-            console.warn("CREOVA: profile language could not be applied.");
-          }
-        }
+        await initializeI18n(
+          typeof preferredLanguage === "string"
+            ? preferredLanguage
+            : null,
+        );
       } catch (error) {
         console.error("CREOVA i18n initialization failed:", error);
       } finally {
