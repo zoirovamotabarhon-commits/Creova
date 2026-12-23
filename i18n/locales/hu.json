@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "FEDEZZE FEL A LEHETETLENT",
+    "galaxyKicker": "CREOVA • MÉLYŰR",
+    "galaxyInstruction": "KOPPINTSON A GALAXISRA, ÉS FEDEZZE FEL A VILÁGEGYETEMET",
+    "safeMode": "3D / BIZTONSÁGOS MÓD",
+    "live3d": "3D / ÉLŐ",
+    "coordinateLabel": "KOORD."
   }
 }
