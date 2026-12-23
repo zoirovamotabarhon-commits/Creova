@@ -314,7 +314,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Delete your account permanently?",
+    "deleteConfirmMessage": "Your account, generation history, coin records and saved media will be deleted. This action cannot be undone.",
+    "deleteConfirmAction": "Delete account",
+    "logout": "Log out",
+    "notifications": "Notifications"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",
