@@ -245,7 +245,8 @@
     "srtText": "SRT matni",
     "checkStatus": "Holatni qayta tekshirish",
     "limitsTitle": "Joriy integratsiya cheklovlari",
-    "newVideo": "Yangi video boshlash"
+    "newVideo": "Yangi video boshlash",
+    "fontSize": "Shrift o‘lchami"
   },
   "contentUi": {
     "title": "Kontent Studio",
@@ -275,7 +276,34 @@
     "tags": "Teglar (vergul bilan)",
     "sources": "Manbalar URL manzillari (har biri yangi qatorda)",
     "submitReview": "Ko‘rib chiqishga yuborish",
-    "deleteProject": "Loyihani o‘chirish"
+    "deleteProject": "Loyihani o‘chirish",
+    "loadFailed": "Kontent loyihalarini yuklab bo‘lmadi: ",
+    "connectFailed": "Ulanishni boshlash imkoni bo‘lmadi.",
+    "oauthOpenFailed": "Google avtorizatsiya sahifasini ochib bo‘lmadi.",
+    "disconnectFailed": "Ulanishni uzib bo‘lmadi.",
+    "topicSearch": "Mavzu qidirish",
+    "sourcesFailed": "Manbalarni yuklab bo‘lmadi.",
+    "noResultsTitle": "Natija yo‘q",
+    "noArticles": "RSS manbalaridan hozircha maqola olinmadi.",
+    "enterTopic": "Mavzu kiriting",
+    "topicMinLength": "Yangi g‘oya yaratish uchun kamida 3 ta belgi kiriting. Avval yangi g‘oya tugmasini bosing.",
+    "saveIdeaFailed": "G‘oyani saqlab bo‘lmadi: ",
+    "saveFirst": "Avval g‘oyani saqlang.",
+    "topicTooShort": "Mavzu kamida 3 ta belgidan iborat bo‘lsin.",
+    "incompleteTitle": "Ma’lumot yetarli emas",
+    "incompleteReview": "Tasdiqqa yuborishdan oldin ssenariy va sarlavhani kiriting.",
+    "statusUpdateFailed": "Holatni yangilab bo‘lmadi: ",
+    "ready": "Tayyor",
+    "reviewSubmitted": "Loyiha ko‘rib chiqish bosqichiga o‘tdi. YouTube'ga hech narsa yuklanmadi.",
+    "reviewFirst": "Avval loyihani ko‘rib chiqish bosqichiga yuboring.",
+    "deleteIdeaTitle": "G‘oyani o‘chirish",
+    "deleteIdeaConfirm": "Ushbu kontent loyihasini o‘chirasizmi?",
+    "deleteFailed": "O‘chirib bo‘lmadi: ",
+    "rssDisclaimer": "Bu dastlabki RSS signallari, tasdiqlangan faktlar emas. Muhim ma’lumotlarni ssenariyga kiritishdan oldin kamida ikki mustaqil manbadan tekshiring.",
+    "createIdea": "G‘oyani yaratish",
+    "saveChanges": "O‘zgarishlarni saqlash",
+    "noReadyVideos": "Hozircha yuklash mumkin bo‘lgan tayyor video topilmadi.",
+    "nextSteps": "Keyingi bosqichlar: bepul manba yig‘ish, takroriy mavzularni aniqlash, AI provayder adapteri va YouTube OAuth. Har biri alohida sinovdan o‘tkaziladi."
   },
   "profileUi": {
     "walletTitle": "CREOVA coin hamyoni",
@@ -285,7 +313,8 @@
   },
   "settingsUi": {
     "choose": "Tanlash",
-    "languageFailed": "Tilni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring."
+    "languageFailed": "Tilni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring.",
+    "accountDeleted": "Hisobingiz va unga bog‘langan ma’lumotlar o‘chirildi."
   },
   "registerUi": {
     "confirmEmail": "Emailingizni tasdiqlang",
@@ -300,7 +329,10 @@
     "selectLanguage": "48 tildan birini tanlang",
     "passwordPlaceholder": "Kamida 8 ta belgi",
     "confirmPassword": "Parolni tasdiqlang",
-    "confirmPasswordPlaceholder": "Parolni qayta kiriting"
+    "confirmPasswordPlaceholder": "Parolni qayta kiriting",
+    "hidePassword": "Yashirish",
+    "showPassword": "Ko‘rsatish",
+    "secureNote": "Ma’lumotlaringiz xavfsiz saqlanadi."
   },
   "forgotUi": {
     "sent": "Parolni tiklash havolasi emailingizga yuborildi.",
