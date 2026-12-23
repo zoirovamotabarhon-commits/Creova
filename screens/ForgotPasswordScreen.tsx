@@ -12,8 +12,10 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { resetPassword } from "../services/auth";
+import { useTranslation } from "react-i18next";
 
 export default function ForgotPasswordScreen() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -21,7 +23,7 @@ export default function ForgotPasswordScreen() {
     const cleanEmail = email.trim();
 
     if (!cleanEmail) {
-      Alert.alert("CREOVA", "Email manzilini kiriting.");
+      Alert.alert("CREOVA", t("authUi.emailRequired", "Enter your email address."));
       return;
     }
 
@@ -32,7 +34,7 @@ export default function ForgotPasswordScreen() {
 
       if (!result.success) {
         Alert.alert(
-          "Xatolik",
+          t("common.error", "Error"),
           result.message
         );
         return;
@@ -40,10 +42,10 @@ export default function ForgotPasswordScreen() {
 
       Alert.alert(
         "CREOVA",
-        "Parolni tiklash uchun havola emailingizga yuborildi.",
+        t("forgotUi.sent", "A password reset link has been sent to your email."),
         [
           {
-            text: "Kirish",
+            text: t("authUi.login", "Sign in"),
             onPress: () => router.replace("/login"),
           },
         ]
@@ -51,7 +53,7 @@ export default function ForgotPasswordScreen() {
     } catch {
       Alert.alert(
         "Xatolik",
-        "Parolni tiklash vaqtida kutilmagan xatolik yuz berdi."
+        t("forgotUi.unexpected", "An unexpected error occurred while resetting your password.")
       );
     } finally {
       setLoading(false);
@@ -67,17 +69,17 @@ export default function ForgotPasswordScreen() {
         <Text style={styles.logo}>CREOVA</Text>
 
         <Text style={styles.title}>
-          Parolni tiklash
+          {t("forgotUi.title", "Reset password")}
         </Text>
 
         <Text style={styles.subtitle}>
-          Email manzilingizni kiriting.{"\n"}
-          Sizga parolni tiklash havolasini yuboramiz.
+          {t("forgotUi.subtitle", "Enter your email address.")}{"\n"}
+          {t("forgotUi.instruction", "We will send you a password reset link.")}
         </Text>
 
         <TextInput
           style={styles.input}
-          placeholder="Email"
+          placeholder={t("authUi.email", "Email")}
           placeholderTextColor="#64748B"
           value={email}
           onChangeText={setEmail}
@@ -99,7 +101,7 @@ export default function ForgotPasswordScreen() {
             <ActivityIndicator color="#FFFFFF" />
           ) : (
             <Text style={styles.buttonText}>
-              Tiklash havolasini yuborish
+              {t("forgotUi.send", "Send reset link")}
             </Text>
           )}
         </Pressable>
@@ -110,7 +112,7 @@ export default function ForgotPasswordScreen() {
           style={styles.linkButton}
         >
           <Text style={styles.linkText}>
-            Login sahifasiga qaytish
+            {t("forgotUi.backToLogin", "Return to sign-in")}
           </Text>
         </Pressable>
       </View>
