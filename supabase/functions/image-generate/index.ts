@@ -45,7 +45,7 @@ function response(
   );
 }
 
-function getAdminClient(): any {
+function getAdminClient() {
   if (
     !SUPABASE_URL ||
     !SUPABASE_SERVICE_ROLE_KEY
@@ -76,7 +76,7 @@ type SharedGenerationStatus =
   | "queued" | "processing" | "completed" | "failed" | "cancelled";
 
 async function sharedGetGeneration(
-  supabase: any,
+  supabase: ReturnType<typeof createClient>,
   userId: string,
   generationId: string,
   expectedType?: SharedGenerationType,
@@ -537,6 +537,60 @@ async function callGeminiImage(
   return data;
 }
 
+
+import { PNG } from "npm:pngjs@7.0.0";
+import { Buffer } from "node:buffer";
+
+const CREOVA_GLYPHS: Record<string, string[]> = {
+  C: ["01110","10001","10000","10000","10000","10001","01110"],
+  R: ["11110","10001","10001","11110","10100","10010","10001"],
+  E: ["11111","10000","10000","11110","10000","10000","11111"],
+  O: ["01110","10001","10001","10001","10001","10001","01110"],
+  V: ["10001","10001","10001","10001","10001","01010","00100"],
+  A: ["01110","10001","10001","11111","10001","10001","10001"],
+};
+
+function addCreovaWatermark(input: Uint8Array): Uint8Array {
+  const png = PNG.sync.read(Buffer.from(input));
+  const scale = Math.max(2, Math.min(4, Math.floor(Math.min(png.width, png.height) / 256)));
+  const pad = 3 * scale, gap = scale, gw = 5 * scale, gh = 7 * scale;
+  const iconWidth = 8 * scale, textWidth = 6 * gw + 5 * gap;
+  const width = pad * 2 + iconWidth + 2 * scale + textWidth;
+  const height = pad * 2 + gh, margin = Math.max(12, Math.floor(Math.min(png.width, png.height) * 0.025));
+  const left = png.width - width - margin, top = png.height - height - margin;
+  const blend = (x: number, y: number, c: [number,number,number], alpha: number) => {
+    if (x < 0 || y < 0 || x >= png.width || y >= png.height) return;
+    const i = (png.width * y + x) * 4, a = alpha / 255;
+    png.data[i] = Math.round(png.data[i] * (1-a) + c[0]*a);
+    png.data[i+1] = Math.round(png.data[i+1] * (1-a) + c[1]*a);
+    png.data[i+2] = Math.round(png.data[i+2] * (1-a) + c[2]*a);
+    png.data[i+3] = 255;
+  };
+  const radius = 3 * scale;
+  for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
+    const dx = x < radius ? radius-x : x >= width-radius ? x-(width-radius-1) : 0;
+    const dy = y < radius ? radius-y : y >= height-radius ? y-(height-radius-1) : 0;
+    if (dx && dy && dx*dx+dy*dy > radius*radius) continue;
+    blend(left+x, top+y, [7,15,35], 190);
+  }
+  const cx=left+pad+3*scale, cy=top+pad+3*scale;
+  for (let d=-3*scale; d<=3*scale; d++) {
+    for (let w=-Math.max(1,Math.floor(scale/2)); w<=Math.max(1,Math.floor(scale/2)); w++) {
+      blend(cx+d,cy+w,[80,220,255],255); blend(cx+w,cy+d,[80,220,255],255);
+    }
+  }
+  let x=left+pad+iconWidth+2*scale;
+  for (const letter of "CREOVA") {
+    const rows=CREOVA_GLYPHS[letter];
+    for (let gy=0; gy<7; gy++) for (let gx=0; gx<5; gx++) if (rows[gy][gx]==="1") {
+      for (let sy=0; sy<scale; sy++) for (let sx=0; sx<scale; sx++)
+        blend(x+gx*scale+sx,top+pad+gy*scale+sy,[255,255,255],255);
+    }
+    x += gw+gap;
+  }
+  return new Uint8Array(PNG.sync.write(png));
+}
+
 async function refundFailedGeneration(
   userId: string,
   generationId: string,
@@ -584,7 +638,7 @@ async function refundFailedGeneration(
     throw new Error("Original generation charge is invalid; refund was not issued.");
   }
 
-  const { error: refundError } = await (supabase.rpc as any)("change_wallet_balance", {
+  const { error: refundError } = await supabase.rpc("change_wallet_balance", {
     p_user_id: userId,
     p_amount: amount,
     p_transaction_type: "credit",
@@ -767,6 +821,8 @@ Deno.serve(
             ),
         );
 
+      const watermarkedBinary = addCreovaWatermark(binary);
+
       const {
         url: assetUrl,
       } =
@@ -778,7 +834,7 @@ Deno.serve(
             `${userId}/${generationId}.png`,
 
           data:
-            binary,
+            watermarkedBinary,
 
           contentType:
             "image/png",
