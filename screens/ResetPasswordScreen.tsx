@@ -18,6 +18,7 @@ import { router } from "expo-router";
 
 import { supabase } from "../services/supabase";
 import { updatePassword } from "../services/auth";
+import { useTranslation } from "react-i18next";
 import {
   validatePassword,
   validatePasswordMatch,
@@ -101,6 +102,7 @@ function parseParams(
 }
 
 export default function ResetPasswordScreen() {
+  const { t } = useTranslation();
   const [password, setPassword] =
     useState("");
 
@@ -178,7 +180,7 @@ export default function ResetPasswordScreen() {
             "CREOVA",
             error instanceof Error
               ? error.message
-              : "Parolni tiklash havolasi yaroqsiz yoki muddati tugagan."
+              : t("resetUi.invalidLink", "The password reset link is invalid or has expired.")
           );
         }
       } finally {
@@ -241,7 +243,7 @@ export default function ResetPasswordScreen() {
       if (!validatePassword(password)) {
         Alert.alert(
           "CREOVA",
-          "Parol kamida 8 ta belgidan iborat bo'lishi kerak."
+          t("resetUi.passwordMin", "Password must be at least 8 characters long.")
         );
         return;
       }
@@ -254,7 +256,7 @@ export default function ResetPasswordScreen() {
       ) {
         Alert.alert(
           "CREOVA",
-          "Parollar bir xil emas."
+          t("resetUi.passwordMismatch", "Passwords do not match.")
         );
         return;
       }
@@ -277,10 +279,10 @@ export default function ResetPasswordScreen() {
 
         Alert.alert(
           "CREOVA",
-          "Parol muvaffaqiyatli yangilandi.",
+          t("resetUi.updated", "Password updated successfully."),
           [
             {
-              text: "Kirish",
+              text: t("authUi.login", "Sign in"),
               onPress: () =>
                 router.replace("/login"),
             },
@@ -291,7 +293,7 @@ export default function ResetPasswordScreen() {
           "CREOVA",
           error instanceof Error
             ? error.message
-            : "Parolni yangilashda xatolik yuz berdi."
+            : t("resetUi.updateFailed", "An error occurred while updating the password.")
         );
       } finally {
         setSaving(false);
@@ -306,7 +308,7 @@ export default function ResetPasswordScreen() {
           color="#2563EB"
         />
         <Text style={styles.loadingText}>
-          Tekshirilmoqda...
+          {t("resetUi.checking", "Checking...")}
         </Text>
       </View>
     );
@@ -316,12 +318,12 @@ export default function ResetPasswordScreen() {
     return (
       <View style={styles.loading}>
         <Text style={styles.errorTitle}>
-          Havola yaroqsiz
+          {t("resetUi.invalidTitle", "Invalid link")}
         </Text>
 
         <Text style={styles.errorText}>
-          Parolni tiklash havolasi
-          yaroqsiz yoki muddati tugagan.
+          {t("resetUi.invalidLinkShort", "The password reset link")}
+          {t("resetUi.invalidLinkTail", "is invalid or has expired.")}
         </Text>
 
         <Pressable
@@ -333,7 +335,7 @@ export default function ResetPasswordScreen() {
           }
         >
           <Text style={styles.buttonText}>
-            Qayta urinib ko&apos;rish
+            {t("common.retry", "Try again")}
           </Text>
         </Pressable>
       </View>
@@ -355,16 +357,16 @@ export default function ResetPasswordScreen() {
         </Text>
 
         <Text style={styles.title}>
-          Yangi parol
+          {t("resetUi.title", "New password")}
         </Text>
 
         <Text style={styles.subtitle}>
-          Yangi parolingizni kiriting.
+          {t("resetUi.subtitle", "Enter your new password.")}
         </Text>
 
         <TextInput
           style={styles.input}
-          placeholder="Yangi parol"
+          placeholder={t("resetUi.newPassword", "New password")}
           placeholderTextColor="#64748B"
           value={password}
           onChangeText={setPassword}
@@ -376,7 +378,7 @@ export default function ResetPasswordScreen() {
 
         <TextInput
           style={styles.input}
-          placeholder="Parolni qayta kiriting"
+          placeholder={t("resetUi.confirmPassword", "Enter password again")}
           placeholderTextColor="#64748B"
           value={confirmPassword}
           onChangeText={
@@ -407,7 +409,7 @@ export default function ResetPasswordScreen() {
             <Text
               style={styles.buttonText}
             >
-              Parolni saqlash
+              {t("resetUi.save", "Save password")}
             </Text>
           )}
         </Pressable>
@@ -420,7 +422,7 @@ export default function ResetPasswordScreen() {
           disabled={saving}
         >
           <Text style={styles.linkText}>
-            Login sahifasiga qaytish
+            {t("forgotUi.backToLogin", "Return to sign-in")}
           </Text>
         </Pressable>
       </View>
