@@ -13,9 +13,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 // time limit and the whole request has a budget below the 60 s the app waits, so the app
 // gets a real answer or a real error instead of a silent timeout.
 
-const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash"];
-const ATTEMPT_TIMEOUT_MS = 20_000; // one Gemini call
-const TOTAL_BUDGET_MS = 50_000; // all calls together (the app waits 60 s)
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const ATTEMPT_TIMEOUT_MS = 9_000; // fast failover for chat latency
+const TOTAL_BUDGET_MS = 20_000; // hard cap for model attempts
 const DEFAULT_MAX_TOKENS = 2048;
 const MIN_MAX_TOKENS = 256;
 const MAX_MAX_TOKENS = 8192;
@@ -247,7 +247,7 @@ export async function generateWithFallback(
   const chatHistory = opts.history.map((t) => ({ role: t.role, parts: [{ text: t.text }] }));
 
   outer: for (const name of opts.models) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 1; attempt++) {
       const remaining = deadline - now();
       if (remaining < 2000) {
         errors.push("time budget used up");
@@ -275,7 +275,7 @@ export async function generateWithFallback(
         statuses.push(status);
         errors.push(`${name} [${status || (isTimeout(e) ? "timeout" : "?")}]: ${String(e?.message ?? e).slice(0, 160)}`);
         if (status === 503 || status === 429) {
-          await sleep(Math.min(700 * (attempt + 1), Math.max(0, (deadline - now()) / 4)));
+          await sleep(Math.min(150, Math.max(0, deadline - now() - 500)));
           continue;
         }
         break; // slow, rejected or broken: try the next model
