@@ -170,7 +170,7 @@ export default function SettingsScreen() {
         return;
       }
       router.replace("/login");
-      Alert.alert("CREOVA", "Hisobingiz va unga bog‘langan ma’lumotlar o‘chirildi.");
+      Alert.alert("CREOVA", t("settingsUi.accountDeleted", "Your account and associated data have been deleted."));
     } finally {
       setDeleteLoading(false);
     }
