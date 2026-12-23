@@ -172,7 +172,13 @@
       "visionHint": "Откройте тайны изображений",
       "content": "Студия контента",
       "contentHint": "Управляйте своей вселенной контента"
-    }
+    },
+    "brandTagline": "EXPLORE THE IMPOSSIBLE",
+    "galaxyKicker": "CREOVA • DEEP SPACE",
+    "galaxyInstruction": "TAP THE GALAXY, EXPLORE THE UNIVERSE",
+    "safeMode": "3D / SAFE MODE",
+    "live3d": "3D / LIVE",
+    "coordinateLabel": "COORD"
   },
   "authUi": {
     "emailRequired": "Введите адрес электронной почты.",
