@@ -162,7 +162,7 @@ function normalizeLanguageCode(
   }
 
   const baseCode =
-    normalized.split("-")[0];
+    normalized.split(/[-_]/)[0];
 
   if (
     isSupportedLanguage(
