@@ -626,3 +626,5 @@ This project is private and proprietary.
 CREOVA
 
 CREOVA Mobile Application Project
+
+Localization QA: dashboard and galaxy renderer labels are maintained in all registered locale files under `i18n/locales/` and checked by `npm run validate:i18n`.
