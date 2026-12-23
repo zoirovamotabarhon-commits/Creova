@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "AVASTA VÕIMATUT",
+    "galaxyKicker": "CREOVA • SÜVAKOSMOS",
+    "galaxyInstruction": "PUUDUTA GALAKTIKAT JA AVASTA UNIVERSUMI",
+    "safeMode": "3D / TURVAREŽIIM",
+    "live3d": "3D / OTSE",
+    "coordinateLabel": "KOORD."
   }
 }
