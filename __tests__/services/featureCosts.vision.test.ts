@@ -8,9 +8,9 @@ describe("free image analysis policy", () => {
     expect(hasEnoughCoins(0, "vision")).toBe(true);
   });
 
-  it("keeps image creation coin-priced", () => {
+  it("keeps paid image pricing but lets the server apply the free daily allowance", () => {
     expect(getFeatureCost("image")).toBe(5);
-    expect(hasEnoughCoins(4, "image")).toBe(false);
+    expect(hasEnoughCoins(0, "image")).toBe(true);
     expect(hasEnoughCoins(5, "image")).toBe(true);
   });
 
