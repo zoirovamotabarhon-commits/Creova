@@ -20,12 +20,19 @@ export default function ChooseLanguageScreen() {
     setSaving(true);
     setError("");
     try {
-      const { error: updateError } = await supabase.auth.updateUser({
-        data: { preferred_language: selected },
-      });
-      if (updateError) throw updateError;
+      // Apply and persist locally first. A temporary auth/network failure must
+      // never prevent the user from using the language they just selected.
       const applied = await setLanguage(selected);
       if (!applied) throw new Error(t("languageUi.saveFailed", "Could not save language settings."));
+
+      try {
+        const { error: updateError } = await supabase.auth.updateUser({
+          data: { preferred_language: selected },
+        });
+        if (updateError) console.warn("CREOVA: language saved locally; profile sync failed:", updateError.message);
+      } catch (syncError) {
+        console.warn("CREOVA: language saved locally; profile sync unavailable:", syncError);
+      }
       router.replace("/dashboard");
     } catch (e) {
       setError(e instanceof Error ? e.message : t("languageUi.saveFailed", "Could not save language."));
