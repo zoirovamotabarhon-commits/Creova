@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Adakah anda pasti mahu memadamkan akaun secara kekal?",
+    "deleteConfirmMessage": "Tindakan ini tidak boleh dibuat asal. Akaun dan data berkaitan anda akan dipadamkan.",
+    "deleteConfirmAction": "Padam akaun",
+    "logout": "Log keluar",
+    "notifications": "Pemberitahuan"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",
