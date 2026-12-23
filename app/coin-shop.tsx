@@ -4,9 +4,11 @@ import { useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 import { supabase } from "../services/supabase";
 import { COIN_PACKAGE_OPTIONS } from "../constants/coinPackages";
+import { useTranslation } from "react-i18next";
 
 
 export default function CoinShopScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -28,16 +30,16 @@ export default function CoinShopScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <TouchableOpacity onPress={() => router.back()}><Text style={styles.back}>‹ Back</Text></TouchableOpacity>
-        <Text style={styles.title}>CREOVA Coins</Text>
-        <Text style={styles.subtitle}>Paddle Sandbox sinov rejimi: haqiqiy to‘lovlar hozircha yoqilmagan.</Text>
+        <TouchableOpacity onPress={() => router.back()}><Text style={styles.back}>‹ {t("common.back", "Back")}</Text></TouchableOpacity>
+        <Text style={styles.title}>{t("coinUi.title", "CREOVA Coins")}</Text>
+        <Text style={styles.subtitle}>{t("coinUi.sandbox", "Paddle Sandbox test mode: real payments are not enabled yet.")}</Text>
         {COIN_PACKAGE_OPTIONS.map((pkg) => (
           <TouchableOpacity key={pkg.key} style={styles.pack} disabled={!!busy} onPress={() => buy(pkg.key)}>
-            <View><Text style={styles.coins}>{pkg.coins.toLocaleString()} Coins</Text><Text style={styles.caption}>CREOVA AI balance</Text></View>
+            <View><Text style={styles.coins}>{pkg.coins.toLocaleString()} Coins</Text><Text style={styles.caption}>{t("coinUi.balance", "CREOVA AI balance")}</Text></View>
             <View style={styles.priceBox}>{busy === pkg.key ? <ActivityIndicator color="#fff" /> : <Text style={styles.price}>{pkg.price}</Text>}</View>
           </TouchableOpacity>
         ))}
-        <Text style={styles.note}>Coins are credited after the payment is confirmed by Paddle.</Text>
+        <Text style={styles.note}>{t("coinUi.note", "Coins are credited after Paddle confirms the payment.")}</Text>
       </ScrollView>
     </SafeAreaView>
   );
