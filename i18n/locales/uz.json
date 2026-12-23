@@ -314,7 +314,12 @@
   "settingsUi": {
     "choose": "Tanlash",
     "languageFailed": "Tilni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring.",
-    "accountDeleted": "Hisobingiz va unga bog‘langan ma’lumotlar o‘chirildi."
+    "accountDeleted": "Hisobingiz va unga bog‘langan ma’lumotlar o‘chirildi.",
+    "deleteConfirmTitle": "Hisobingiz butunlay o‘chirilsinmi?",
+    "deleteConfirmMessage": "Hisobingiz, generatsiya tarixi, coin yozuvlari va saqlangan media fayllaringiz o‘chiriladi. Bu amalni ortga qaytarib bo‘lmaydi.",
+    "deleteConfirmAction": "Hisobni o‘chirish",
+    "logout": "Chiqish",
+    "notifications": "Bildirishnomalar"
   },
   "registerUi": {
     "confirmEmail": "Emailingizni tasdiqlang",
