@@ -1,21 +1,23 @@
 import React from 'react';
 import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTranslation } from "react-i18next";
 
 export default function GeneralAssistantScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Text style={styles.backText}>← Orqaga</Text>
+          <Text style={styles.backText}>← {t("common.back", "Back")}</Text>
         </TouchableOpacity>
-        <Text style={styles.title}>AI General Assistant</Text>
+        <Text style={styles.title}>{t("generalUi.title", "AI General Assistant")}</Text>
       </View>
       <View style={styles.content}>
         <Text style={styles.placeholderText}>
-          Umumiy AI yordamchi va arxitektura boʻyicha muloqot stantsiyasi.
+          {t("generalUi.description", "A workspace for general AI assistance and architecture discussions.")}
         </Text>
       </View>
     </SafeAreaView>
