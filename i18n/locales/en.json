@@ -232,5 +232,48 @@
   "generalUi": {
     "title": "AI General Assistant",
     "description": "A workspace for general AI assistance and architecture discussions."
+  },
+  "videoStudioUi": {
+    "promptTitle": "1. Video description",
+    "durationTitle": "2. Video duration",
+    "ratioTitle": "3. Aspect ratio",
+    "subtitlesTitle": "4. Subtitles (48 languages)",
+    "subtitleLanguage": "Subtitle language",
+    "subtitlePosition": "Subtitle position",
+    "textColor": "Text color",
+    "srtText": "SRT text",
+    "checkStatus": "Check status again",
+    "limitsTitle": "Current integration limits",
+    "newVideo": "Start a new video"
+  },
+  "contentUi": {
+    "title": "Content Studio",
+    "subtitle": "Content plans and scripts for TURFA OLAM.",
+    "safeMode": "Safe mode",
+    "safeModeText": "This section currently saves ideas and scripts only. Paid AI calls, coin spending, and YouTube uploads are disabled.",
+    "youtubeAccount": "Your YouTube account",
+    "disconnect": "Disconnect",
+    "checking": "Checking...",
+    "connectYoutube": "Connect YouTube account",
+    "projects": "Projects",
+    "newIdea": "New idea",
+    "researching": "Checking free sources...",
+    "findTopics": "Find topics from free sources",
+    "topicCandidates": "Topic candidates",
+    "duplicateWarning": "Similar to an earlier idea — check for repetition",
+    "createProject": "Create a project from this topic →",
+    "noIdeas": "No ideas yet. Add your first topic.",
+    "topic": "Topic",
+    "topicPlaceholder": "For example: Artificial intelligence news around the world",
+    "videoTitle": "Video title",
+    "titlePlaceholder": "An engaging, clear title",
+    "script": "Script",
+    "scriptPlaceholder": "Text for the video...",
+    "description": "Description",
+    "descriptionPlaceholder": "YouTube description",
+    "tags": "Tags (comma-separated)",
+    "sources": "Source URLs (one per line)",
+    "submitReview": "Submit for review",
+    "deleteProject": "Delete project"
   }
 }
