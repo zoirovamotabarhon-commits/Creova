@@ -23,6 +23,7 @@ import {
 } from "expo-video";
 
 import { getVideoCost } from "../services/featureCosts";
+import { useTranslation } from "react-i18next";
 import { VIDEO_SUBTITLE_LANGUAGES, parseSrtSubtitles, type SubtitlePosition, type VideoSubtitleLanguage } from "../services/videoStudio/subtitles";
 import { createGenerationId } from "../services/generation";
 
@@ -73,6 +74,7 @@ function readableStatus(status: string) {
 }
 
 export default function AIVideoScreen() {
+  const { t } = useTranslation();
   const [prompt, setPrompt] = useState("");
   const [durationSeconds, setDurationSeconds] = useState<number>(60);
   const [aspectRatio, setAspectRatio] = useState<VideoAspectRatio>("9:16");
@@ -391,17 +393,17 @@ export default function AIVideoScreen() {
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.eyebrow}>CREOVA STUDIO</Text>
-      <Text style={styles.title}>AI Video</Text>
+      <Text style={styles.eyebrow}>{t("aiVideo.studio", "CREOVA STUDIO")}</Text>
+      <Text style={styles.title}>{t("aiVideo.title", "AI Video")}</Text>
       <Text style={styles.subtitle}>
         Matnli tavsifdan AI video yarating
       </Text>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>1. Video tavsifi</Text>
+        <Text style={styles.sectionTitle}>{t("videoStudioUi.promptTitle", "1. Video description")}</Text>
         <TextInput
           style={styles.input}
-          placeholder="Masalan: Quyosh botishida futuristik shahar, kamera sekin oldinga harakatlanadi..."
+          placeholder={t("aiVideo.promptPlaceholder", "Describe the video you want to create...")}
           placeholderTextColor="#8290A5"
           value={prompt}
           onChangeText={(value) => {
@@ -419,7 +421,7 @@ export default function AIVideoScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>2. Video davomiyligi</Text>
+        <Text style={styles.sectionTitle}>{t("videoStudioUi.durationTitle", "2. Video duration")}</Text>
         <View style={styles.optionRow}>
           {DURATIONS.map(({ seconds, label }) => {
             const selected = durationSeconds === seconds;
@@ -461,7 +463,7 @@ export default function AIVideoScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>3. Kadr formati</Text>
+        <Text style={styles.sectionTitle}>{t("videoStudioUi.ratioTitle", "3. Aspect ratio")}</Text>
         {ASPECT_RATIOS.map((ratio) => {
           const selected = aspectRatio === ratio.value;
 
@@ -502,7 +504,7 @@ export default function AIVideoScreen() {
 
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>4. Subtitrlar (48 til)</Text>
+        <Text style={styles.sectionTitle}>{t("videoStudioUi.subtitlesTitle", "4. Subtitles (48 languages)")}</Text>
         <Text style={styles.helper}>
           SRT formatidagi vaqt belgili subtitr matnini kiriting. Subtitrlar MP4 fayliga kuydiriladi; 1 daqiqadan 15 daqiqagacha ishlaydi.
         </Text>
@@ -528,7 +530,7 @@ export default function AIVideoScreen() {
             </Pressable>
             {subtitlesEnabled && (
               <>
-                <Text style={styles.subtitleLabel}>Subtitr tili</Text>
+                <Text style={styles.subtitleLabel}>{t("videoStudioUi.subtitleLanguage", "Subtitle language")}</Text>
                 <View style={styles.languageGrid}>
                   {VIDEO_SUBTITLE_LANGUAGES.map((language) => {
                     const selected = subtitleLanguage === language.code;
@@ -551,7 +553,7 @@ export default function AIVideoScreen() {
                     );
                   })}
                 </View>
-                <Text style={styles.subtitleLabel}>Subtitr joylashuvi</Text>
+                <Text style={styles.subtitleLabel}>{t("videoStudioUi.subtitlePosition", "Subtitle position")}</Text>
                 <View style={styles.optionRow}>
                   {([
                     ["bottom", "Pastda"],
@@ -600,7 +602,7 @@ export default function AIVideoScreen() {
                     <Text style={styles.optionText}>A+</Text>
                   </Pressable>
                 </View>
-                <Text style={styles.subtitleLabel}>Matn rangi</Text>
+                <Text style={styles.subtitleLabel}>{t("videoStudioUi.textColor", "Text color")}</Text>
                 <View style={styles.optionRow}>
                   {([
                     ["#FFFFFF", "Oq"],
@@ -647,7 +649,7 @@ export default function AIVideoScreen() {
                     </Pressable>
                   ))}
                 </View>
-                <Text style={styles.subtitleLabel}>SRT matni</Text>
+                <Text style={styles.subtitleLabel}>{t("videoStudioUi.srtText", "SRT text")}</Text>
                 <TextInput
                   style={styles.subtitleInput}
                   placeholder={"1\\n00:00:00,000 --> 00:00:03,000\\nSalom, CREOVA!\\n\\n2\\n00:00:03,500 --> 00:00:06,000\\nIkkinchi satr"}
@@ -680,14 +682,14 @@ export default function AIVideoScreen() {
         {loading ? (
           <ActivityIndicator color="#FFFFFF" />
         ) : (
-          <Text style={styles.generateButtonText}>✦ Video yaratish</Text>
+          <Text style={styles.generateButtonText}>✦ {t("aiVideo.generateButton", "Generate video")}</Text>
         )}
       </Pressable>
 
       {videoId && (
         <View style={styles.statusCard}>
           <View style={styles.statusHeader}>
-            <Text style={styles.sectionTitle}>Video holati</Text>
+            <Text style={styles.sectionTitle}>{t("aiVideo.statusTitle", "Video status")}</Text>
             <Text style={styles.statusPill}>
               {readableStatus(status)}
             </Text>
@@ -750,7 +752,7 @@ export default function AIVideoScreen() {
               style={styles.retryButton}
               onPress={() => void handleRetryStatus()}
             >
-              <Text style={styles.downloadButtonText}>Holatni qayta tekshirish</Text>
+              <Text style={styles.downloadButtonText}>{t("videoStudioUi.checkStatus", "Check status again")}</Text>
             </Pressable>
           )}
 
@@ -761,7 +763,7 @@ export default function AIVideoScreen() {
       )}
 
       <View style={styles.notice}>
-        <Text style={styles.noticeTitle}>Hozirgi integratsiya chegarasi</Text>
+        <Text style={styles.noticeTitle}>{t("videoStudioUi.limitsTitle", "Current integration limits")}</Text>
         <Text style={styles.noticeText}>
           Bepul sinov: 60 soniya, 9:16 format. CREOVA FFmpeg yordamida matnli sahnalarni MP4 ga aylantiradi; tashqi AI-video krediti va CREOVA coin sarflanmaydi. Bu haqiqiy AI-kino lavhalari emas, matnli slayd/animatsiya uslubidagi video. Subtitrlar bu bepul sinovda o‘chiq. 15 soniyadan uzun haqiqiy AI-klipli videolar yangi pullik provayder ulanmaguncha o‘chiq.
         </Text>
@@ -773,7 +775,7 @@ export default function AIVideoScreen() {
           style={styles.resetButton}
           onPress={handleReset}
         >
-          <Text style={styles.resetButtonText}>Yangi video boshlash</Text>
+          <Text style={styles.resetButtonText}>{t("videoStudioUi.newVideo", "Start a new video")}</Text>
         </Pressable>
       )}
     </ScrollView>
