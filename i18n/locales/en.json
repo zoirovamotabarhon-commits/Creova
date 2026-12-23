@@ -88,8 +88,14 @@
     "subtitle": "Convert text to speech with CREOVA AI",
     "textPlaceholder": "e.g. Hello, CREOVA!",
     "generateButton": "Generate Voice",
-    "result": { "title": "🔊 Voice Ready", "description": "Your text was successfully converted into speech." },
-    "player": { "play": "▶️ Play", "pause": "⏸ Pause" },
+    "result": {
+      "title": "🔊 Voice Ready",
+      "description": "Your text was successfully converted into speech."
+    },
+    "player": {
+      "play": "▶️ Play",
+      "pause": "⏸ Pause"
+    },
     "errors": {
       "emptyText": "Please enter text for the voice.",
       "generationFailed": "An error occurred while generating the voice.",
@@ -97,15 +103,23 @@
       "unexpected": "An unexpected error occurred while generating the voice.",
       "playbackFailed": "An error occurred while playing the audio."
     },
-    "success": { "generated": "Voice generated successfully." }
+    "success": {
+      "generated": "Voice generated successfully."
+    }
   },
   "aiMusic": {
     "title": "🎶 AI Music",
     "subtitle": "Generate music with CREOVA AI",
     "promptPlaceholder": "e.g. A futuristic city at sunset",
     "generateButton": "Generate Music",
-    "result": { "title": "🎶 Music Ready", "description": "Your text was successfully turned into music." },
-    "player": { "play": "▶️ Play", "pause": "⏸ Pause" },
+    "result": {
+      "title": "🎶 Music Ready",
+      "description": "Your text was successfully turned into music."
+    },
+    "player": {
+      "play": "▶️ Play",
+      "pause": "⏸ Pause"
+    },
     "errors": {
       "emptyPrompt": "Please enter a prompt for the music.",
       "generationFailed": "Music generation failed.",
@@ -113,7 +127,9 @@
       "unexpected": "An unexpected error occurred while generating music.",
       "playbackFailed": "An error occurred while playing the audio."
     },
-    "success": { "generated": "Music generated successfully." }
+    "success": {
+      "generated": "Music generated successfully."
+    }
   },
   "profile": {
     "title": "Profile",
@@ -125,5 +141,37 @@
     "loadFailed": "Failed to load profile.",
     "updateFailed": "Failed to update profile.",
     "updateSuccess": "Profile updated successfully."
+  },
+  "home": {
+    "settings": "Settings",
+    "galaxyActive": "GALAXY ACTIVE",
+    "eyebrow": "WELCOME TO INFINITY",
+    "heroTitle": "YOUR MIND —\nA NEW UNIVERSE.",
+    "heroDescription": "Every idea is a new galaxy. Explore it with CREOVA.",
+    "mapEyebrow": "COSMIC MAP",
+    "exploreTitle": "Which world will you explore?",
+    "yourSpacecraft": "YOUR SPACECRAFT",
+    "continueJourney": "Continue your journey.",
+    "profile": "Profile",
+    "coinShop": "Coin shop",
+    "footer": "THE UNIVERSE IS YOURS TO CREATE",
+    "features": {
+      "chat": "AI Chat",
+      "chatHint": "An intelligent conversation universe",
+      "image": "AI Image",
+      "imageHint": "Turn imagination into images",
+      "video": "AI Video",
+      "videoHint": "Bring your ideas to life",
+      "music": "AI Music",
+      "musicHint": "Create your own musical universe",
+      "voice": "AI Voice",
+      "voiceHint": "Give your words a voice",
+      "code": "AI Code",
+      "codeHint": "Build tomorrow's technology",
+      "vision": "AI Vision",
+      "visionHint": "Reveal the secrets in images",
+      "content": "Content Studio",
+      "contentHint": "Manage your content universe"
+    }
   }
 }
