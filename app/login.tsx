@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable,
-  StyleSheet, Text, TextInput, View,
+  ScrollView, StyleSheet, Text, TextInput, View,
 } from "react-native";
 import { router } from "expo-router";
 import { login, loginWithGoogle } from "../services/auth";
@@ -50,34 +50,78 @@ export default function LoginScreen() {
 
   const busy = loading || googleLoading;
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <View style={styles.content}>
-        <Text style={styles.logo}>CREOVA</Text>
-        <Text style={styles.title}>{t("authUi.loginTitle", "Sign in to your account")}</Text>
-        <Text style={styles.subtitle}>{t("authUi.loginSubtitle", "Securely access your CREOVA account")}</Text>
-        <Pressable style={[styles.googleButton, busy && styles.disabled]} onPress={handleGoogleLogin} disabled={busy}>
-          {googleLoading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.googleText}>{t("authUi.googleLogin", "Continue with Google")}</Text>}
-        </Pressable>
-        <View style={styles.separator}><View style={styles.line} /><Text style={styles.orText}>{t("authUi.orEmail", "or continue with email")}</Text><View style={styles.line} /></View>
-        <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#8290A8" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" editable={!busy} />
-        <TextInput style={styles.input} placeholder={t("authUi.password", "Password")} placeholderTextColor="#8290A8" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} textContentType="password" autoComplete="password" editable={!busy} />
-        <Pressable style={[styles.button, busy && styles.disabled]} onPress={handleLogin} disabled={busy}>
-          {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>{t("authUi.login", "Sign in")}</Text>}
-        </Pressable>
-        <Pressable onPress={() => router.push("/register")} disabled={busy} style={styles.linkButton}>
-          <Text style={styles.linkText}>{t("authUi.noAccount", "Don't have an account? Sign up")}</Text>
-        </Pressable>
-        <Pressable onPress={() => router.push("/forgot-password")} disabled={busy} style={styles.linkButton}>
-          <Text style={styles.linkText}>{t("authUi.forgotPassword", "Forgot password?")}</Text>
-        </Pressable>
-      </View>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 12 : 0}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.content}>
+          <Text style={styles.logo}>CREOVA</Text>
+          <Text style={styles.title}>{t("authUi.loginTitle", "Sign in to your account")}</Text>
+          <Text style={styles.subtitle}>{t("authUi.loginSubtitle", "Securely access your CREOVA account")}</Text>
+          <Pressable style={[styles.googleButton, busy && styles.disabled]} onPress={handleGoogleLogin} disabled={busy}>
+            {googleLoading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.googleText}>{t("authUi.googleLogin", "Continue with Google")}</Text>}
+          </Pressable>
+          <View style={styles.separator}><View style={styles.line} /><Text style={styles.orText}>{t("authUi.orEmail", "or continue with email")}</Text><View style={styles.line} /></View>
+          <TextInput
+            style={styles.input}
+            placeholder={t("authUi.email", "Email")}
+            placeholderTextColor="#8290A8"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            autoComplete="email"
+            returnKeyType="next"
+            blurOnSubmit={false}
+            onSubmitEditing={() => passwordInput?.focus()}
+            editable={!busy}
+          />
+          <TextInput
+            ref={(ref) => { passwordInput = ref; }}
+            style={styles.input}
+            placeholder={t("authUi.password", "Password")}
+            placeholderTextColor="#8290A8"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            textContentType="password"
+            autoComplete="password"
+            returnKeyType="done"
+            onSubmitEditing={handleLogin}
+            editable={!busy}
+          />
+          <Pressable style={[styles.button, busy && styles.disabled]} onPress={handleLogin} disabled={busy}>
+            {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>{t("authUi.login", "Sign in")}</Text>}
+          </Pressable>
+          <Pressable onPress={() => router.push("/register")} disabled={busy} style={styles.linkButton}>
+            <Text style={styles.linkText}>{t("authUi.noAccount", "Don't have an account? Sign up")}</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push("/forgot-password")} disabled={busy} style={styles.linkButton}>
+            <Text style={styles.linkText}>{t("authUi.forgotPassword", "Forgot password?")}</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
+let passwordInput: TextInput | null = null;
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#080F20" },
-  content: { flex: 1, justifyContent: "center", paddingHorizontal: 24, width: "100%", maxWidth: 520, alignSelf: "center" },
+  scrollContent: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 24, paddingVertical: 28 },
+  content: { flex: 1, justifyContent: "center", width: "100%", maxWidth: 520, alignSelf: "center" },
   logo: { textAlign: "center", fontSize: 34, fontWeight: "900", letterSpacing: 5, color: "#FFFFFF", marginBottom: 24 },
   title: { fontSize: 27, fontWeight: "800", color: "#FFFFFF", textAlign: "center" },
   subtitle: { marginTop: 8, marginBottom: 26, fontSize: 14, color: "#94A3B8", textAlign: "center" },
@@ -86,10 +130,10 @@ const styles = StyleSheet.create({
   separator: { flexDirection: "row", alignItems: "center", gap: 10, marginVertical: 22 },
   line: { flex: 1, height: 1, backgroundColor: "#293A54" },
   orText: { color: "#8290A8", fontSize: 12 },
-  input: { height: 54, borderWidth: 1, borderColor: "#334155", borderRadius: 12, paddingHorizontal: 16, marginBottom: 14, backgroundColor: "#111D32", color: "#FFFFFF", fontSize: 15 },
-  button: { height: 54, borderRadius: 12, backgroundColor: "#3478F6", alignItems: "center", justifyContent: "center", marginTop: 4 },
+  input: { minHeight: 54, borderWidth: 1, borderColor: "#334155", borderRadius: 12, paddingHorizontal: 16, marginBottom: 14, backgroundColor: "#111D32", color: "#FFFFFF", fontSize: 15 },
+  button: { minHeight: 54, borderRadius: 12, backgroundColor: "#3478F6", alignItems: "center", justifyContent: "center", marginTop: 4 },
   disabled: { opacity: 0.6 },
   buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
-  linkButton: { alignItems: "center", marginTop: 18 },
+  linkButton: { alignItems: "center", marginTop: 18, paddingVertical: 4 },
   linkText: { color: "#8AB4FF", fontSize: 13, textAlign: "center" },
 });
