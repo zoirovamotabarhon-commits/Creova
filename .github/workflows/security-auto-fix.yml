@@ -49,9 +49,17 @@ jobs:
           npm run lint
           npm test -- --runInBand
 
-      - name: Record remaining audit findings
+      - name: Enforce clean dependency audit
         if: always()
-        run: npm audit --json > npm-audit-after-remediation.json || true
+        shell: bash
+        run: |
+          if npm audit --json > npm-audit-after-remediation.json; then
+            cat npm-audit-after-remediation.json
+          else
+            cat npm-audit-after-remediation.json
+            echo "::error::Dependency audit still reports vulnerabilities; refusing a green security result."
+            exit 1
+          fi
 
       - name: Commit verified dependency updates
         run: |
