@@ -573,10 +573,13 @@ export function enqueueOps(
   return withLock(async () => {
     const ops = await loadOutbox(userId, deps);
     ops.push(...newOps);
-    // Safety cap: drop the oldest operations rather than growing without limit.
-    const capped = ops.length > MAX_OUTBOX_OPS ? ops.slice(ops.length - MAX_OUTBOX_OPS) : ops;
-    await writeOutbox(userId, capped, deps);
-    return capped;
+    // Never discard old chat writes: doing so silently loses conversation history.
+    // Refuse the new batch instead; the caller keeps the current UI/cache and can retry.
+    if (ops.length > MAX_OUTBOX_OPS) {
+      throw new Error("Chat history queue is full; pending messages were not discarded.");
+    }
+    await writeOutbox(userId, ops, deps);
+    return ops;
   });
 }
 
@@ -744,10 +747,10 @@ async function flushOnce(userId: string, deps: HistoryDeps): Promise<FlushResult
 
       if (error || (data && data.success === false)) {
         const failure = error ?? Object.assign(new Error(String(data?.error ?? "sync failed")), {});
-        if (!isPermanentFailure(failure)) {
-          return { sent, remaining: ops.length, failed: true };
-        }
-        console.warn("Dropping chat sync that cannot succeed:", failure.message);
+        // Keep failed syncs in the durable outbox. Dropping a 4xx/409 here
+        // permanently loses user messages and hides the failure from the user.
+        console.warn("Chat sync is still pending:", failure.message);
+        return { sent, remaining: ops.length, failed: true };
       }
     } else {
       const { data, error } = await deps.invoke({
@@ -756,10 +759,9 @@ async function flushOnce(userId: string, deps: HistoryDeps): Promise<FlushResult
       });
       if (error || (data && data.success === false)) {
         const failure = error ?? Object.assign(new Error(String(data?.error ?? "delete failed")), {});
-        if (!isPermanentFailure(failure)) {
-          return { sent, remaining: ops.length, failed: true };
-        }
-        console.warn("Dropping chat delete that cannot succeed:", failure.message);
+        // Keep failed deletes too; do not silently discard pending operations.
+        console.warn("Chat delete is still pending:", failure.message);
+        return { sent, remaining: ops.length, failed: true };
       }
     }
 
