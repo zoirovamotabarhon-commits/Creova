@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.57.0";
 
 const SUPABASE_URL =
   Deno.env.get("SUPABASE_URL") ?? "";
@@ -45,7 +45,9 @@ function response(
   );
 }
 
-function getAdminClient() {
+type AdminClient = SupabaseClient<any, "public", any, any, any>;
+
+function getAdminClient(): AdminClient {
   if (
     !SUPABASE_URL ||
     !SUPABASE_SERVICE_ROLE_KEY
@@ -64,7 +66,7 @@ function getAdminClient() {
         persistSession: false,
       },
     },
-  );
+  ) as AdminClient;
 }
 
 // ---- inlined from _shared/generation.ts (standalone - no cross-function import) ----
@@ -76,7 +78,7 @@ type SharedGenerationStatus =
   | "queued" | "processing" | "completed" | "failed" | "cancelled";
 
 async function sharedGetGeneration(
-  supabase: ReturnType<typeof createClient>,
+  supabase: AdminClient,
   userId: string,
   generationId: string,
   expectedType?: SharedGenerationType,
