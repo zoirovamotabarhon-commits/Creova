@@ -14,11 +14,13 @@ import {
 import * as ImagePicker from "expo-image-picker";
 
 import { useAI } from "../hooks/useAI";
+import { useTranslation } from "react-i18next";
 
 export default function AIVisionScreen() {
+  const { t } = useTranslation();
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [prompt, setPrompt] = useState(
-    "Bu rasmni batafsil tahlil qil."
+    t("visionUi.defaultPrompt", "Analyze this image in detail.")
   );
 
   const {
@@ -36,8 +38,8 @@ export default function AIVisionScreen() {
 
     if (!result.granted) {
       Alert.alert(
-        "Ruxsat kerak",
-        "Rasm tanlash uchun galereyaga ruxsat bering."
+        t("visionUi.permissionTitle", "Permission required"),
+        t("visionUi.galleryPermission", "Allow gallery access to choose an image.")
       );
 
       return false;
@@ -53,7 +55,7 @@ export default function AIVisionScreen() {
     if (!result.granted) {
       Alert.alert(
         "Ruxsat kerak",
-        "Kamera ishlashi uchun kamera ruxsatini bering."
+        t("visionUi.cameraPermission", "Allow camera access to take a photo.")
       );
 
       return false;
@@ -101,8 +103,8 @@ export default function AIVisionScreen() {
 
     if (!asset.base64) {
       Alert.alert(
-        "Xatolik",
-        "Rasm ma'lumotini olishning imkoni bo'lmadi."
+        t("common.error", "Error"),
+        t("visionUi.imageDataFailed", "Could not read image data.")
       );
 
       return;
@@ -115,8 +117,8 @@ export default function AIVisionScreen() {
 
     if (dataUrl.length > 6_000_000) {
       Alert.alert(
-        "Rasm juda katta",
-        "Iltimos, kichikroq rasm tanlang."
+        t("visionUi.tooLarge", "Image is too large"),
+        t("visionUi.chooseSmaller", "Please choose a smaller image.")
       );
 
       return;
@@ -152,7 +154,7 @@ export default function AIVisionScreen() {
     if (!asset.base64) {
       Alert.alert(
         "Xatolik",
-        "Surat ma'lumotini olishning imkoni bo'lmadi."
+        t("visionUi.imageDataFailed", "Could not read image data.")
       );
 
       return;
@@ -166,7 +168,7 @@ export default function AIVisionScreen() {
     if (dataUrl.length > 6_000_000) {
       Alert.alert(
         "Rasm juda katta",
-        "Iltimos, kichikroq surat oling."
+        t("visionUi.chooseSmaller", "Please take a smaller photo.")
       );
 
       return;
@@ -178,8 +180,8 @@ export default function AIVisionScreen() {
   const analyze = async () => {
     if (!imageUrl) {
       Alert.alert(
-        "Rasm tanlanmagan",
-        "Avval rasm tanlang yoki suratga oling."
+        t("visionUi.noImage", "No image selected"),
+        t("visionUi.selectFirst", "Choose an image or take a photo first.")
       );
 
       return;
@@ -199,11 +201,11 @@ export default function AIVisionScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.title}>
-          Creova Vision
+          {t("vision.title", "CREOVA Vision")}
         </Text>
 
         <Text style={styles.subtitle}>
-          Rasmni yuklang va AI yordamida tahlil qiling.
+          {t("visionUi.subtitle", "Upload an image and analyze it with AI.")}
         </Text>
 
         <View style={styles.actions}>
@@ -213,7 +215,7 @@ export default function AIVisionScreen() {
             disabled={loading}
           >
             <Text style={styles.buttonText}>
-              Galereyadan tanlash
+              {t("visionUi.gallery", "Choose from gallery")}
             </Text>
           </Pressable>
 
@@ -223,7 +225,7 @@ export default function AIVisionScreen() {
             disabled={loading}
           >
             <Text style={styles.buttonText}>
-              Kamera
+              {t("visionUi.camera", "Camera")}
             </Text>
           </Pressable>
         </View>
@@ -241,14 +243,14 @@ export default function AIVisionScreen() {
               style={styles.removeButton}
             >
               <Text style={styles.removeText}>
-                Rasmni olib tashlash
+                {t("visionUi.remove", "Remove image")}
               </Text>
             </Pressable>
           </View>
         ) : (
           <View style={styles.emptyPreview}>
             <Text style={styles.emptyText}>
-              Rasm tanlanmagan
+              {t("visionUi.noImage", "No image selected")}
             </Text>
           </View>
         )}
@@ -256,7 +258,7 @@ export default function AIVisionScreen() {
         <TextInput
           value={prompt}
           onChangeText={setPrompt}
-          placeholder="Rasm haqida nima bilmoqchisiz?"
+          placeholder={t("vision.prompt_placeholder", "What would you like to know about this image?")}
           multiline
           style={styles.input}
           editable={!loading}
@@ -275,7 +277,7 @@ export default function AIVisionScreen() {
             <ActivityIndicator />
           ) : (
             <Text style={styles.analyzeText}>
-              Rasmni tahlil qilish
+              {t("common.analyze", "Analyze image")}
             </Text>
           )}
         </Pressable>
@@ -291,7 +293,7 @@ export default function AIVisionScreen() {
         {messages.length > 0 ? (
           <View style={styles.results}>
             <Text style={styles.resultTitle}>
-              Natija
+              {t("vision.results_label", "Results")}
             </Text>
 
             {messages.map((message) => (
@@ -306,7 +308,7 @@ export default function AIVisionScreen() {
               >
                 <Text style={styles.messageRole}>
                   {message.role === "user"
-                    ? "Siz"
+                    ? t("chat.you", "You")
                     : "Creova AI"}
                 </Text>
 
