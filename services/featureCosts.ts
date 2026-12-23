@@ -27,7 +27,7 @@ export function hasEnoughCoins(
   type: GenerationType
 ): boolean {
   // Image pricing and daily allowance are enforced atomically by the server:
-  // Free users get 5 images/day at zero coins; paid plans retain the 5-coin price.
+  // Every plan gets its first 5 images each day at zero coins; the server charges 5 coins per image after that.
   if (type === "image") return Number.isFinite(balance) && balance >= 0;
 
   return (
