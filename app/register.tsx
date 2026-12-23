@@ -17,6 +17,7 @@ import { router } from "expo-router";
 import { register, resendSignupConfirmation } from "../services/auth";
 import { LANGUAGES, setLanguage, type SupportedLanguageCode } from "../i18n";
 import { validateEmail, validatePassword, validatePasswordMatch } from "../utils/validators";
+import { useTranslation } from "react-i18next";
 
 type FieldErrors = {
   name?: string;
@@ -32,6 +33,7 @@ type SignUpResult = {
 };
 
 export default function RegisterScreen() {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguageCode | null>(null);
@@ -132,16 +134,16 @@ export default function RegisterScreen() {
         <View style={styles.confirmation}>
           <View style={styles.mailIcon}><Text style={styles.mailIconText}>✉</Text></View>
           <Text style={styles.brand}>CREOVA</Text>
-          <Text style={styles.title}>Emailingizni tasdiqlang</Text>
+          <Text style={styles.title}>{t("registerUi.confirmEmail", "Confirm your email")}</Text>
           <Text style={styles.subtitle}>
-            Hisobingizni faollashtirish uchun tasdiqlash havolasini emailingizga yubordik.
+            {t("registerUi.confirmEmailText", "We sent a confirmation link to your email to activate your account.")}
           </Text>
           <View style={styles.emailPill}><Text style={styles.emailPillText}>{registeredEmail}</Text></View>
           <Text style={styles.helper}>
-            Xat kelmasa, Spam papkasini ham tekshiring. Tasdiqlagach, CREOVA’ga qaytib kiring.
+            {t("registerUi.spamHint", "If you do not see the email, check your Spam folder. After confirming, return to CREOVA and sign in.")}
           </Text>
           <Pressable style={styles.primaryButton} onPress={() => router.replace("/login")}>
-            <Text style={styles.primaryButtonText}>Kirish sahifasiga o‘tish</Text>
+            <Text style={styles.primaryButtonText}>{t("registerUi.goToLogin", "Go to sign in")}</Text>
           </Pressable>
         </View>
       </View>
@@ -164,13 +166,13 @@ export default function RegisterScreen() {
         <View style={styles.content}>
           <View style={styles.brandMark}><Text style={styles.brandMarkText}>C</Text></View>
           <Text style={styles.brand}>CREOVA</Text>
-          <Text style={styles.title}>Yangi hisob yarating</Text>
-          <Text style={styles.subtitle}>AI imkoniyatlaridan foydalanishni boshlang</Text>
+          <Text style={styles.title}>{t("registerUi.title", "Create a new account")}</Text>
+          <Text style={styles.subtitle}>{t("registerUi.subtitle", "Start using AI features")}</Text>
 
-          <Text style={styles.label}>Ism</Text>
+          <Text style={styles.label}>{t("registerUi.name", "Name")}</Text>
           <TextInput
             style={[styles.input, fieldError("name") && styles.inputError]}
-            placeholder="Ismingiz"
+            placeholder={t("registerUi.namePlaceholder", "Your name")}
             placeholderTextColor="#8290A8"
             value={name}
             onChangeText={(v) => { setName(v); setErrors((p) => ({ ...p, name: undefined, form: undefined })); }}
@@ -185,7 +187,7 @@ export default function RegisterScreen() {
           />
           {fieldError("name") ? <Text style={styles.fieldError}>{fieldError("name")}</Text> : null}
 
-          <Text style={styles.label}>Ilova tili * (majburiy)</Text>
+          <Text style={styles.label}>{t("registerUi.languageRequired", "App language * (required)")}</Text>
           <Pressable
             style={[styles.input, styles.languagePicker, errors.form && !selectedLanguage && styles.inputError]}
             onPress={() => setLanguageModalVisible(true)}
@@ -196,7 +198,7 @@ export default function RegisterScreen() {
             <Text style={selectedLanguage ? styles.languageSelected : styles.languagePlaceholder}>
               {selectedLanguage
                 ? LANGUAGES.find((item) => item.code === selectedLanguage)?.nativeName
-                : "48 tildan birini tanlang"}
+                : t("registerUi.selectLanguage", "Choose one of 48 languages")}
             </Text>
             <Text style={styles.languageChevron}>⌄</Text>
           </Pressable>
@@ -204,12 +206,12 @@ export default function RegisterScreen() {
 
           <Modal visible={languageModalVisible} animationType="slide" onRequestClose={() => setLanguageModalVisible(false)}>
             <View style={styles.languageModal}>
-              <Text style={styles.languageModalTitle}>Ilova tilini tanlang</Text>
+              <Text style={styles.languageModalTitle}>{t("languageUi.title", "Choose app language")}</Text>
               <TextInput
                 style={styles.input}
                 value={languageSearch}
                 onChangeText={setLanguageSearch}
-                placeholder="Tilni qidirish..."
+                placeholder={t("languageUi.search", "Search languages...")}
                 placeholderTextColor="#8290A8"
               />
               <FlatList
@@ -229,7 +231,7 @@ export default function RegisterScreen() {
                 )}
               />
               <Pressable style={styles.languageClose} onPress={() => setLanguageModalVisible(false)}>
-                <Text style={styles.primaryButtonText}>Yopish</Text>
+                <Text style={styles.primaryButtonText}>{t("common.cancel", "Close")}</Text>
               </Pressable>
             </View>
           </Modal>
@@ -255,12 +257,12 @@ export default function RegisterScreen() {
           />
           {fieldError("email") ? <Text style={styles.fieldError}>{fieldError("email")}</Text> : null}
 
-          <Text style={styles.label}>Parol</Text>
+          <Text style={styles.label}>{t("authUi.password", "Password")}</Text>
           <View style={[styles.passwordWrap, fieldError("password") && styles.inputError]}>
             <TextInput
               ref={passwordRef}
               style={styles.passwordInput}
-              placeholder="Kamida 8 ta belgi"
+              placeholder={t("registerUi.passwordPlaceholder", "At least 8 characters")}
               placeholderTextColor="#8290A8"
               value={password}
               onChangeText={(v) => { setPassword(v); setErrors((p) => ({ ...p, password: undefined, confirmPassword: undefined, form: undefined })); }}
@@ -285,12 +287,12 @@ export default function RegisterScreen() {
           </View>
           {fieldError("password") ? <Text style={styles.fieldError}>{fieldError("password")}</Text> : null}
 
-          <Text style={styles.label}>Parolni tasdiqlang</Text>
+          <Text style={styles.label}>{t("registerUi.confirmPassword", "Confirm password")}</Text>
           <View style={[styles.passwordWrap, fieldError("confirmPassword") && styles.inputError]}>
             <TextInput
               ref={confirmRef}
               style={styles.passwordInput}
-              placeholder="Parolni qayta kiriting"
+              placeholder={t("registerUi.confirmPasswordPlaceholder", "Enter password again")}
               placeholderTextColor="#8290A8"
               value={confirmPassword}
               onChangeText={(v) => { setConfirmPassword(v); setErrors((p) => ({ ...p, confirmPassword: undefined, form: undefined })); }}
