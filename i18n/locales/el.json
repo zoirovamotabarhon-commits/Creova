@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Θέλετε να διαγράψετε οριστικά τον λογαριασμό σας;",
+    "deleteConfirmMessage": "Αυτή η ενέργεια δεν μπορεί να αναιρεθεί. Ο λογαριασμός σας και τα σχετικά δεδομένα θα διαγραφούν.",
+    "deleteConfirmAction": "Διαγραφή λογαριασμού",
+    "logout": "Αποσύνδεση",
+    "notifications": "Ειδοποιήσεις"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

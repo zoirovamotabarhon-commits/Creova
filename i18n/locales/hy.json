@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Ցանկանո՞ւմ եք ընդմիշտ ջնջել ձեր հաշիվը։",
+    "deleteConfirmMessage": "Այս գործողությունը հնարավոր չէ հետարկել։ Ձեր հաշիվը և դրա հետ կապված տվյալները կջնջվեն։",
+    "deleteConfirmAction": "Ջնջել հաշիվը",
+    "logout": "Դուրս գալ",
+    "notifications": "Ծանուցումներ"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

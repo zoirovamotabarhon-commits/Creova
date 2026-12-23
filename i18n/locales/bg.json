@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Искате ли да изтриете профила си окончателно?",
+    "deleteConfirmMessage": "Това действие не може да бъде отменено. Профилът ви и свързаните данни ще бъдат изтрити.",
+    "deleteConfirmAction": "Изтриване на профила",
+    "logout": "Изход",
+    "notifications": "Известия"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

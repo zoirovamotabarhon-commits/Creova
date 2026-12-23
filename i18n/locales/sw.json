@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Je, ungependa kufuta akaunti yako kabisa?",
+    "deleteConfirmMessage": "Kitendo hiki hakiwezi kutenduliwa. Akaunti yako na data inayohusiana nayo itafutwa.",
+    "deleteConfirmAction": "Futa akaunti",
+    "logout": "Ondoka",
+    "notifications": "Arifa"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

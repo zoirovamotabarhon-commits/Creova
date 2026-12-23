@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Каттоо эсебиңизди биротоло жок кылгыңыз келеби?",
+    "deleteConfirmMessage": "Бул аракетти артка кайтаруу мүмкүн эмес. Каттоо эсебиңиз жана ага байланышкан дайындар өчүрүлөт.",
+    "deleteConfirmAction": "Каттоо эсебин жок кылуу",
+    "logout": "Чыгуу",
+    "notifications": "Билдирмелер"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

@@ -189,12 +189,12 @@ export default function SettingsScreen() {
 
   const handleDeleteAccount = () => {
     Alert.alert(
-      "Hisobni butunlay o‘chirish",
-      "Hisobingiz, generatsiya tarixi, coin yozuvlari va saqlangan media fayllaringiz o‘chiriladi. Bu amalni ortga qaytarib bo‘lmaydi.",
+      t("settingsUi.deleteConfirmTitle", "Delete your account permanently?"),
+      t("settingsUi.deleteConfirmMessage", "Your account, generation history, coin records and saved media will be deleted. This action cannot be undone."),
       [
-        { text: "Bekor qilish", style: "cancel" },
+        { text: t("common.cancel", "Cancel"), style: "cancel" },
         {
-          text: "Hisobni o‘chirish",
+          text: t("settingsUi.deleteConfirmAction", "Delete account"),
           style: "destructive",
           onPress: () => { void confirmDeleteAccount(); },
         },
@@ -395,7 +395,7 @@ export default function SettingsScreen() {
                 },
               ]}
             >
-              Notifications
+              {t("settingsUi.notifications", "Notifications")}
             </Text>
 
             <Text
@@ -528,7 +528,7 @@ export default function SettingsScreen() {
               },
             ]}
           >
-            Chiqish
+            {t("settingsUi.logout", "Log out")}
           </Text>
         )}
       </Pressable>

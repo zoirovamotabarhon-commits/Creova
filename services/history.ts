@@ -212,12 +212,13 @@ export async function getGenerationHistory(
             item !== null
         );
 
-    // On app reopen/refresh, reconcile abandoned non-chat jobs. The server
-    // marks only genuinely stale jobs as failed and refunds their original
-    // charge idempotently; completed jobs are never refunded.
+    // On app reopen/refresh, reconcile abandoned generations of every type.
+    // This reads only generation_history; Chat message tables and message contents
+    // are never accessed or modified. The server marks only stale jobs as failed
+    // and refunds the original charge idempotently; completed jobs are never refunded.
     const now = Date.now();
     const staleItems = normalized.filter((item) => {
-      if (item.type === "chat" || (item.status !== "queued" && item.status !== "processing")) {
+      if (item.status !== "queued" && item.status !== "processing") {
         return false;
       }
       const staleAfterMs = item.type === "video" ? 90 * 60 * 1000 : 10 * 60 * 1000;

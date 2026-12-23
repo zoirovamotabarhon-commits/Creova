@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Hesabınızı həmişəlik silmək istəyirsiniz?",
+    "deleteConfirmMessage": "Bu əməliyyatı geri qaytarmaq mümkün deyil. Hesabınız və əlaqəli məlumatlar silinəcək.",
+    "deleteConfirmAction": "Hesabı sil",
+    "logout": "Çıxış",
+    "notifications": "Bildirişlər"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

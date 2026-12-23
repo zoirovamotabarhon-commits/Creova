@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "确定要永久删除您的账户吗？",
+    "deleteConfirmMessage": "此操作无法撤销。您的账户及相关数据将被删除。",
+    "deleteConfirmAction": "删除账户",
+    "logout": "退出登录",
+    "notifications": "通知"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",
