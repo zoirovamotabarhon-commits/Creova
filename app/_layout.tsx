@@ -30,6 +30,8 @@ import { supabase } from "../services/supabase";
 
 import {
   initializeI18n,
+  isSupportedLanguage,
+  setLanguage,
 } from "../i18n";
 
 function AppNavigator() {
@@ -55,23 +57,38 @@ function AppNavigator() {
   useEffect(() => {
     let mounted = true;
 
-    void initializeI18n()
-      .catch((error) => {
-        console.error(
-          "CREOVA i18n initialization failed:",
-          error,
-        );
-      })
-      .finally(() => {
-        if (mounted) {
-          setI18nReady(true);
+    // Wait for Supabase auth hydration before choosing the app language.
+    // The signed-in profile is authoritative across devices/reinstalls;
+    // AsyncStorage remains the local fallback for signed-out screens.
+    if (loading) return;
+
+    void (async () => {
+      try {
+        await initializeI18n();
+
+        const preferredLanguage =
+          user?.user_metadata?.preferred_language;
+
+        if (
+          typeof preferredLanguage === "string" &&
+          isSupportedLanguage(preferredLanguage)
+        ) {
+          const applied = await setLanguage(preferredLanguage);
+          if (!applied) {
+            console.warn("CREOVA: profile language could not be applied.");
+          }
         }
-      });
+      } catch (error) {
+        console.error("CREOVA i18n initialization failed:", error);
+      } finally {
+        if (mounted) setI18nReady(true);
+      }
+    })();
 
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [loading, user?.id, user?.user_metadata?.preferred_language]);
 
   useEffect(() => {
     const handleAuthUrl = async (url: string | null) => {
