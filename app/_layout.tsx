@@ -65,16 +65,23 @@ function AppNavigator() {
         // Read the latest account metadata instead of relying only on a
         // possibly stale cached session. The selected account language must
         // win over the device locale and any old local AsyncStorage value.
-        const { data: { user: freshUser }, error: userError } =
-          await supabase.auth.getUser();
-
-        if (userError) {
-          console.warn("CREOVA: could not refresh profile language:", userError.message);
-        }
-
-        const preferredLanguage =
-          freshUser?.user_metadata?.preferred_language ??
+        let preferredLanguage =
           user?.user_metadata?.preferred_language;
+
+        try {
+          const { data: { user: freshUser }, error: userError } =
+            await supabase.auth.getUser();
+          if (userError) {
+            console.warn("CREOVA: could not refresh profile language:", userError.message);
+          } else {
+            preferredLanguage =
+              freshUser?.user_metadata?.preferred_language ??
+              preferredLanguage;
+          }
+        } catch (error) {
+          // Keep startup working offline with the cached session preference.
+          console.warn("CREOVA: profile refresh unavailable; using cached language.", error);
+        }
 
         await initializeI18n(
           typeof preferredLanguage === "string"
