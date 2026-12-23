@@ -97,7 +97,7 @@ export default function ContentStudioScreen() {
       .limit(50);
 
     if (error) {
-      Alert.alert("CREOVA", "Kontent loyihalarini yuklab bo‘lmadi: " + error.message);
+      Alert.alert("CREOVA", t("contentUi.loadFailed", "Could not load content projects: ") + error.message);
       setLoading(false);
       return;
     }
@@ -144,13 +144,13 @@ export default function ContentStudioScreen() {
     const { data, error } = await supabase.functions.invoke("youtube-oauth-start", { body: {} });
     setYoutubeLoading(false);
     if (error || !data?.success || !data.authorizationUrl) {
-      Alert.alert("YouTube", error?.message ?? data?.error ?? "Ulanishni boshlash imkoni bo‘lmadi.");
+      Alert.alert("YouTube", error?.message ?? data?.error ?? t("contentUi.connectFailed", "Could not start the connection."));
       return;
     }
     try {
       await Linking.openURL(data.authorizationUrl);
     } catch {
-      Alert.alert("YouTube", "Google avtorizatsiya sahifasini ochib bo‘lmadi.");
+      Alert.alert("YouTube", t("contentUi.oauthOpenFailed", "Could not open the Google authorization page."));
     }
   }
 
@@ -160,7 +160,7 @@ export default function ContentStudioScreen() {
       { text: "Ulanishni uzish", style: "destructive", onPress: async () => {
         const { data, error } = await supabase.functions.invoke("youtube-disconnect", { body: {} });
         if (error || !data?.success) {
-          Alert.alert("YouTube", error?.message ?? data?.error ?? "Ulanishni uzib bo‘lmadi.");
+          Alert.alert("YouTube", error?.message ?? data?.error ?? t("contentUi.disconnectFailed", "Could not disconnect."));
           return;
         }
         setYoutubeConnected(false);
@@ -174,17 +174,17 @@ export default function ContentStudioScreen() {
     const { data, error } = await supabase.functions.invoke("content-research", { body: {} });
     setResearching(false);
     if (error || !data?.success) {
-      Alert.alert("Mavzu qidirish", error?.message ?? data?.error ?? "Manbalarni yuklab bo‘lmadi.");
+      Alert.alert(t("contentUi.topicSearch", "Topic search"), error?.message ?? data?.error ?? t("contentUi.sourcesFailed", "Could not load sources."));
       return;
     }
     setResearchArticles(data.articles ?? []);
-    if (!data.articles?.length) Alert.alert("Natija yo‘q", "RSS manbalaridan hozircha maqola olinmadi.");
+    if (!data.articles?.length) Alert.alert(t("contentUi.noResultsTitle", "No results"), t("contentUi.noArticles", "No articles were returned by RSS sources yet."));
   }
 
   async function createIdea() {
     const cleanTopic = topic.trim();
     if (selectedId || cleanTopic.length < 3) {
-      Alert.alert("Mavzu kiriting", "Yangi g‘oya yaratish uchun kamida 3 ta belgi kiriting. Avval yangi g‘oya tugmasini bosing.");
+      Alert.alert(t("contentUi.enterTopic", "Enter a topic"), t("contentUi.topicMinLength", "Enter at least 3 characters for a new idea. First select New idea."));
       return;
     }
     setSaving(true);
@@ -195,7 +195,7 @@ export default function ContentStudioScreen() {
       .single();
     setSaving(false);
     if (error) {
-      Alert.alert("CREOVA", "G‘oyani saqlab bo‘lmadi: " + error.message);
+      Alert.alert("CREOVA", t("contentUi.saveIdeaFailed", "Could not save the idea: ") + error.message);
       return;
     }
     const item = data as ContentItem;
@@ -216,11 +216,11 @@ export default function ContentStudioScreen() {
 
   async function saveDraft() {
     if (!selectedId) {
-      Alert.alert("CREOVA", "Avval g‘oyani saqlang.");
+      Alert.alert("CREOVA", t("contentUi.saveFirst", "Save the idea first."));
       return;
     }
     if (topic.trim().length < 3) {
-      Alert.alert("CREOVA", "Mavzu kamida 3 ta belgidan iborat bo‘lsin.");
+      Alert.alert("CREOVA", t("contentUi.topicTooShort", "The topic must contain at least 3 characters."));
       return;
     }
     setSaving(true);
@@ -274,12 +274,12 @@ export default function ContentStudioScreen() {
       tags: Array.isArray(data.tags) ? data.tags : [],
       status: "script_ready",
     } : item));
-    Alert.alert("Tayyor", "AI ssenariy loyihaga saqlandi. Faktlarni manbalar bilan tekshiring.");
+    Alert.alert(t("contentUi.ready", "Ready"), "AI ssenariy loyihaga saqlandi. Faktlarni manbalar bilan tekshiring.");
   }
 
   async function markForReview() {
     if (!selectedId || !script.trim() || !title.trim()) {
-      Alert.alert("Ma’lumot yetarli emas", "Tasdiqqa yuborishdan oldin ssenariy va sarlavhani kiriting.");
+      Alert.alert(t("contentUi.incompleteTitle", "Missing information"), t("contentUi.incompleteReview", "Enter a script and title before submitting for review."));
       return;
     }
     setSaving(true);
@@ -300,13 +300,13 @@ export default function ContentStudioScreen() {
       .eq("id", selectedId);
     setSaving(false);
     if (error) {
-      Alert.alert("CREOVA", "Holatni yangilab bo‘lmadi: " + error.message);
+      Alert.alert("CREOVA", t("contentUi.statusUpdateFailed", "Could not update status: ") + error.message);
       return;
     }
     setItems((current) => current.map((item) => item.id === selectedId ? {
       ...item, topic: topic.trim(), script, title, description, tags, source_urls: sourceUrls, status: "awaiting_review",
     } : item));
-    Alert.alert("Tayyor", "Loyiha ko‘rib chiqish bosqichiga o‘tdi. YouTube'ga hech narsa yuklanmadi.");
+    Alert.alert("Tayyor", t("contentUi.reviewSubmitted", "The project was submitted for review. Nothing was uploaded to YouTube."));
   }
 
   async function requestYoutubeUpload() {
@@ -315,7 +315,7 @@ export default function ContentStudioScreen() {
       return;
     }
     if (!["awaiting_review", "ready_to_publish"].includes(selected.status)) {
-      Alert.alert("YouTube", "Avval loyihani ko‘rib chiqish bosqichiga yuboring.");
+      Alert.alert("YouTube", t("contentUi.reviewFirst", "Submit the project for review first."));
       return;
     }
     Alert.alert(
@@ -345,7 +345,7 @@ export default function ContentStudioScreen() {
 
   async function deleteIdea() {
     if (!selectedId) return;
-    Alert.alert("G‘oyani o‘chirish", "Ushbu kontent loyihasini o‘chirasizmi?", [
+    Alert.alert(t("contentUi.deleteIdeaTitle", "Delete idea"), t("contentUi.deleteIdeaConfirm", "Do you want to delete this content project?"), [
       { text: "Bekor qilish", style: "cancel" },
       {
         text: "O‘chirish",
@@ -354,7 +354,7 @@ export default function ContentStudioScreen() {
           const id = selectedId;
           const { error } = await supabase.from("content_items").delete().eq("id", id);
           if (error) {
-            Alert.alert("CREOVA", "O‘chirib bo‘lmadi: " + error.message);
+            Alert.alert("CREOVA", t("contentUi.deleteFailed", "Could not delete: ") + error.message);
             return;
           }
           setItems((current) => current.filter((item) => item.id !== id));
@@ -412,7 +412,7 @@ export default function ContentStudioScreen() {
               <Text style={styles.researchAction}>{t("contentUi.createProject", "Create a project from this topic →")}</Text>
             </Pressable>
           ))}
-          <Text style={styles.footer}>Bu dastlabki RSS signallari, tasdiqlangan faktlar emas. Muhim ma’lumotlarni ssenariyga kiritishdan oldin kamida ikki mustaqil manbadan tekshiring.</Text>
+          <Text style={styles.footer}>{t("contentUi.rssDisclaimer", "These are initial RSS signals, not verified facts. Check important information against at least two independent sources before using it in a script.")}</Text>
         </View>
       ) : null}
 
@@ -433,7 +433,7 @@ export default function ContentStudioScreen() {
         <TextInput value={topic} onChangeText={setTopic} placeholder={t("contentUi.topicPlaceholder", "For example: Artificial intelligence news around the world")} placeholderTextColor="#64748B" style={styles.input} />
         {!selectedId ? (
           <Pressable style={styles.primaryButton} onPress={createIdea} disabled={saving}>
-            <Text style={styles.primaryButtonText}>{saving ? "Saqlanmoqda..." : "G‘oyani yaratish"}</Text>
+            <Text style={styles.primaryButtonText}>{saving ? t("common.loading", "Saving...") : t("contentUi.createIdea", "Create idea")}</Text>
           </Pressable>
         ) : (
           <>
@@ -448,7 +448,7 @@ export default function ContentStudioScreen() {
             <Text style={styles.label}>{t("contentUi.sources", "Source URLs (one per line)")}</Text>
             <TextInput value={sourcesText} onChangeText={setSourcesText} placeholder="https://..." placeholderTextColor="#64748B" style={[styles.input, styles.multilineSmall]} multiline textAlignVertical="top" autoCapitalize="none" />
             <Pressable style={styles.primaryButton} onPress={saveDraft} disabled={saving}>
-              <Text style={styles.primaryButtonText}>{saving ? "Saqlanmoqda..." : "O‘zgarishlarni saqlash"}</Text>
+              <Text style={styles.primaryButtonText}>{saving ? t("common.loading", "Saving...") : t("contentUi.saveChanges", "Save changes")}</Text>
             </Pressable>
             <Pressable style={styles.aiButton} onPress={generateAiDraft} disabled={aiDrafting || saving}>
               <Text style={styles.aiButtonText}>{aiDrafting ? "AI tayyorlamoqda..." : "GPT / Claude yordamida ssenariy"}</Text>
@@ -465,7 +465,7 @@ export default function ContentStudioScreen() {
                     <Text style={styles.videoChoiceMeta}>{selectedGenerationId === video.id ? "Tanlandi" : "Tanlash"}</Text>
                   </Pressable>
                 ))}
-                {completedVideos.length === 0 ? <Text style={styles.empty}>Hozircha yuklash mumkin bo‘lgan tayyor video topilmadi.</Text> : null}
+                {completedVideos.length === 0 ? <Text style={styles.empty}>{t("contentUi.noReadyVideos", "No completed videos are available to upload yet.")}</Text> : null}
                 <Text style={styles.youtubeHint}>Maxfiylik: PRIVATE. Ommaga chiqarish alohida sozlama va tasdiq bilan amalga oshiriladi.</Text>
                 <Pressable style={styles.primaryButton} onPress={requestYoutubeUpload} disabled={saving || !selectedGenerationId}>
                   <Text style={styles.primaryButtonText}>{saving ? "Yuklanmoqda..." : "Tasdiqlab YouTube'ga yuklash"}</Text>
@@ -476,7 +476,7 @@ export default function ContentStudioScreen() {
           </>
         )}
       </View>
-      <Text style={styles.footer}>Keyingi bosqichlar: bepul manba yig‘ish, takroriy mavzularni aniqlash, AI provayder adapteri va YouTube OAuth. Har biri alohida sinovdan o‘tkaziladi.</Text>
+      <Text style={styles.footer}>{t("contentUi.nextSteps", "Next steps: free source collection, duplicate-topic detection, an AI provider adapter, and YouTube OAuth. Each will be tested separately.")}</Text>
     </ScrollView>
   );
 }
