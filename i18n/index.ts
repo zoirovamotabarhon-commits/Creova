@@ -223,52 +223,53 @@ async function getInitialLanguage():
   return getDeviceLanguage();
 }
 
-export async function initializeI18n():
-  Promise<void> {
+export async function initializeI18n(
+  preferredLanguage?: string | null,
+): Promise<void> {
+  // The signed-in account preference has priority over local/device settings.
+  // This prevents an old Uzbek AsyncStorage value from overriding a user's
+  // newly selected Russian, English, or other language after sign-in.
+  const accountLanguage =
+    typeof preferredLanguage === "string" &&
+    isSupportedLanguage(preferredLanguage) &&
+    LOADED_LANGUAGE_CODES.includes(preferredLanguage)
+      ? preferredLanguage
+      : null;
+
   if (i18n.isInitialized) {
+    if (accountLanguage && i18n.language !== accountLanguage) {
+      // eslint-disable-next-line import/no-named-as-default-member
+      await i18n.changeLanguage(accountLanguage);
+      await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, accountLanguage);
+      applyRtlLayout(accountLanguage);
+    }
     return;
   }
 
-  // i18next exposes these APIs on its default instance.
+  const initialLanguage =
+    accountLanguage ?? await getInitialLanguage();
+
+  // Initialize i18next directly in the selected language; do not briefly
+  // initialize in English/Uzbek and switch only after the first screen renders.
   // eslint-disable-next-line import/no-named-as-default-member
   await i18n
     .use(initReactI18next)
     .init({
       resources,
-
-      lng:
-        DEFAULT_LANGUAGE,
-
-      fallbackLng:
-        FALLBACK_LANGUAGE,
-
-      compatibilityJSON:
-        I18N_COMPATIBILITY,
-
-      interpolation: {
-        escapeValue: false,
-      },
-
+      lng: initialLanguage,
+      fallbackLng: FALLBACK_LANGUAGE,
+      compatibilityJSON: I18N_COMPATIBILITY,
+      interpolation: { escapeValue: false },
       returnNull: false,
-
       returnEmptyString: false,
-
-      react: {
-        useSuspense: false,
-      },
+      react: { useSuspense: false },
     });
 
-  const initialLanguage =
-    await getInitialLanguage();
+  if (accountLanguage) {
+    await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, accountLanguage);
+  }
 
-  // eslint-disable-next-line import/no-named-as-default-member
-  await i18n.changeLanguage(
-    initialLanguage,
-  );
-
-  applyRtlLayout(
-    initialLanguage,
-  );
+  applyRtlLayout(initialLanguage);
 }
 
 export async function setLanguage(
