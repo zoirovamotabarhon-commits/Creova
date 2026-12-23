@@ -278,7 +278,7 @@ export default function RegisterScreen() {
               accessibilityLabel="Parol"
             />
             <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={10} accessibilityRole="button" accessibilityLabel={showPassword ? "Parolni yashirish" : "Parolni ko‘rsatish"}>
-              <Text style={styles.showPassword}>{showPassword ? "Yashirish" : "Ko‘rsatish"}</Text>
+              <Text style={styles.showPassword}>{showPassword ? t("registerUi.hidePassword", "Hide") : t("registerUi.showPassword", "Show")}</Text>
             </Pressable>
           </View>
           <View style={styles.passwordHints}>
@@ -336,7 +336,7 @@ export default function RegisterScreen() {
               <Text style={styles.footerLink}> Kirish</Text>
             </Pressable>
           </View>
-          <Text style={styles.secureNote}>Ma’lumotlaringiz xavfsiz saqlanadi.</Text>
+          <Text style={styles.secureNote}>{t("registerUi.secureNote", "Your information is stored securely.")}</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
