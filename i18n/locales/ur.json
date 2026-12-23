@@ -141,5 +141,64 @@
     "language": "زبان",
     "theme": "تھیم",
     "api_key": "Supabase اور AI کنفیگریشن"
+  },
+  "authUi": {
+    "emailRequired": "Enter your email address.",
+    "passwordRequired": "Enter your password.",
+    "loginFailed": "Sign-in failed",
+    "loginUnexpected": "An unexpected error occurred while signing in.",
+    "googleFailed": "Google sign-in failed",
+    "googleUnexpected": "Google sign-in failed.",
+    "loginTitle": "Sign in to your account",
+    "loginSubtitle": "Securely access your CREOVA account",
+    "googleLogin": "Continue with Google",
+    "orEmail": "or continue with email",
+    "password": "Password",
+    "login": "Sign in",
+    "noAccount": "Don't have an account? Sign up",
+    "forgotPassword": "Forgot password?"
+  },
+  "languageUi": {
+    "title": "Choose app language",
+    "subtitle": "Choose one of 48 languages to continue.",
+    "search": "Search languages...",
+    "saveFailed": "Could not save language settings."
+  },
+  "imageUi": {
+    "promptRequired": "Enter a description for the image.",
+    "failedTitle": "Image generation failed",
+    "noUrl": "The server did not return an image URL.",
+    "unexpected": "An unexpected error occurred while creating the image.",
+    "imageError": "Image error",
+    "loadFailed": "Could not load the image.",
+    "title": "🎨 AI Image",
+    "subtitle": "Create images with CREOVA AI",
+    "placeholder": "For example: futuristic city at sunset",
+    "generate": "Generate image"
+  },
+  "visionUi": {
+    "defaultPrompt": "Analyze this image in detail.",
+    "permissionTitle": "Permission required",
+    "galleryPermission": "Allow gallery access to choose an image.",
+    "cameraPermission": "Allow camera access to take a photo.",
+    "imageDataFailed": "Could not read image data.",
+    "tooLarge": "Image is too large",
+    "chooseSmaller": "Please choose a smaller image.",
+    "noImage": "No image selected",
+    "selectFirst": "Choose an image or take a photo first.",
+    "subtitle": "Upload an image and analyze it with AI.",
+    "gallery": "Choose from gallery",
+    "camera": "Camera",
+    "remove": "Remove image"
+  },
+  "coinUi": {
+    "title": "CREOVA Coins",
+    "sandbox": "Paddle Sandbox test mode: real payments are not enabled yet.",
+    "balance": "CREOVA AI balance",
+    "note": "Coins are credited after Paddle confirms the payment."
+  },
+  "generalUi": {
+    "title": "AI General Assistant",
+    "description": "A workspace for general AI assistance and architecture discussions."
   }
 }
