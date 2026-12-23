@@ -62,7 +62,7 @@ export default function ChooseLanguageScreen() {
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Pressable style={[styles.button, (!selected || saving) && styles.disabled]} onPress={save} disabled={!selected || saving}>
-        {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Davom etish</Text>}
+        {saving ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>{t("home.continueJourney", "Continue your journey")}</Text>}
       </Pressable>
     </View>
   );
