@@ -5,8 +5,10 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { login, loginWithGoogle } from "../services/auth";
+import { useTranslation } from "react-i18next";
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -15,19 +17,19 @@ export default function LoginScreen() {
   const handleLogin = async () => {
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !password) {
-      Alert.alert("CREOVA", !cleanEmail ? "Email manzilini kiriting." : "Parolni kiriting.");
+      Alert.alert("CREOVA", !cleanEmail ? t("authUi.emailRequired", "Enter your email address.") : t("authUi.passwordRequired", "Enter your password."));
       return;
     }
     setLoading(true);
     try {
       const result = await login(cleanEmail, password);
       if (!result.success) {
-        Alert.alert("Kirish amalga oshmadi", result.message);
+        Alert.alert(t("authUi.loginFailed", "Sign-in failed"), result.message);
         return;
       }
       router.replace("/dashboard");
     } catch (error) {
-      Alert.alert("Xatolik", error instanceof Error ? error.message : "Kirish vaqtida kutilmagan xatolik yuz berdi.");
+      Alert.alert(t("common.error", "Error"), error instanceof Error ? error.message : t("authUi.loginUnexpected", "An unexpected error occurred while signing in."));
     } finally {
       setLoading(false);
     }
@@ -38,9 +40,9 @@ export default function LoginScreen() {
     setGoogleLoading(true);
     try {
       const result = await loginWithGoogle();
-      if (!result.success) Alert.alert("Google orqali kirish amalga oshmadi", result.message);
+      if (!result.success) Alert.alert(t("authUi.googleFailed", "Google sign-in failed"), result.message);
     } catch (error) {
-      Alert.alert("Xatolik", error instanceof Error ? error.message : "Google orqali kirish amalga oshmadi.");
+      Alert.alert("Xatolik", error instanceof Error ? error.message : t("authUi.googleUnexpected", "Google sign-in failed."));
     } finally {
       setGoogleLoading(false);
     }
@@ -51,22 +53,22 @@ export default function LoginScreen() {
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={styles.content}>
         <Text style={styles.logo}>CREOVA</Text>
-        <Text style={styles.title}>Hisobingizga kiring</Text>
-        <Text style={styles.subtitle}>CREOVA akkauntingizga xavfsiz kirish</Text>
+        <Text style={styles.title}>{t("authUi.loginTitle", "Sign in to your account")}</Text>
+        <Text style={styles.subtitle}>{t("authUi.loginSubtitle", "Securely access your CREOVA account")}</Text>
         <Pressable style={[styles.googleButton, busy && styles.disabled]} onPress={handleGoogleLogin} disabled={busy}>
-          {googleLoading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.googleText}>Google orqali kirish</Text>}
+          {googleLoading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.googleText}>{t("authUi.googleLogin", "Continue with Google")}</Text>}
         </Pressable>
-        <View style={styles.separator}><View style={styles.line} /><Text style={styles.orText}>yoki email orqali</Text><View style={styles.line} /></View>
+        <View style={styles.separator}><View style={styles.line} /><Text style={styles.orText}>{t("authUi.orEmail", "or continue with email")}</Text><View style={styles.line} /></View>
         <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#8290A8" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" editable={!busy} />
-        <TextInput style={styles.input} placeholder="Parol" placeholderTextColor="#8290A8" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} textContentType="password" autoComplete="password" editable={!busy} />
+        <TextInput style={styles.input} placeholder={t("authUi.password", "Password")} placeholderTextColor="#8290A8" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} textContentType="password" autoComplete="password" editable={!busy} />
         <Pressable style={[styles.button, busy && styles.disabled]} onPress={handleLogin} disabled={busy}>
-          {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Kirish</Text>}
+          {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>{t("authUi.login", "Sign in")}</Text>}
         </Pressable>
         <Pressable onPress={() => router.push("/register")} disabled={busy} style={styles.linkButton}>
-          <Text style={styles.linkText}>Akkauntingiz yo‘qmi? Ro‘yxatdan o‘ting</Text>
+          <Text style={styles.linkText}>{t("authUi.noAccount", "Don't have an account? Sign up")}</Text>
         </Pressable>
         <Pressable onPress={() => router.push("/forgot-password")} disabled={busy} style={styles.linkButton}>
-          <Text style={styles.linkText}>Parolni unutdingizmi?</Text>
+          <Text style={styles.linkText}>{t("authUi.forgotPassword", "Forgot password?")}</Text>
         </Pressable>
       </View>
     </KeyboardAvoidingView>
