@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "JELAJAHI HAL YANG MUSTAHIL",
+    "galaxyKicker": "CREOVA • ANGKASA DALAM",
+    "galaxyInstruction": "KETUK GALAKSI DAN JELAJAHI ALAM SEMESTA",
+    "safeMode": "3D / MODE AMAN",
+    "live3d": "3D / LANGSUNG",
+    "coordinateLabel": "KOORD."
   }
 }
