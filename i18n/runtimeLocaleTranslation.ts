@@ -77,6 +77,7 @@ function parseResult(raw: string, source: StringMap): StringMap | null {
   for (const [key, sourceValue] of Object.entries(source)) {
     const value = candidate[key];
     if (typeof value !== "string" || !value.trim() || value.length > 600) return null;
+    if (value.trim().toLocaleLowerCase() === sourceValue.trim().toLocaleLowerCase()) return null;
     if (placeholders(value) !== placeholders(sourceValue)) return null;
     result[key] = value.trim();
   }
