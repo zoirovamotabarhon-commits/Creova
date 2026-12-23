@@ -20,36 +20,36 @@ import { useTranslation } from "react-i18next";
 import { generateVoice } from "../services/voice";
 
 const GEMINI_VOICES = [
-  { name: "Achernar", description: "Yumshoq" },
-  { name: "Achird", description: "Do‘stona" },
-  { name: "Algenib", description: "Dag‘al tembr" },
-  { name: "Algieba", description: "Mayin" },
-  { name: "Alnilam", description: "Qat’iy" },
-  { name: "Aoede", description: "Yengil" },
-  { name: "Autonoe", description: "Yorqin" },
-  { name: "Callirrhoe", description: "Sokin" },
-  { name: "Charon", description: "Ma’lumot beruvchi" },
-  { name: "Despina", description: "Mayin" },
-  { name: "Enceladus", description: "Nafasli" },
-  { name: "Erinome", description: "Tiniq" },
-  { name: "Fenrir", description: "Hayajonli" },
-  { name: "Gacrux", description: "Yetuk" },
-  { name: "Iapetus", description: "Aniq" },
-  { name: "Kore", description: "Qat’iy" },
-  { name: "Laomedeia", description: "Jo‘shqin" },
-  { name: "Leda", description: "Yosh ohang" },
-  { name: "Orus", description: "Qat’iy" },
-  { name: "Puck", description: "Ko‘tarinki" },
-  { name: "Pulcherrima", description: "Ifodali" },
-  { name: "Rasalgethi", description: "Ma’lumot beruvchi" },
-  { name: "Sadachbia", description: "Jonli" },
-  { name: "Sadaltager", description: "Bilimdon" },
-  { name: "Schedar", description: "Bir maromda" },
-  { name: "Sulafat", description: "Iliq" },
-  { name: "Umbriel", description: "Sokin" },
-  { name: "Vindemiatrix", description: "Muloyim" },
-  { name: "Zephyr", description: "Yorqin" },
-  { name: "Zubenelgenubi", description: "Oddiy" },
+  { name: "Achernar", descriptionKey: "soft" },
+  { name: "Achird", descriptionKey: "friendly" },
+  { name: "Algenib", descriptionKey: "roughTone" },
+  { name: "Algieba", descriptionKey: "gentle" },
+  { name: "Alnilam", descriptionKey: "firm" },
+  { name: "Aoede", descriptionKey: "light" },
+  { name: "Autonoe", descriptionKey: "bright" },
+  { name: "Callirrhoe", descriptionKey: "calm" },
+  { name: "Charon", descriptionKey: "informative" },
+  { name: "Despina", descriptionKey: "gentle" },
+  { name: "Enceladus", descriptionKey: "breathy" },
+  { name: "Erinome", descriptionKey: "clear" },
+  { name: "Fenrir", descriptionKey: "energetic" },
+  { name: "Gacrux", descriptionKey: "mature" },
+  { name: "Iapetus", descriptionKey: "precise" },
+  { name: "Kore", descriptionKey: "firm" },
+  { name: "Laomedeia", descriptionKey: "lively" },
+  { name: "Leda", descriptionKey: "youthful" },
+  { name: "Orus", descriptionKey: "firm" },
+  { name: "Puck", descriptionKey: "upbeat" },
+  { name: "Pulcherrima", descriptionKey: "expressive" },
+  { name: "Rasalgethi", descriptionKey: "informative" },
+  { name: "Sadachbia", descriptionKey: "vibrant" },
+  { name: "Sadaltager", descriptionKey: "knowledgeable" },
+  { name: "Schedar", descriptionKey: "steady" },
+  { name: "Sulafat", descriptionKey: "warm" },
+  { name: "Umbriel", descriptionKey: "calm" },
+  { name: "Vindemiatrix", descriptionKey: "gentle" },
+  { name: "Zephyr", descriptionKey: "bright" },
+  { name: "Zubenelgenubi", descriptionKey: "natural" },
 ] as const;
 
 export default function AIVoiceScreen() {
@@ -232,7 +232,7 @@ export default function AIVoiceScreen() {
           return (
             <Pressable key={voice.name} disabled={loading} onPress={() => setVoiceName(voice.name)} style={[styles.voiceOption, selected && styles.voiceOptionSelected]}>
               <Text style={[styles.voiceName, selected && styles.voiceNameSelected]}>{voice.name}</Text>
-              <Text style={styles.voiceDescription}>{voice.description}</Text>
+              <Text style={styles.voiceDescription}>{t(`voiceUi.descriptions.${voice.descriptionKey}`, voice.descriptionKey)}</Text>
             </Pressable>
           );
         })}
