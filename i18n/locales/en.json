@@ -188,7 +188,8 @@
     "password": "Password",
     "login": "Sign in",
     "noAccount": "Don't have an account? Sign up",
-    "forgotPassword": "Forgot password?"
+    "forgotPassword": "Forgot password?",
+    "email": "Email"
   },
   "languageUi": {
     "title": "Choose app language",
@@ -275,5 +276,39 @@
     "sources": "Source URLs (one per line)",
     "submitReview": "Submit for review",
     "deleteProject": "Delete project"
+  },
+  "profileUi": {
+    "walletTitle": "CREOVA coin wallet",
+    "walletDescription": "Manage your coin balance for CREOVA services.",
+    "buyCoins": "Buy coins",
+    "refreshBalance": "Refresh balance"
+  },
+  "settingsUi": {
+    "choose": "Choose",
+    "languageFailed": "Could not change language. Please try again."
+  },
+  "registerUi": {
+    "confirmEmail": "Confirm your email",
+    "confirmEmailText": "We sent a confirmation link to your email to activate your account.",
+    "spamHint": "If you do not see the email, check your Spam folder. After confirming, return to CREOVA and sign in.",
+    "goToLogin": "Go to sign in",
+    "title": "Create a new account",
+    "subtitle": "Start using AI features",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "languageRequired": "App language * (required)",
+    "selectLanguage": "Choose one of 48 languages",
+    "passwordPlaceholder": "At least 8 characters",
+    "confirmPassword": "Confirm password",
+    "confirmPasswordPlaceholder": "Enter password again"
+  },
+  "forgotUi": {
+    "sent": "A password reset link has been sent to your email.",
+    "unexpected": "An unexpected error occurred while resetting your password.",
+    "title": "Reset password",
+    "subtitle": "Enter your email address.",
+    "instruction": "We will send you a password reset link.",
+    "send": "Send reset link",
+    "backToLogin": "Return to sign-in"
   }
 }
