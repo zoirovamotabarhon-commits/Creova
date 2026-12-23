@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "অসম্ভবকে আবিষ্কার করুন",
+    "galaxyKicker": "CREOVA • গভীর মহাকাশ",
+    "galaxyInstruction": "গ্যালাক্সিতে ট্যাপ করে মহাবিশ্ব অন্বেষণ করুন",
+    "safeMode": "3D / নিরাপদ মোড",
+    "live3d": "3D / লাইভ",
+    "coordinateLabel": "স্থানাঙ্ক"
   }
 }
