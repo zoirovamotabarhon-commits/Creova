@@ -173,5 +173,64 @@
       "content": "Kontent studiyasi",
       "contentHint": "Kontent olamingizni boshqaring"
     }
+  },
+  "authUi": {
+    "emailRequired": "Email manzilini kiriting.",
+    "passwordRequired": "Parolni kiriting.",
+    "loginFailed": "Kirish amalga oshmadi",
+    "loginUnexpected": "Kirish vaqtida kutilmagan xatolik yuz berdi.",
+    "googleFailed": "Google orqali kirish amalga oshmadi",
+    "googleUnexpected": "Google orqali kirish amalga oshmadi.",
+    "loginTitle": "Hisobingizga kiring",
+    "loginSubtitle": "CREOVA akkauntingizga xavfsiz kirish",
+    "googleLogin": "Google orqali kirish",
+    "orEmail": "yoki email orqali",
+    "password": "Parol",
+    "login": "Kirish",
+    "noAccount": "Akkauntingiz yo‘qmi? Ro‘yxatdan o‘ting",
+    "forgotPassword": "Parolni unutdingizmi?"
+  },
+  "languageUi": {
+    "title": "Ilova tilini tanlang",
+    "subtitle": "Davom etish uchun 48 tildan birini tanlang.",
+    "search": "Tilni qidirish...",
+    "saveFailed": "Til sozlamalarini saqlab bo‘lmadi."
+  },
+  "imageUi": {
+    "promptRequired": "Rasm tavsifini kiriting.",
+    "failedTitle": "Rasm yaratilmadi",
+    "noUrl": "Server rasm havolasini qaytarmadi.",
+    "unexpected": "Rasm yaratishda kutilmagan xatolik yuz berdi.",
+    "imageError": "Rasm xatosi",
+    "loadFailed": "Rasmni yuklab bo‘lmadi.",
+    "title": "🎨 AI Rasm",
+    "subtitle": "CREOVA AI orqali rasm yarating",
+    "placeholder": "Masalan: quyosh botayotgan futuristik shahar",
+    "generate": "Rasm yaratish"
+  },
+  "visionUi": {
+    "defaultPrompt": "Bu rasmni batafsil tahlil qil.",
+    "permissionTitle": "Ruxsat kerak",
+    "galleryPermission": "Rasm tanlash uchun galereyaga ruxsat bering.",
+    "cameraPermission": "Suratga olish uchun kameraga ruxsat bering.",
+    "imageDataFailed": "Rasm ma'lumotini o‘qib bo‘lmadi.",
+    "tooLarge": "Rasm juda katta",
+    "chooseSmaller": "Iltimos, kichikroq rasm tanlang.",
+    "noImage": "Rasm tanlanmagan",
+    "selectFirst": "Avval rasm tanlang yoki suratga oling.",
+    "subtitle": "Rasmni yuklang va AI yordamida tahlil qiling.",
+    "gallery": "Galereyadan tanlash",
+    "camera": "Kamera",
+    "remove": "Rasmni olib tashlash"
+  },
+  "coinUi": {
+    "title": "CREOVA Coin’lari",
+    "sandbox": "Paddle Sandbox sinov rejimi: haqiqiy to‘lovlar hozircha yoqilmagan.",
+    "balance": "CREOVA AI balansi",
+    "note": "Coin’lar Paddle to‘lovni tasdiqlagach hisobga qo‘shiladi."
+  },
+  "generalUi": {
+    "title": "Umumiy AI yordamchi",
+    "description": "Umumiy AI yordamchi va arxitektura bo‘yicha muloqot ish maydoni."
   }
 }
