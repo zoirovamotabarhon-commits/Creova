@@ -11,7 +11,7 @@
 </head>
 <body>
   <h1>CREOVA AI — Maxfiylik siyosati</h1>
-  <p><strong>Oxirgi yangilanish:</strong> 18-dekabr 2026</p>
+  <p><strong>Oxirgi yangilanish:</strong> 23-dekabr 2026</p>
   <p>Ushbu siyosat CREOVA AI mobil ilovasi va unga bog‘liq xizmatlarda ma’lumotlar qanday qayta ishlanishini tushuntiradi.</p>
 
   <h2>1. Mas’ul tomon va aloqa</h2>
@@ -19,7 +19,7 @@
 
   <h2>2. Qayta ishlanadigan ma’lumotlar</h2>
   <ul>
-    <li><strong>Hisob ma’lumotlari:</strong> ro‘yxatdan o‘tish va kirish uchun email, ichki foydalanuvchi identifikatori hamda foydalanuvchi ixtiyoriy kiritgan ism/profil ma’lumotlari.</li>
+    <li><strong>Hisob ma’lumotlari:</strong> ro‘yxatdan o‘tish va kirish uchun email, ichki foydalanuvchi identifikatori hamda foydalanuvchi ixtiyoriy kiritgan ism/profil ma’lumotlari. YouTube kanalini ulaganda kanal identifikatori, nomi, ruxsat doirasi va shifrlangan OAuth refresh-token ham saqlanishi mumkin.</li>
     <li><strong>Foydalanuvchi kontenti:</strong> AI funksiyalariga yuborilgan matnli promptlar, rasmlar, audio, video va ilovada biriktirilgan fayllar; shuningdek, yaratilgan matn, rasm, audio va video natijalari.</li>
     <li><strong>Ilova faoliyati:</strong> generatsiya turi, holati, vaqt belgilari, coin balansiga oid yozuvlar, sarf va qaytarish operatsiyalari.</li>
     <li><strong>Xarid tarixi:</strong> coin paketi, tranzaksiya va Paddle event identifikatorlari, xarid holati va sanasi. CREOVA server kodi to‘liq bank karta raqami yoki CVC kodini saqlamaydi; checkout to‘lov provayderi tomonidan amalga oshiriladi.</li>
@@ -42,10 +42,13 @@
     <li><strong>Supabase:</strong> hisob autentifikatsiyasi, ma’lumotlar bazasi va fayllarni saqlash;</li>
     <li><strong>Google Gemini API:</strong> foydalanuvchi yuborgan prompt va media asosida AI natijalari, ovoz transkripsiyasi yoki boshqa yoqilgan AI vazifalari;</li>
     <li><strong>Google Cloud Translation:</strong> subtitr matnini tarjima qilish funksiyasi yoqilganida subtitr matnlari;</li>
+    <li><strong>OpenAI va Anthropic:</strong> Content Studio AI Draft funksiyasi yoqilgan va tegishli provayder tanlangan bo‘lsa, foydalanuvchi so‘rovi, ssenariy, sarlavha va tavsif matnlari;</li>
     <li><strong>Render:</strong> yoqilgan video-render jarayonida video kliplar va render uchun zarur texnik manifest;</li>
-    <li><strong>Paddle:</strong> coin checkout va xaridni tasdiqlash uchun tranzaksiya hamda paket identifikatorlari.</li>
+    <li><strong>Paddle:</strong> coin checkout va xaridni tasdiqlash uchun tranzaksiya hamda paket identifikatorlari;</li>
+    <li><strong>YouTube / Google APIs:</strong> foydalanuvchi YouTube kanalini ulashni va aniq videoni yuklashni o‘zi boshlaganida OAuth ruxsatlari, kanal identifikatori hamda tanlangan video, sarlavha, tavsif va teglar. Amaldagi upload kodi videoni YouTube’ga dastlab “private” maxfiylik holatida yuboradi.</li>
   </ul>
-  <p>Bu provayderlar ma’lumotlarni tegishli xizmatni bajarish doirasida qayta ishlaydi. Ayrim provayderlar foydalanuvchi mamlakatidan tashqarida joylashgan bo‘lishi mumkin. Provayderlarning mustaqil checkout, xavfsizlik va qonuniy saqlash yozuvlari ularning o‘z siyosatlariga bo‘ysunadi.</p>
+  <p>Bu provayderlar ma’lumotlarni tegishli xizmatni bajarish doirasida qayta ishlashi mumkin. OpenAI va Anthropic faqat Content Studio AI Draft funksiyasi yoqilgan va tegishli provayder tanlanganida ishlatiladi. YouTube’ga video uzatish foydalanuvchi aniq “Upload” amalini tasdiqlaganidan keyin boshlanadi; foydalanuvchi bunday transferni kutishi kerak. Ayrim provayderlar foydalanuvchi mamlakatidan tashqarida joylashgan bo‘lishi mumkin. Provayderlarning mustaqil checkout, xavfsizlik va qonuniy saqlash yozuvlari ularning o‘z siyosatlariga bo‘ysunadi.</p>
+  <p><strong>YouTube OAuth xavfsizligi:</strong> kanal ulanishida olingan refresh-token serverda AES-GCM bilan shifrlangan holda saqlanadi. Upload faqat foydalanuvchi tasdiqlagan, o‘z hisobiga tegishli va yakunlangan CREOVA videosi uchun bajariladi; upload natijasi noaniq bo‘lsa, takroriy upload avtomatik boshlanmaydi.</p>
   <p><strong>Gemini API bo‘yicha muhim eslatma:</strong> Google shartlariga ko‘ra, Gemini API’ning to‘lovsiz (unpaid/free-tier) kvotasida yuborilgan promptlar, fayllar va javoblar Google mahsulotlarini yaxshilash uchun ishlatilishi, inson tekshiruvchilari tomonidan ko‘rib chiqilishi mumkin. Bunday rejimda maxfiy, shaxsiy yoki maxsus toifadagi ma’lumotlarni yubormang. Faol Cloud Billing bilan Paid Services rejimida Google prompt va javoblardan mahsulotlarni yaxshilash uchun foydalanmasligini bildiradi, biroq xavfsizlik va qonuniy talablar uchun cheklangan loglar saqlanishi mumkin. CREOVA API mijozini EEA, Shveytsariya yoki Buyuk Britaniya foydalanuvchilariga taqdim etsa, Google shartlari Paid Services’dan foydalanishni talab qiladi. Batafsil: <a href="https://ai.google.dev/gemini-api/terms">Gemini API qo‘shimcha shartlari</a>.</p>
 
   <h2>5. Saqlash va xavfsizlik</h2>
