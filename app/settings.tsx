@@ -37,6 +37,7 @@ import {
   deleteAccount,
 } from "../services/auth";
 import { LANGUAGES, getCurrentLanguage, setLanguage, type SupportedLanguageCode } from "../i18n";
+import { supabase } from "../services/supabase";
 import { useTranslation } from "react-i18next";
 
 const DEFAULT_NOTIFICATIONS =
@@ -118,12 +119,22 @@ export default function SettingsScreen() {
   );
 
   const chooseLanguage = async (code: SupportedLanguageCode) => {
-    const changed = await setLanguage(code);
-    if (changed) {
+    try {
+      // Persist the preference to the signed-in Supabase profile first, so
+      // app startup on another device cannot restore an older language.
+      const { error: profileError } = await supabase.auth.updateUser({
+        data: { preferred_language: code },
+      });
+      if (profileError) throw profileError;
+
+      const changed = await setLanguage(code);
+      if (!changed) throw new Error("i18n language change failed");
+
       setCurrentLanguage(code);
       setLanguageModalVisible(false);
       setLanguageSearch("");
-    } else {
+    } catch (error) {
+      console.error("CREOVA language preference update failed:", error);
       Alert.alert("CREOVA", t("settingsUi.languageFailed", "Could not change language. Please try again."));
     }
   };
