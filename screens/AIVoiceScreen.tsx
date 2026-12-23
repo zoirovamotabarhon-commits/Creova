@@ -225,7 +225,7 @@ export default function AIVoiceScreen() {
         {t("aiVoice.subtitle")}
       </Text>
 
-      <Text style={styles.sectionTitle}>Ovoz tanlash · 30 ta Gemini ovozi</Text>
+      <Text style={styles.sectionTitle}>{t("voiceUi.chooseVoice", "Choose a voice · 30 Gemini voices")}</Text>
       <View style={styles.voiceGrid}>
         {GEMINI_VOICES.map((voice) => {
           const selected = voiceName === voice.name;
@@ -238,22 +238,22 @@ export default function AIVoiceScreen() {
         })}
       </View>
 
-      <Text style={styles.sectionTitle}>Ovoz xarakteri</Text>
+      <Text style={styles.sectionTitle}>{t("voiceUi.character", "Voice character")}</Text>
       <View style={styles.choiceRow}>
-        {([{ value: "male", label: "Erkakcha" }, { value: "female", label: "Ayolcha" }, { value: "neutral", label: "Farqi yo‘q" }] as const).map((option) => (
+        {([{ value: "male", label: t("voiceUi.male", "Male") }, { value: "female", label: t("voiceUi.female", "Female") }, { value: "neutral", label: t("voiceUi.any", "Any") }] as const).map((option) => (
           <Pressable key={option.value} disabled={loading} onPress={() => setVoiceGender(option.value)} style={[styles.choice, voiceGender === option.value && styles.choiceSelected]}>
             <Text style={styles.choiceText}>{option.label}</Text>
           </Pressable>
         ))}
       </View>
 
-      <Text style={styles.sectionTitle}>Taxminiy ovoz yoshi: {voiceAge} yosh</Text>
+      <Text style={styles.sectionTitle}>{t("voiceUi.age", "Approximate voice age")}: {voiceAge}</Text>
       <View style={styles.ageRow}>
         <Pressable disabled={loading || voiceAge <= 5} onPress={() => setVoiceAge((age) => Math.max(5, age - 5))} style={styles.ageButton}><Text style={styles.ageButtonText}>−</Text></Pressable>
         <Text style={styles.ageValue}>{voiceAge}</Text>
         <Pressable disabled={loading || voiceAge >= 90} onPress={() => setVoiceAge((age) => Math.min(90, age + 5))} style={styles.ageButton}><Text style={styles.ageButtonText}>+</Text></Pressable>
       </View>
-      <Text style={styles.voiceDisclaimer}>Yosh va erkak/ayol xarakteri Gemini’ga beriladigan uslub ko‘rsatmasidir. Natija tanlangan tayyor ovozning tabiiy tembriga ham bog‘liq; aniq yosh yoki jins kafolatlanmaydi.</Text>
+      <Text style={styles.voiceDisclaimer}>{t("voiceUi.disclaimer", "Age and male/female character are style instructions sent to Gemini. Results also depend on the selected voice's natural tone; exact age or gender cannot be guaranteed.")}</Text>
 
       <TextInput
         style={styles.input}
