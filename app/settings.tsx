@@ -37,11 +37,13 @@ import {
   deleteAccount,
 } from "../services/auth";
 import { LANGUAGES, getCurrentLanguage, setLanguage, type SupportedLanguageCode } from "../i18n";
+import { useTranslation } from "react-i18next";
 
 const DEFAULT_NOTIFICATIONS =
   true;
 
 export default function SettingsScreen() {
+  const { t } = useTranslation();
   const {
     darkMode,
     colors,
@@ -122,7 +124,7 @@ export default function SettingsScreen() {
       setLanguageModalVisible(false);
       setLanguageSearch("");
     } else {
-      Alert.alert("CREOVA", "Tilni o‘zgartirib bo‘lmadi. Qayta urinib ko‘ring.");
+      Alert.alert("CREOVA", t("settingsUi.languageFailed", "Could not change language. Please try again."));
     }
   };
 
@@ -295,12 +297,12 @@ export default function SettingsScreen() {
       >
         <Pressable style={styles.row} onPress={() => setLanguageModalVisible(true)}>
           <View style={styles.textBlock}>
-            <Text style={[styles.label, { color: colors.text }]}>Til / Language</Text>
+            <Text style={[styles.label, { color: colors.text }]}>{t("settings.language", "Language")}</Text>
             <Text style={[styles.description, { color: colors.mutedText }]}>
               {LANGUAGES.find((item) => item.code === currentLanguage)?.nativeName ?? currentLanguage} · 48 ta til
             </Text>
           </View>
-          <Text style={[styles.languageAction, { color: colors.primary }]}>Tanlash ›</Text>
+          <Text style={[styles.languageAction, { color: colors.primary }]}>{t("settingsUi.choose", "Choose") } ›</Text>
         </Pressable>
 
         <View style={[styles.divider, { backgroundColor: colors.border }]} />
@@ -423,13 +425,13 @@ export default function SettingsScreen() {
       >
         <View style={[styles.languageModal, { backgroundColor: colors.background }]}>
           <View style={styles.languageModalHeader}>
-            <Text style={[styles.languageModalTitle, { color: colors.text }]}>Ilova tilini tanlang</Text>
-            <Pressable onPress={() => setLanguageModalVisible(false)}><Text style={[styles.languageAction, { color: colors.primary }]}>Yopish</Text></Pressable>
+            <Text style={[styles.languageModalTitle, { color: colors.text }]}>{t("languageUi.title", "Choose app language")}</Text>
+            <Pressable onPress={() => setLanguageModalVisible(false)}><Text style={[styles.languageAction, { color: colors.primary }]}>{t("common.cancel", "Close")}</Text></Pressable>
           </View>
           <TextInput
             value={languageSearch}
             onChangeText={setLanguageSearch}
-            placeholder="Tilni qidirish..."
+            placeholder={t("languageUi.search", "Search languages...")}
             placeholderTextColor={colors.mutedText}
             style={[styles.languageSearch, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
           />
@@ -449,7 +451,7 @@ export default function SettingsScreen() {
                 <Text style={[styles.languageAction, { color: colors.primary }]}>{item.code === currentLanguage ? "✓" : ""}</Text>
               </Pressable>
             )}
-            ListEmptyComponent={<Text style={[styles.description, { color: colors.mutedText, padding: 20 }]}>Til topilmadi.</Text>}
+            ListEmptyComponent={<Text style={[styles.description, { color: colors.mutedText, padding: 20 }]}>{t("languageUi.noResults", "No languages found.")}</Text>}
           />
         </View>
       </Modal>
