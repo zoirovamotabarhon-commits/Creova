@@ -191,7 +191,7 @@ export default function AIVideoScreen() {
           setPendingGenerationId(null);
 
           if (result.videoUrl) {
-            Alert.alert("CREOVA", "Video tayyor bo‘ldi.");
+            Alert.alert("CREOVA", t("aiVideo.videoReadyMessage", "Your video is ready."));
           } else {
             Alert.alert(
               "CREOVA",
@@ -577,7 +577,7 @@ export default function AIVideoScreen() {
                     </Pressable>
                   ))}
                 </View>
-                <Text style={styles.subtitleLabel}>Shrift o‘lchami: {subtitleFontSize}</Text>
+                <Text style={styles.subtitleLabel}>{t("videoStudioUi.fontSize", "Font size")}: {subtitleFontSize}</Text>
                 <View style={styles.optionRow}>
                   <Pressable
                     accessibilityRole="button"
