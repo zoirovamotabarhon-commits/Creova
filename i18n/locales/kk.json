@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Тіркелгіңізді біржола жойғыңыз келе ме?",
+    "deleteConfirmMessage": "Бұл әрекетті кері қайтару мүмкін емес. Тіркелгіңіз бен оған қатысты деректер жойылады.",
+    "deleteConfirmAction": "Тіркелгіні жою",
+    "logout": "Шығу",
+    "notifications": "Хабарландырулар"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",
