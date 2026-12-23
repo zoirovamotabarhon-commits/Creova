@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "OTKRIJTE NEMOGUĆE",
+    "galaxyKicker": "CREOVA • DUBOKI SVEMIR",
+    "galaxyInstruction": "DODIRNITE GALAKSIJU I ISTRAŽITE SVEMIR",
+    "safeMode": "3D / SIGURNI NAČIN",
+    "live3d": "3D / UŽIVO",
+    "coordinateLabel": "KOORD."
   }
 }
