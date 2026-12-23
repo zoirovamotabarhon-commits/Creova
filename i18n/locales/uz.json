@@ -232,5 +232,48 @@
   "generalUi": {
     "title": "Umumiy AI yordamchi",
     "description": "Umumiy AI yordamchi va arxitektura bo‘yicha muloqot ish maydoni."
+  },
+  "videoStudioUi": {
+    "promptTitle": "1. Video tavsifi",
+    "durationTitle": "2. Video davomiyligi",
+    "ratioTitle": "3. Kadr formati",
+    "subtitlesTitle": "4. Subtitrlar (48 til)",
+    "subtitleLanguage": "Subtitr tili",
+    "subtitlePosition": "Subtitr joylashuvi",
+    "textColor": "Matn rangi",
+    "srtText": "SRT matni",
+    "checkStatus": "Holatni qayta tekshirish",
+    "limitsTitle": "Joriy integratsiya cheklovlari",
+    "newVideo": "Yangi video boshlash"
+  },
+  "contentUi": {
+    "title": "Kontent Studio",
+    "subtitle": "TURFA OLAM uchun kontent rejalari va ssenariylar.",
+    "safeMode": "Xavfsiz ish rejimi",
+    "safeModeText": "Hozircha bu bo‘lim faqat g‘oya va ssenariylarni saqlaydi. Pullik AI chaqiruvlari, coin sarfi va YouTube yuklash o‘chiq.",
+    "youtubeAccount": "YouTube hisobingiz",
+    "disconnect": "Ulanishni uzish",
+    "checking": "Tekshirilmoqda...",
+    "connectYoutube": "YouTube hisobini ulash",
+    "projects": "Loyihalar",
+    "newIdea": "Yangi g‘oya",
+    "researching": "Bepul manbalar tekshirilmoqda...",
+    "findTopics": "Bepul manbalardan mavzu topish",
+    "topicCandidates": "Mavzu nomzodlari",
+    "duplicateWarning": "Oldingi g‘oyaga o‘xshaydi — takrorlanishini tekshiring",
+    "createProject": "Shu mavzuda loyiha ochish →",
+    "noIdeas": "Hali g‘oya yo‘q. Birinchi mavzuni kiriting.",
+    "topic": "Mavzu",
+    "topicPlaceholder": "Masalan: Dunyo bo‘ylab sun’iy intellekt yangiliklari",
+    "videoTitle": "Video sarlavhasi",
+    "titlePlaceholder": "Qiziqarli va aniq sarlavha",
+    "script": "Ssenariy",
+    "scriptPlaceholder": "Video uchun matn...",
+    "description": "Tavsif",
+    "descriptionPlaceholder": "YouTube tavsifi",
+    "tags": "Teglar (vergul bilan)",
+    "sources": "Manbalar URL manzillari (har biri yangi qatorda)",
+    "submitReview": "Ko‘rib chiqishga yuborish",
+    "deleteProject": "Loyihani o‘chirish"
   }
 }
