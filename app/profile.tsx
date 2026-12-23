@@ -210,11 +210,11 @@ export default function ProfileScreen() {
         </View>
 
         <Text style={styles.title}>
-          Profile
+          {t("profile.title", "Profile")}
         </Text>
 
         <Text style={styles.label}>
-          Name
+          {t("profile.nameLabel", "Name")}
         </Text>
 
         <TextInput
@@ -228,7 +228,7 @@ export default function ProfileScreen() {
         />
 
         <Text style={styles.label}>
-          Email
+          {t("profile.emailLabel", "Email")}
         </Text>
 
         <TextInput
@@ -264,7 +264,7 @@ export default function ProfileScreen() {
                 styles.buttonText
               }
             >
-              Save Changes
+              {t("profile.saveButton", "Save changes")}
             </Text>
           )}
         </TouchableOpacity>
