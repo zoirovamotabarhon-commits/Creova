@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { PanResponder, Platform, StyleSheet, Text, View } from "react-native";
 import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
+import { useTranslation } from "react-i18next";
 
 const VERTEX = `
 attribute vec2 aPosition;
@@ -133,6 +134,7 @@ void main() {
 
 type Props = { height?: number };
 export default function Galaxy3D({ height = 390 }: Props) {
+  const { t } = useTranslation();
   const look = useRef({ x: 0, y: 0 });
   const frameRef = useRef<number | null>(null);
   const alive = useRef(true);
@@ -227,10 +229,10 @@ export default function Galaxy3D({ height = 390 }: Props) {
         </View>
       )}
       <View pointerEvents="none" style={styles.label}>
-        <Text style={styles.kicker}>CREOVA • DEEP SPACE</Text>
-        <Text style={styles.instruction}>GALAKTIKANI BOSIB, FAZONI AYLANTIRING</Text>
+        <Text style={styles.kicker}>{t("home.galaxyKicker", "CREOVA • DEEP SPACE")}</Text>
+        <Text style={styles.instruction}>{t("home.galaxyInstruction", "TAP THE GALAXY, EXPLORE THE UNIVERSE")}</Text>
       </View>
-      <View pointerEvents="none" style={styles.corner}><Text style={styles.cornerText}>{glFailed ? "3D / SAFE MODE" : "3D / LIVE"}</Text></View>
+      <View pointerEvents="none" style={styles.corner}><Text style={styles.cornerText}>{glFailed ? t("home.safeMode", "3D / SAFE MODE") : t("home.live3d", "3D / LIVE")}</Text></View>
     </View>
   );
 }
