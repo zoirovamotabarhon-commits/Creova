@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "アカウントを完全に削除しますか？",
+    "deleteConfirmMessage": "この操作は取り消せません。アカウントと関連データが削除されます。",
+    "deleteConfirmAction": "アカウントを削除",
+    "logout": "ログアウト",
+    "notifications": "通知"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",
