@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "ԲԱՑԱՀԱՅՏԵՔ ԱՆՀՆԱՐԻՆԸ",
+    "galaxyKicker": "CREOVA • ԽՈՐ ՏԻԵԶԵՐՔ",
+    "galaxyInstruction": "ՀՊՎԵՔ ԳԱԼԱԿՏԻԿԱՅԻՆ ԵՎ ԲԱՑԱՀԱՅՏԵՔ ՏԻԵԶԵՐՔԸ",
+    "safeMode": "3D / ԱՆՎՏԱՆԳ ՌԵԺԻՄ",
+    "live3d": "3D / ՈՒՂԻՂ ԵԹԵՐ",
+    "coordinateLabel": "ԿՈՈՐԴ."
   }
 }
