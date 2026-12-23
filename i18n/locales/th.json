@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "ค้นพบสิ่งที่เป็นไปไม่ได้",
+    "galaxyKicker": "CREOVA • ห้วงอวกาศลึก",
+    "galaxyInstruction": "แตะกาแล็กซีเพื่อสำรวจจักรวาล",
+    "safeMode": "3D / โหมดปลอดภัย",
+    "live3d": "3D / สด",
+    "coordinateLabel": "พิกัด"
   }
 }

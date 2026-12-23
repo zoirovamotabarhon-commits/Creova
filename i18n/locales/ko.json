@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "불가능에 도전하세요",
+    "galaxyKicker": "CREOVA • 심우주",
+    "galaxyInstruction": "은하를 탭하고 우주를 탐험하세요",
+    "safeMode": "3D / 안전 모드",
+    "live3d": "3D / 라이브",
+    "coordinateLabel": "좌표"
   }
 }

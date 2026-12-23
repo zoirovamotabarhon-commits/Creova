@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "ВІДКРИЙТЕ НЕМОЖЛИВЕ",
+    "galaxyKicker": "CREOVA • ГЛИБОКИЙ КОСМОС",
+    "galaxyInstruction": "НАТИСНІТЬ НА ГАЛАКТИКУ, ЩОБ ДОСЛІДИТИ ВСЕСВІТ",
+    "safeMode": "3D / БЕЗПЕЧНИЙ РЕЖИМ",
+    "live3d": "3D / НАЖИВО",
+    "coordinateLabel": "КООРД."
   }
 }

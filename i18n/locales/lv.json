@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "ATKLĀJIET NEIESPĒJAMO",
+    "galaxyKicker": "CREOVA • DZIĻAIS KOSMOSS",
+    "galaxyInstruction": "PIESKARIETIES GALAKTIKAI UN IZPĒTIET VISUMU",
+    "safeMode": "3D / DROŠAIS REŽĪMS",
+    "live3d": "3D / TIEŠRAIDE",
+    "coordinateLabel": "KOORD."
   }
 }

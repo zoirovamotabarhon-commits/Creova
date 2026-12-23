@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "KHÁM PHÁ ĐIỀU KHÔNG THỂ",
+    "galaxyKicker": "CREOVA • VŨ TRỤ SÂU THẲM",
+    "galaxyInstruction": "CHẠM VÀO THIÊN HÀ ĐỂ KHÁM PHÁ VŨ TRỤ",
+    "safeMode": "3D / CHẾ ĐỘ AN TOÀN",
+    "live3d": "3D / TRỰC TIẾP",
+    "coordinateLabel": "TỌA ĐỘ"
   }
 }

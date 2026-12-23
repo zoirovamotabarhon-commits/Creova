@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "DESCOPERĂ IMPOSIBILUL",
+    "galaxyKicker": "CREOVA • SPAȚIU PROFUND",
+    "galaxyInstruction": "ATINGE GALAXIA ȘI EXPLOREAZĂ UNIVERSUL",
+    "safeMode": "3D / MOD SIGUR",
+    "live3d": "3D / ÎN DIRECT",
+    "coordinateLabel": "COORD."
   }
 }

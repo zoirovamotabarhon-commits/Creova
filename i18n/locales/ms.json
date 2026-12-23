@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "TEROKAI PERKARA YANG MUSTAHIL",
+    "galaxyKicker": "CREOVA • ANGKASA LEPAS",
+    "galaxyInstruction": "KETIK GALAKSI DAN TEROKAI ALAM SEMESTA",
+    "safeMode": "3D / MOD SELAMAT",
+    "live3d": "3D / LANGSUNG",
+    "coordinateLabel": "KOORD."
   }
 }

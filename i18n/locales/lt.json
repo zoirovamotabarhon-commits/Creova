@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "ATRASKITE NEĮMANOMA",
+    "galaxyKicker": "CREOVA • GILUSIS KOSMOSAS",
+    "galaxyInstruction": "PALIESKITE GALAKTIKĄ IR TYRINĖKITE VISATĄ",
+    "safeMode": "3D / SAUGUS REŽIMAS",
+    "live3d": "3D / TIESIOGIAI",
+    "coordinateLabel": "KOORD."
   }
 }

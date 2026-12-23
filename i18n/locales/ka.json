@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "აღმოაჩინეთ შეუძლებელი",
+    "galaxyKicker": "CREOVA • ღრმა კოსმოსი",
+    "galaxyInstruction": "შეეხეთ გალაქტიკას და გამოიკვლიეთ სამყარო",
+    "safeMode": "3D / უსაფრთხო რეჟიმი",
+    "live3d": "3D / პირდაპირი",
+    "coordinateLabel": "კოორდ."
   }
 }
