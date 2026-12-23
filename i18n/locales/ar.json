@@ -213,7 +213,8 @@
     "srtText": "SRT text",
     "checkStatus": "Check status again",
     "limitsTitle": "Current integration limits",
-    "newVideo": "Start a new video"
+    "newVideo": "Start a new video",
+    "fontSize": "Font size"
   },
   "contentUi": {
     "title": "Content Studio",
@@ -243,7 +244,34 @@
     "tags": "Tags (comma-separated)",
     "sources": "Source URLs (one per line)",
     "submitReview": "Submit for review",
-    "deleteProject": "Delete project"
+    "deleteProject": "Delete project",
+    "loadFailed": "Could not load content projects: ",
+    "connectFailed": "Could not start the connection.",
+    "oauthOpenFailed": "Could not open the Google authorization page.",
+    "disconnectFailed": "Could not disconnect.",
+    "topicSearch": "Topic search",
+    "sourcesFailed": "Could not load sources.",
+    "noResultsTitle": "No results",
+    "noArticles": "No articles were returned by RSS sources yet.",
+    "enterTopic": "Enter a topic",
+    "topicMinLength": "Enter at least 3 characters for a new idea. First select New idea.",
+    "saveIdeaFailed": "Could not save the idea: ",
+    "saveFirst": "Save the idea first.",
+    "topicTooShort": "The topic must contain at least 3 characters.",
+    "incompleteTitle": "Missing information",
+    "incompleteReview": "Enter a script and title before submitting for review.",
+    "statusUpdateFailed": "Could not update status: ",
+    "ready": "Ready",
+    "reviewSubmitted": "The project was submitted for review. Nothing was uploaded to YouTube.",
+    "reviewFirst": "Submit the project for review first.",
+    "deleteIdeaTitle": "Delete idea",
+    "deleteIdeaConfirm": "Do you want to delete this content project?",
+    "deleteFailed": "Could not delete: ",
+    "rssDisclaimer": "These are initial RSS signals, not verified facts. Check important information against at least two independent sources before using it in a script.",
+    "createIdea": "Create idea",
+    "saveChanges": "Save changes",
+    "noReadyVideos": "No completed videos are available to upload yet.",
+    "nextSteps": "Next steps: free source collection, duplicate-topic detection, an AI provider adapter, and YouTube OAuth. Each will be tested separately."
   },
   "profileUi": {
     "walletTitle": "CREOVA coin wallet",
@@ -253,7 +281,8 @@
   },
   "settingsUi": {
     "choose": "Choose",
-    "languageFailed": "Could not change language. Please try again."
+    "languageFailed": "Could not change language. Please try again.",
+    "accountDeleted": "Your account and associated data have been deleted."
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",
@@ -268,7 +297,10 @@
     "selectLanguage": "Choose one of 48 languages",
     "passwordPlaceholder": "At least 8 characters",
     "confirmPassword": "Confirm password",
-    "confirmPasswordPlaceholder": "Enter password again"
+    "confirmPasswordPlaceholder": "Enter password again",
+    "hidePassword": "Hide",
+    "showPassword": "Show",
+    "secureNote": "Your information is stored securely."
   },
   "forgotUi": {
     "sent": "A password reset link has been sent to your email.",
