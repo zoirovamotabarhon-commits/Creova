@@ -232,5 +232,48 @@
   "generalUi": {
     "title": "Универсальный AI-помощник",
     "description": "Рабочее пространство для общего AI-помощника и обсуждения архитектуры."
+  },
+  "videoStudioUi": {
+    "promptTitle": "1. Описание видео",
+    "durationTitle": "2. Длительность видео",
+    "ratioTitle": "3. Соотношение сторон",
+    "subtitlesTitle": "4. Субтитры (48 языков)",
+    "subtitleLanguage": "Язык субтитров",
+    "subtitlePosition": "Положение субтитров",
+    "textColor": "Цвет текста",
+    "srtText": "Текст SRT",
+    "checkStatus": "Проверить статус снова",
+    "limitsTitle": "Текущие ограничения интеграции",
+    "newVideo": "Создать новое видео"
+  },
+  "contentUi": {
+    "title": "Студия контента",
+    "subtitle": "Контент-планы и сценарии для TURFA OLAM.",
+    "safeMode": "Безопасный режим",
+    "safeModeText": "Сейчас раздел только сохраняет идеи и сценарии. Платные запросы ИИ, списание монет и загрузка на YouTube отключены.",
+    "youtubeAccount": "Ваш аккаунт YouTube",
+    "disconnect": "Отключить",
+    "checking": "Проверка...",
+    "connectYoutube": "Подключить аккаунт YouTube",
+    "projects": "Проекты",
+    "newIdea": "Новая идея",
+    "researching": "Проверяем бесплатные источники...",
+    "findTopics": "Найти темы из бесплатных источников",
+    "topicCandidates": "Варианты тем",
+    "duplicateWarning": "Похоже на предыдущую идею — проверьте повторы",
+    "createProject": "Создать проект по этой теме →",
+    "noIdeas": "Идей пока нет. Добавьте первую тему.",
+    "topic": "Тема",
+    "topicPlaceholder": "Например: новости искусственного интеллекта в мире",
+    "videoTitle": "Название видео",
+    "titlePlaceholder": "Интересный и понятный заголовок",
+    "script": "Сценарий",
+    "scriptPlaceholder": "Текст для видео...",
+    "description": "Описание",
+    "descriptionPlaceholder": "Описание для YouTube",
+    "tags": "Теги (через запятую)",
+    "sources": "Ссылки на источники (каждая с новой строки)",
+    "submitReview": "Отправить на проверку",
+    "deleteProject": "Удалить проект"
   }
 }
