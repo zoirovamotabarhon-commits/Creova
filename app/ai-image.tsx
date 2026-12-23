@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -16,6 +17,7 @@ import {
 } from "../services/image";
 
 export default function AIImageScreen() {
+  const { t } = useTranslation();
   const [
     prompt,
     setPrompt,
@@ -39,7 +41,7 @@ export default function AIImageScreen() {
       if (!cleanPrompt) {
         Alert.alert(
           "CREOVA",
-          "Rasm uchun prompt kiriting."
+          t("imageUi.promptRequired", "Enter a description for the image.")
         );
         return;
       }
@@ -59,9 +61,9 @@ export default function AIImageScreen() {
 
         if (!result.success) {
           Alert.alert(
-            "Rasm yaratilmadi",
+            t("imageUi.failedTitle", "Image generation failed"),
             result.error ??
-              "Noma'lum xatolik."
+              t("common.error", "Unknown error.")
           );
           return;
         }
@@ -72,7 +74,7 @@ export default function AIImageScreen() {
         if (!url) {
           Alert.alert(
             "Rasm yaratilmadi",
-            "Server rasm manzilini qaytarmadi."
+            t("imageUi.noUrl", "The server did not return an image URL.")
           );
           return;
         }
@@ -85,10 +87,10 @@ export default function AIImageScreen() {
         );
 
         Alert.alert(
-          "Xatolik",
+          t("common.error", "Error"),
           error instanceof Error
             ? error.message
-            : "Rasm yaratish vaqtida kutilmagan xatolik yuz berdi."
+            : t("imageUi.unexpected", "An unexpected error occurred while creating the image.")
         );
       } finally {
         setLoading(false);
@@ -104,18 +106,18 @@ export default function AIImageScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.title}>
-        🎨 AI Image
+        {t("imageUi.title", "🎨 AI Image")}
       </Text>
 
       <Text
         style={styles.subtitle}
       >
-        CREOVA AI orqali rasm yarating
+        {t("imageUi.subtitle", "Create images with CREOVA AI")}
       </Text>
 
       <TextInput
         style={styles.input}
-        placeholder="Masalan: futuristic city at sunset"
+        placeholder={t("imageUi.placeholder", "For example: futuristic city at sunset")}
         placeholderTextColor="#64748B"
         value={prompt}
         onChangeText={setPrompt}
@@ -145,7 +147,7 @@ export default function AIImageScreen() {
               styles.buttonText
             }
           >
-            Rasm yaratish
+            {t("imageUi.generate", "Generate image")}
           </Text>
         )}
       </Pressable>
@@ -162,8 +164,8 @@ export default function AIImageScreen() {
             resizeMode="contain"
             onError={() => {
               Alert.alert(
-                "Rasm xatosi",
-                "Rasmni yuklab bo'lmadi."
+                t("imageUi.imageError", "Image error"),
+                t("imageUi.loadFailed", "Could not load the image.")
               );
             }}
           />
