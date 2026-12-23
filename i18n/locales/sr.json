@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Да ли желите трајно да избришете налог?",
+    "deleteConfirmMessage": "Ова радња се не може опозвати. Ваш налог и повезани подаци биће избрисани.",
+    "deleteConfirmAction": "Обриши налог",
+    "logout": "Одјави се",
+    "notifications": "Обавештења"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",
