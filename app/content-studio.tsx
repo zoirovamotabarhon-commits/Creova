@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { supabase } from "../services/supabase";
+import { useTranslation } from "react-i18next";
 
 type ContentStatus =
   | "idea"
@@ -54,6 +55,7 @@ const STATUS_LABELS: Record<ContentStatus, string> = {
 };
 
 export default function ContentStudioScreen() {
+  const { t } = useTranslation();
   const [items, setItems] = useState<ContentItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
@@ -365,49 +367,49 @@ export default function ContentStudioScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()}><Text style={styles.back}>← Orqaga</Text></Pressable>
-        <Text style={styles.heading}>Kontent Studio</Text>
-        <Text style={styles.subtitle}>TURFA OLAM uchun kontent rejalari va ssenariylar.</Text>
+        <Pressable onPress={() => router.back()}><Text style={styles.back}>← {t("common.back", "Back")}</Text></Pressable>
+        <Text style={styles.heading}>{t("contentUi.title", "Content Studio")}</Text>
+        <Text style={styles.subtitle}>{t("contentUi.subtitle", "Content plans and scripts for TURFA OLAM.")}</Text>
       </View>
 
       <View style={styles.notice}>
-        <Text style={styles.noticeTitle}>Xavfsiz ish rejimi</Text>
-        <Text style={styles.noticeText}>Hozircha bu bo‘lim g‘oya va ssenariylarni saqlaydi. Pullik AI chaqiruvi, coin sarfi va YouTube yuklashi yoqilmagan.</Text>
+        <Text style={styles.noticeTitle}>{t("contentUi.safeMode", "Safe mode")}</Text>
+        <Text style={styles.noticeText}>{t("contentUi.safeModeText", "This section currently saves ideas and scripts only. Paid AI calls, coin spending, and YouTube uploads are disabled.")}</Text>
       </View>
 
       <View style={styles.youtubeCard}>
-        <Text style={styles.noticeTitle}>YouTube hisobingiz</Text>
+        <Text style={styles.noticeTitle}>{t("contentUi.youtubeAccount", "Your YouTube account")}</Text>
         <Text style={styles.noticeText}>
           {youtubeConnected ? (youtubeChannel ? "Ulangan kanal: " + youtubeChannel : "YouTube hisobi ulangan.") : "Hozircha YouTube hisobi ulanmagan."}
         </Text>
         {youtubeConnected ? (
           <Pressable style={styles.youtubeButton} onPress={disconnectYoutube} disabled={youtubeLoading}>
-            <Text style={styles.youtubeButtonText}>Ulanishni uzish</Text>
+            <Text style={styles.youtubeButtonText}>{t("contentUi.disconnect", "Disconnect")}</Text>
           </Pressable>
         ) : (
           <Pressable style={styles.youtubeButton} onPress={connectYoutube} disabled={youtubeLoading}>
-            <Text style={styles.youtubeButtonText}>{youtubeLoading ? "Tekshirilmoqda..." : "YouTube hisobini ulash"}</Text>
+            <Text style={styles.youtubeButtonText}>{youtubeLoading ? t("contentUi.checking", "Checking...") : t("contentUi.connectYoutube", "Connect YouTube account")}</Text>
           </Pressable>
         )}
         <Text style={styles.youtubeHint}>OAuth kalitlari sozlangach, faqat tayyor CREOVA videosini har safar alohida tasdiqlab PRIVATE holatida yuklash mumkin.</Text>
       </View>
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Loyihalar</Text>
-        <Pressable style={styles.smallButton} onPress={newIdea}><Text style={styles.smallButtonText}>+ Yangi g‘oya</Text></Pressable>
+        <Text style={styles.sectionTitle}>{t("contentUi.projects", "Projects")}</Text>
+        <Pressable style={styles.smallButton} onPress={newIdea}><Text style={styles.smallButtonText}>+ {t("contentUi.newIdea", "New idea")}</Text></Pressable>
       </View>
       <Pressable style={styles.secondaryButton} onPress={findTopics} disabled={researching}>
-        <Text style={styles.secondaryButtonText}>{researching ? "Bepul manbalar tekshirilmoqda..." : "Bepul manbalardan mavzu topish"}</Text>
+        <Text style={styles.secondaryButtonText}>{researching ? t("contentUi.researching", "Checking free sources...") : t("contentUi.findTopics", "Find topics from free sources")}</Text>
       </Pressable>
       {researchArticles.length > 0 ? (
         <View style={styles.researchList}>
-          <Text style={styles.sectionTitle}>Mavzu nomzodlari</Text>
+          <Text style={styles.sectionTitle}>{t("contentUi.topicCandidates", "Topic candidates")}</Text>
           {researchArticles.map((article, index) => (
             <Pressable key={article.link + index} style={styles.researchItem} onPress={() => { newIdea(); setTopic(article.title); setSourcesText(article.link); }}>
               <Text style={styles.researchSource}>{article.source}</Text>
               <Text style={styles.researchTitle}>{article.title}</Text>
-              {article.duplicateRisk ? <Text style={styles.duplicateWarning}>Oldingi g‘oyalarga o‘xshash — takrorlanishini tekshiring</Text> : null}
-              <Text style={styles.researchAction}>Shu mavzuda loyiha ochish →</Text>
+              {article.duplicateRisk ? <Text style={styles.duplicateWarning}>{t("contentUi.duplicateWarning", "Similar to an earlier idea — check for repetition")}</Text> : null}
+              <Text style={styles.researchAction}>{t("contentUi.createProject", "Create a project from this topic →")}</Text>
             </Pressable>
           ))}
           <Text style={styles.footer}>Bu dastlabki RSS signallari, tasdiqlangan faktlar emas. Muhim ma’lumotlarni ssenariyga kiritishdan oldin kamida ikki mustaqil manbadan tekshiring.</Text>
@@ -422,28 +424,28 @@ export default function ContentStudioScreen() {
               <Text style={styles.itemChipStatus}>{STATUS_LABELS[item.status]}</Text>
             </Pressable>
           ))}
-          {items.length === 0 ? <Text style={styles.empty}>Hali g‘oya yo‘q. Birinchi mavzuni kiriting.</Text> : null}
+          {items.length === 0 ? <Text style={styles.empty}>{t("contentUi.noIdeas", "No ideas yet. Add your first topic.")}</Text> : null}
         </ScrollView>
       )}
 
       <View style={styles.form}>
-        <Text style={styles.label}>Mavzu</Text>
-        <TextInput value={topic} onChangeText={setTopic} placeholder="Masalan: Dunyo bo‘ylab sun’iy intellekt yangiliklari" placeholderTextColor="#64748B" style={styles.input} />
+        <Text style={styles.label}>{t("contentUi.topic", "Topic")}</Text>
+        <TextInput value={topic} onChangeText={setTopic} placeholder={t("contentUi.topicPlaceholder", "For example: Artificial intelligence news around the world")} placeholderTextColor="#64748B" style={styles.input} />
         {!selectedId ? (
           <Pressable style={styles.primaryButton} onPress={createIdea} disabled={saving}>
             <Text style={styles.primaryButtonText}>{saving ? "Saqlanmoqda..." : "G‘oyani yaratish"}</Text>
           </Pressable>
         ) : (
           <>
-            <Text style={styles.label}>Video sarlavhasi</Text>
-            <TextInput value={title} onChangeText={setTitle} placeholder="Qiziqarli va aniq sarlavha" placeholderTextColor="#64748B" style={styles.input} />
-            <Text style={styles.label}>Ssenariy</Text>
-            <TextInput value={script} onChangeText={setScript} placeholder="Video uchun matn..." placeholderTextColor="#64748B" style={[styles.input, styles.multiline]} multiline textAlignVertical="top" />
-            <Text style={styles.label}>Tavsif</Text>
-            <TextInput value={description} onChangeText={setDescription} placeholder="YouTube tavsifi" placeholderTextColor="#64748B" style={[styles.input, styles.multilineSmall]} multiline textAlignVertical="top" />
-            <Text style={styles.label}>Teglar (vergul bilan)</Text>
+            <Text style={styles.label}>{t("contentUi.videoTitle", "Video title")}</Text>
+            <TextInput value={title} onChangeText={setTitle} placeholder={t("contentUi.titlePlaceholder", "An engaging, clear title")} placeholderTextColor="#64748B" style={styles.input} />
+            <Text style={styles.label}>{t("contentUi.script", "Script")}</Text>
+            <TextInput value={script} onChangeText={setScript} placeholder={t("contentUi.scriptPlaceholder", "Text for the video...")} placeholderTextColor="#64748B" style={[styles.input, styles.multiline]} multiline textAlignVertical="top" />
+            <Text style={styles.label}>{t("contentUi.description", "Description")}</Text>
+            <TextInput value={description} onChangeText={setDescription} placeholder={t("contentUi.descriptionPlaceholder", "YouTube description")} placeholderTextColor="#64748B" style={[styles.input, styles.multilineSmall]} multiline textAlignVertical="top" />
+            <Text style={styles.label}>{t("contentUi.tags", "Tags (comma-separated)")}</Text>
             <TextInput value={tagsText} onChangeText={setTagsText} placeholder="yangiliklar, texnologiya, dunyo" placeholderTextColor="#64748B" style={styles.input} />
-            <Text style={styles.label}>Manbalar URL manzillari (har biri yangi qatorda)</Text>
+            <Text style={styles.label}>{t("contentUi.sources", "Source URLs (one per line)")}</Text>
             <TextInput value={sourcesText} onChangeText={setSourcesText} placeholder="https://..." placeholderTextColor="#64748B" style={[styles.input, styles.multilineSmall]} multiline textAlignVertical="top" autoCapitalize="none" />
             <Pressable style={styles.primaryButton} onPress={saveDraft} disabled={saving}>
               <Text style={styles.primaryButtonText}>{saving ? "Saqlanmoqda..." : "O‘zgarishlarni saqlash"}</Text>
@@ -452,7 +454,7 @@ export default function ContentStudioScreen() {
               <Text style={styles.aiButtonText}>{aiDrafting ? "AI tayyorlamoqda..." : "GPT / Claude yordamida ssenariy"}</Text>
             </Pressable>
             <Pressable style={styles.secondaryButton} onPress={markForReview} disabled={saving}>
-              <Text style={styles.secondaryButtonText}>Ko‘rib chiqishga yuborish</Text>
+              <Text style={styles.secondaryButtonText}>{t("contentUi.submitReview", "Submit for review")}</Text>
             </Pressable>
             {youtubeConnected && selected?.status === "awaiting_review" ? (
               <View style={styles.uploadPanel}>
@@ -470,7 +472,7 @@ export default function ContentStudioScreen() {
                 </Pressable>
               </View>
             ) : null}
-            <Pressable style={styles.deleteButton} onPress={deleteIdea}><Text style={styles.deleteText}>Loyihani o‘chirish</Text></Pressable>
+            <Pressable style={styles.deleteButton} onPress={deleteIdea}><Text style={styles.deleteText}>{t("contentUi.deleteProject", "Delete project")}</Text></Pressable>
           </>
         )}
       </View>
