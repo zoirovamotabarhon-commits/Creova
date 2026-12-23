@@ -120,19 +120,27 @@ export default function SettingsScreen() {
 
   const chooseLanguage = async (code: SupportedLanguageCode) => {
     try {
-      // Persist the preference to the signed-in Supabase profile first, so
-      // app startup on another device cannot restore an older language.
-      const { error: profileError } = await supabase.auth.updateUser({
-        data: { preferred_language: code },
-      });
-      if (profileError) throw profileError;
-
+      // Switch and persist locally immediately; profile sync is secondary and
+      // must not block language selection during a temporary network/auth issue.
       const changed = await setLanguage(code);
       if (!changed) throw new Error("i18n language change failed");
 
       setCurrentLanguage(code);
       setLanguageModalVisible(false);
       setLanguageSearch("");
+
+      try {
+        const { error: profileError } = await supabase.auth.updateUser({
+          data: { preferred_language: code },
+        });
+        if (profileError) {
+          console.warn("CREOVA: language saved on this device; profile sync failed:", profileError.message);
+          Alert.alert("CREOVA", "Til ushbu qurilmada saqlandi. Hisob bilan sinxronlash uchun internetni tekshiring.");
+        }
+      } catch (syncError) {
+        console.warn("CREOVA: language saved on this device; profile sync unavailable:", syncError);
+        Alert.alert("CREOVA", "Til ushbu qurilmada saqlandi. Hisob bilan sinxronlash vaqtincha ishlamadi.");
+      }
     } catch (error) {
       console.error("CREOVA language preference update failed:", error);
       Alert.alert("CREOVA", t("settingsUi.languageFailed", "Could not change language. Please try again."));
