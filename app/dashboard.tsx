@@ -47,7 +47,7 @@ export default function DashboardScreen() {
             <View style={styles.brandGlyph}><Text style={styles.brandGlyphText}>✦</Text></View>
             <View>
               <Text style={styles.brand}>CREOVA</Text>
-              <Text style={styles.brandSub}>EXPLORE THE IMPOSSIBLE</Text>
+              <Text style={styles.brandSub}>{t("home.brandTagline", "EXPLORE THE IMPOSSIBLE")}</Text>
             </View>
           </View>
           <Pressable
@@ -75,7 +75,7 @@ export default function DashboardScreen() {
             <Text style={styles.sectionTitle}>{t("home.exploreTitle", "Which world will you explore?")}</Text>
           </View>
           <View style={styles.coordinates}>
-            <Text style={styles.coordinatesTop}>COORD</Text>
+            <Text style={styles.coordinatesTop}>{t("home.coordinateLabel", "COORD")}</Text>
             <Text style={styles.coordinatesValue}>09:24:∞</Text>
           </View>
         </View>
