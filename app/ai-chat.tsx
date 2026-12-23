@@ -494,12 +494,26 @@ export default function AIChatScreen() {
 
     const ops = plan.ops;
     queue(async () => {
-      if (ops.length > 0) {
-        const all = await enqueueOps(uid, ops); // avval navbatga (bardoshli), keyin keshga
-        if (mountedRef.current) setPendingCount(all.length);
+      try {
+        if (ops.length > 0) {
+          const all = await enqueueOps(uid, ops); // durable outbox first, then cache
+          if (mountedRef.current) setPendingCount(all.length);
+        }
+        await saveCache(uid, cacheRef.current);
+        if (ops.length > 0) void flush();
+      } catch (error) {
+        // planSync advances knownRef optimistically. If the local outbox write
+        // fails, reset it so the next snapshot re-enqueues every visible message.
+        knownRef.current = [];
+        console.warn("Chat history could not be queued; scheduling a full retry:", error);
+        if (mountedRef.current) {
+          setOffline(true);
+          setTimeout(() => {
+            if (mountedRef.current && userIdRef.current === uid) syncNow();
+          }, 2500);
+        }
+        throw error;
       }
-      await saveCache(uid, cacheRef.current);
-      if (ops.length > 0) void flush();
     });
   };
 
