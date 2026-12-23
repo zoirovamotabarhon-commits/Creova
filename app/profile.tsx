@@ -21,8 +21,10 @@ import {
   updateProfile,
 } from "../services/profile";
 import { useWallet } from "../hooks/useWallet";
+import { useTranslation } from "react-i18next";
 
 export default function ProfileScreen() {
+  const { t } = useTranslation();
   const [name, setName] =
     useState("");
 
@@ -192,18 +194,18 @@ export default function ProfileScreen() {
     >
       <View style={styles.card}>
         <View style={styles.walletCard}>
-          <Text style={styles.walletTitle}>CREOVA coin hamyoni</Text>
+          <Text style={styles.walletTitle}>{t("profileUi.walletTitle", "CREOVA coin wallet")}</Text>
           <Text style={styles.walletBalance}>{walletLoading ? "…" : balance.toLocaleString()} coin</Text>
-          <Text style={styles.walletDescription}>CREOVA xizmatlari uchun coin balansingizni boshqaring.</Text>
+          <Text style={styles.walletDescription}>{t("profileUi.walletDescription", "Manage your coin balance for CREOVA services.")}</Text>
           <TouchableOpacity
             style={styles.walletButton}
             onPress={() => router.push("/coin-shop")}
             disabled={walletLoading}
           >
-            <Text style={styles.buttonText}>Coin sotib olish</Text>
+            <Text style={styles.buttonText}>{t("profileUi.buyCoins", "Buy coins")}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.refreshButton} onPress={() => { void refreshWallet(); }} disabled={walletLoading}>
-            <Text style={styles.refreshText}>Balansni yangilash</Text>
+            <Text style={styles.refreshText}>{t("profileUi.refreshBalance", "Refresh balance")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -218,7 +220,7 @@ export default function ProfileScreen() {
         <TextInput
           value={name}
           onChangeText={setName}
-          placeholder="Enter your name"
+          placeholder={t("profile.namePlaceholder", "Enter your name")}
           autoCapitalize="words"
           autoCorrect={false}
           style={styles.input}
