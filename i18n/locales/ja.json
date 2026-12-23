@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "不可能を探求しよう",
+    "galaxyKicker": "CREOVA • 深宇宙",
+    "galaxyInstruction": "銀河をタップして宇宙を探索",
+    "safeMode": "3D / セーフモード",
+    "live3d": "3D / ライブ",
+    "coordinateLabel": "座標"
   }
 }
