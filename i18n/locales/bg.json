@@ -391,6 +391,12 @@
       "visionHint": "Reveal the secrets in images",
       "content": "Content Studio",
       "contentHint": "Manage your content universe"
-    }
+    },
+    "brandTagline": "ОТКРИЙТЕ НЕВЪЗМОЖНОТО",
+    "galaxyKicker": "CREOVA • ДЪЛБОК КОСМОС",
+    "galaxyInstruction": "ДОКОСНЕТЕ ГАЛАКТИКАТА И ИЗСЛЕДВАЙТЕ ВСЕЛЕНАТА",
+    "safeMode": "3D / БЕЗОПАСЕН РЕЖИМ",
+    "live3d": "3D / НА ЖИВО",
+    "coordinateLabel": "КООРД."
   }
 }
