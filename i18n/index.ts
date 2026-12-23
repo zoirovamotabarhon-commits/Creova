@@ -162,7 +162,7 @@ function normalizeLanguageCode(
   }
 
   const baseCode =
-    normalized.split("-")[0];
+    normalized.split(/[-_]/)[0];
 
   if (
     isSupportedLanguage(
@@ -229,11 +229,18 @@ export async function initializeI18n(
   // The signed-in account preference has priority over local/device settings.
   // This prevents an old Uzbek AsyncStorage value from overriding a user's
   // newly selected Russian, English, or other language after sign-in.
+  // Account metadata may contain a regional tag (for example "ru-RU")
+  // or different casing from older clients. Resolve it to a registered base
+  // language before comparing it with the loaded resource bundles.
+  const preferredBaseCode =
+    typeof preferredLanguage === "string"
+      ? preferredLanguage.trim().toLowerCase().split(/[-_]/)[0]
+      : "";
+
   const accountLanguage =
-    typeof preferredLanguage === "string" &&
-    isSupportedLanguage(preferredLanguage) &&
-    LOADED_LANGUAGE_CODES.includes(preferredLanguage)
-      ? preferredLanguage
+    isSupportedLanguage(preferredBaseCode) &&
+    LOADED_LANGUAGE_CODES.includes(preferredBaseCode)
+      ? normalizeLanguageCode(preferredLanguage)
       : null;
 
   if (i18n.isInitialized) {
