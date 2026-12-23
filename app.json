@@ -27,7 +27,8 @@
       ]
     ],
     "android": {
-      "package": "com.creova.app"
+      "package": "com.creova.app",
+      "softwareKeyboardLayoutMode": "resize"
     },
     "ios": {
       "bundleIdentifier": "com.creova.app"
