@@ -141,5 +141,37 @@
     "language": "Til",
     "theme": "Mavzu",
     "api_key": "Supabase va AI konfiguratsiyasi"
+  },
+  "home": {
+    "settings": "Sozlamalar",
+    "galaxyActive": "GALAKTIKA FAOL",
+    "eyebrow": "CHEKSIZLIKKA XUSH KELIBSIZ",
+    "heroTitle": "FIKRINGIZ —\nYANGI OLAM.",
+    "heroDescription": "Har bir g‘oya — yangi galaktika. Uni CREOVA bilan kashf eting.",
+    "mapEyebrow": "KOINOT XARITASI",
+    "exploreTitle": "Qaysi olamga sayohat?",
+    "yourSpacecraft": "SIZNING KOSMIK KEMANGIZ",
+    "continueJourney": "Sayohatingizni davom ettiring.",
+    "profile": "Profil",
+    "coinShop": "Coin do‘koni",
+    "footer": "KOINOTNI YARATISH O‘Z QO‘LINGIZDA",
+    "features": {
+      "chat": "AI Chat",
+      "chatHint": "Aqlli suhbat olami",
+      "image": "AI Rasm",
+      "imageHint": "Tasavvurni tasvirga aylantir",
+      "video": "AI Video",
+      "videoHint": "G‘oyalarga harakat ber",
+      "music": "AI Musiqa",
+      "musicHint": "O‘z musiqiy olamingizni yarating",
+      "voice": "AI Ovoz",
+      "voiceHint": "Matningizga ovoz bering",
+      "code": "AI Kod",
+      "codeHint": "Kelajak texnologiyasini yarating",
+      "vision": "AI Vision",
+      "visionHint": "Tasvirlar sirini oching",
+      "content": "Kontent studiyasi",
+      "contentHint": "Kontent olamingizni boshqaring"
+    }
   }
 }
