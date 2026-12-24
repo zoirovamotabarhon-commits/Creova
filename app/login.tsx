@@ -117,7 +117,6 @@ export default function LoginScreen() {
   );
 }
 
-let passwordInput: TextInput | null = null;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#080F20" },
