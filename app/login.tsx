@@ -53,7 +53,10 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      // Android already uses windowSoftInputMode="resize" in app.json.
+      // Avoid applying a second height adjustment, which can shrink the
+      // viewport twice and leave the focused fields behind the keyboard.
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={Platform.OS === "ios" ? 12 : 0}
     >
       <ScrollView
