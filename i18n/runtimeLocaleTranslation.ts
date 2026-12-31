@@ -92,6 +92,12 @@ export async function ensureLocaleTranslation(code: SupportedLanguageCode): Prom
   if (running) return running;
 
   const job = (async () => {
+    // The Gemini Edge Function requires an authenticated user. Avoid an
+    // unauthenticated request during the signed-out login screen; retry after
+    // authentication when initializeI18n runs again.
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) return false;
+
     const source = flatten(en as unknown as Tree);
     const current = i18n.getResourceBundle(code, "translation") as Tree | undefined;
     if (!current) return false;
