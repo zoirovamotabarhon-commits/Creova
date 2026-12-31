@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Kas soovite oma konto jäädavalt kustutada?",
+    "deleteConfirmMessage": "Seda toimingut ei saa tagasi võtta. Teie konto ja sellega seotud andmed kustutatakse.",
+    "deleteConfirmAction": "Kustuta konto",
+    "logout": "Logi välja",
+    "notifications": "Teavitused"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

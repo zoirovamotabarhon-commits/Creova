@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "คุณต้องการลบบัญชีอย่างถาวรหรือไม่?",
+    "deleteConfirmMessage": "การดำเนินการนี้ไม่สามารถยกเลิกได้ บัญชีและข้อมูลที่เกี่ยวข้องของคุณจะถูกลบ",
+    "deleteConfirmAction": "ลบบัญชี",
+    "logout": "ออกจากระบบ",
+    "notifications": "การแจ้งเตือน"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

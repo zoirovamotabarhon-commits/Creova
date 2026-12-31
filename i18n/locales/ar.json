@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "هل تريد حذف حسابك نهائيًا؟",
+    "deleteConfirmMessage": "لا يمكن التراجع عن هذا الإجراء. سيتم حذف حسابك والبيانات المرتبطة به.",
+    "deleteConfirmAction": "حذف الحساب",
+    "logout": "تسجيل الخروج",
+    "notifications": "الإشعارات"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

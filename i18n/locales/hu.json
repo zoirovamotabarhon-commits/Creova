@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Biztosan véglegesen törölni szeretné a fiókját?",
+    "deleteConfirmMessage": "Ez a művelet nem vonható vissza. A fiókja és a kapcsolódó adatok törlődnek.",
+    "deleteConfirmAction": "Fiók törlése",
+    "logout": "Kijelentkezés",
+    "notifications": "Értesítések"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "আপনি কি স্থায়ীভাবে আপনার অ্যাকাউন্ট মুছে ফেলতে চান?",
+    "deleteConfirmMessage": "এই কাজটি আর ফিরিয়ে নেওয়া যাবে না। আপনার অ্যাকাউন্ট ও সংশ্লিষ্ট ডেটা মুছে যাবে।",
+    "deleteConfirmAction": "অ্যাকাউন্ট মুছুন",
+    "logout": "লগ আউট",
+    "notifications": "বিজ্ঞপ্তি"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

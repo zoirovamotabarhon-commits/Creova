@@ -321,12 +321,47 @@ async function finishGeneration(
         }
       : { status: "failed", error_message: outcome.error.slice(0, 500), completed_at: now, updated_at: now };
 
-    await admin
+    const { data: updatedGeneration, error: updateError } = await admin
       .from("generation_history")
       .update(patch)
       .eq("id", generationId)
       .eq("user_id", data.user.id)
-      .in("status", ["queued", "processing"]);
+      .in("status", ["queued", "processing"])
+      .select("id")
+      .maybeSingle();
+
+    if (updateError) throw updateError;
+    if (!updatedGeneration || outcome.ok) return;
+
+    // Refund only after this request successfully marks its own generation failed.
+    // The database RPC is idempotent, so a retry cannot credit the same generation twice.
+    const { data: debit, error: debitError } = await admin
+      .from("coin_transactions")
+      .select("amount")
+      .eq("user_id", data.user.id)
+      .eq("reference_id", generationId)
+      .eq("transaction_type", "debit")
+      .eq("reason", "generation")
+      .maybeSingle();
+
+    if (debitError) throw debitError;
+    if (!debit) return;
+
+    const amount = Math.abs(Number(debit.amount));
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      throw new Error("Original chat generation charge is invalid; refund was not issued.");
+    }
+
+    const { error: refundError } = await (admin.rpc as any)("change_wallet_balance", {
+      p_user_id: data.user.id,
+      p_amount: amount,
+      p_transaction_type: "credit",
+      p_reason: "refund",
+      p_reference_id: generationId,
+      p_description: "Automatic refund after failed chat generation",
+      p_metadata: { generation_id: generationId, source: "gemini-chat-failure" },
+    });
+    if (refundError) throw refundError;
   } catch (e) {
     console.warn("gemini-chat: could not update the generation record:", e);
   }

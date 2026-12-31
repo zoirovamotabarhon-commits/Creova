@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Bạn có chắc chắn muốn xóa tài khoản vĩnh viễn không?",
+    "deleteConfirmMessage": "Bạn không thể hoàn tác thao tác này. Tài khoản và dữ liệu liên quan sẽ bị xóa.",
+    "deleteConfirmAction": "Xóa tài khoản",
+    "logout": "Đăng xuất",
+    "notifications": "Thông báo"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

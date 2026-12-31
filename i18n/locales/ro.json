@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Doriți să ștergeți definitiv contul?",
+    "deleteConfirmMessage": "Această acțiune nu poate fi anulată. Contul și datele asociate vor fi șterse.",
+    "deleteConfirmAction": "Șterge contul",
+    "logout": "Deconectare",
+    "notifications": "Notificări"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

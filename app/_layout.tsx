@@ -11,6 +11,7 @@ import {
 
 import {
   ActivityIndicator,
+  AppState,
   StyleSheet,
   Text,
   View,
@@ -26,6 +27,7 @@ import {
 } from "../hooks/useTheme";
 
 import * as Linking from "expo-linking";
+import { getGenerationHistory } from "../services/history";
 import { supabase } from "../services/supabase";
 
 import {
@@ -99,6 +101,34 @@ function AppNavigator() {
       mounted = false;
     };
   }, [loading, user?.id, user?.user_metadata?.preferred_language]);
+
+  useEffect(() => {
+    if (loading || !i18nReady || !isAuthenticated || !user?.id) return;
+
+    let active = true;
+    const reconcileInterruptedGenerations = () => {
+      void getGenerationHistory({ limit: 100 }).then((result) => {
+        if (active && !result.success) {
+          console.warn("CREOVA: interrupted generation recovery could not finish:", result.error);
+        }
+      }).catch((error) => {
+        if (active) console.warn("CREOVA: generation recovery check failed:", error);
+      });
+    };
+
+    // Reconcile stale paid generations after sign-in/startup and whenever the
+    // app returns to the foreground. This touches generation_history and the
+    // coin ledger only; Chat message tables remain untouched.
+    reconcileInterruptedGenerations();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") reconcileInterruptedGenerations();
+    });
+
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, [loading, i18nReady, isAuthenticated, user?.id]);
 
   useEffect(() => {
     const handleAuthUrl = async (url: string | null) => {

@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "¿Quieres eliminar tu cuenta de forma permanente?",
+    "deleteConfirmMessage": "Esta acción no se puede deshacer. Se eliminarán tu cuenta y los datos asociados.",
+    "deleteConfirmAction": "Eliminar cuenta",
+    "logout": "Cerrar sesión",
+    "notifications": "Notificaciones"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

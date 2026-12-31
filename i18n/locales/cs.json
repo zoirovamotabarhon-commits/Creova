@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Opravdu chcete svůj účet trvale odstranit?",
+    "deleteConfirmMessage": "Tuto akci nelze vrátit zpět. Váš účet a související data budou odstraněny.",
+    "deleteConfirmAction": "Odstranit účet",
+    "logout": "Odhlásit se",
+    "notifications": "Oznámení"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

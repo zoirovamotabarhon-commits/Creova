@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Ви хочете назавжди видалити обліковий запис?",
+    "deleteConfirmMessage": "Цю дію неможливо скасувати. Ваш обліковий запис і пов’язані дані буде видалено.",
+    "deleteConfirmAction": "Видалити обліковий запис",
+    "logout": "Вийти",
+    "notifications": "Сповіщення"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

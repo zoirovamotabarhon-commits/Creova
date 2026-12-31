@@ -57,6 +57,9 @@ jobs:
         with:
           deno-version: v2.x
 
+      - name: Type-check Chat generation refund handler without touching Chat tables
+        run: deno check supabase/functions/gemini-chat/index.ts
+
       - name: Test Paddle signature and coin package validation
         run: deno test supabase/functions/_shared/paddleSignature_test.ts supabase/functions/_shared/coinPackages_test.ts supabase/functions/_shared/videoSubtitleStyle_test.ts supabase/functions/_shared/coinOperationValidation_test.ts
 

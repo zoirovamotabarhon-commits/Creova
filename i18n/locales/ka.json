@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "ნამდვილად გსურთ თქვენი ანგარიშის სამუდამოდ წაშლა?",
+    "deleteConfirmMessage": "ამ მოქმედების გაუქმება შეუძლებელია. თქვენი ანგარიში და მასთან დაკავშირებული მონაცემები წაიშლება.",
+    "deleteConfirmAction": "ანგარიშის წაშლა",
+    "logout": "გასვლა",
+    "notifications": "შეტყობინებები"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

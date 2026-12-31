@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Оё мехоҳед ҳисоби худро ба таври доимӣ нест кунед?",
+    "deleteConfirmMessage": "Ин амалро баргардондан мумкин нест. Ҳисоб ва маълумоти марбут ба он нест карда мешаванд.",
+    "deleteConfirmAction": "Нест кардани ҳисоб",
+    "logout": "Баромадан",
+    "notifications": "Огоҳиномаҳо"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

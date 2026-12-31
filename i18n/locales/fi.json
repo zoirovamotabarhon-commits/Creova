@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Haluatko poistaa tilisi pysyvästi?",
+    "deleteConfirmMessage": "Tätä toimintoa ei voi kumota. Tilisi ja siihen liittyvät tiedot poistetaan.",
+    "deleteConfirmAction": "Poista tili",
+    "logout": "Kirjaudu ulos",
+    "notifications": "Ilmoitukset"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

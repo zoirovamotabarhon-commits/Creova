@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "क्या आप अपना खाता स्थायी रूप से हटाना चाहते हैं?",
+    "deleteConfirmMessage": "इस कार्रवाई को पूर्ववत नहीं किया जा सकता। आपका खाता और उससे जुड़ा डेटा हटा दिया जाएगा।",
+    "deleteConfirmAction": "खाता हटाएं",
+    "logout": "लॉग आउट",
+    "notifications": "सूचनाएं"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

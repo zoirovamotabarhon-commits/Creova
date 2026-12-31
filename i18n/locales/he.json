@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "האם למחוק את החשבון שלך לצמיתות?",
+    "deleteConfirmMessage": "אי אפשר לבטל פעולה זו. החשבון שלך והנתונים המשויכים אליו יימחקו.",
+    "deleteConfirmAction": "מחיקת החשבון",
+    "logout": "התנתקות",
+    "notifications": "התראות"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Wil je je account definitief verwijderen?",
+    "deleteConfirmMessage": "Deze actie kan niet ongedaan worden gemaakt. Je account en bijbehorende gegevens worden verwijderd.",
+    "deleteConfirmAction": "Account verwijderen",
+    "logout": "Uitloggen",
+    "notifications": "Meldingen"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",

@@ -298,11 +298,8 @@ Deno.serve(
           return response({ success: false, error: "Generation not found." }, 404);
         }
 
-        // Chat remains untouched. Recovery applies to paid non-chat generation types.
-        if (generation.type === "chat") {
-          return response({ success: false, error: "Chat recovery is not handled by this endpoint." }, 403);
-        }
-
+        // Recovery updates only generation_history and coin_transactions.
+        // Chat message tables and message contents are never read or modified.
         const staleMinutes =
           generation.type === "video" ? 90 :
           generation.type === "music" ? 10 :

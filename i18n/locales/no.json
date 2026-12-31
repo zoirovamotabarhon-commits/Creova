@@ -282,7 +282,12 @@
   "settingsUi": {
     "choose": "Choose",
     "languageFailed": "Could not change language. Please try again.",
-    "accountDeleted": "Your account and associated data have been deleted."
+    "accountDeleted": "Your account and associated data have been deleted.",
+    "deleteConfirmTitle": "Vil du slette kontoen din permanent?",
+    "deleteConfirmMessage": "Denne handlingen kan ikke angres. Kontoen din og tilknyttede data blir slettet.",
+    "deleteConfirmAction": "Slett konto",
+    "logout": "Logg ut",
+    "notifications": "Varsler"
   },
   "registerUi": {
     "confirmEmail": "Confirm your email",
