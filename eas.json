@@ -16,8 +16,11 @@
     },
     "production": {
       "android": {
-        "resourceClass": "large"
-      }
+        "resourceClass": "large",
+        "buildType": "app-bundle"
+      },
+      "distribution": "store",
+      "autoIncrement": true
     }
   },
   "submit": {}
