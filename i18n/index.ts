@@ -251,7 +251,7 @@ export async function initializeI18n(
       await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, accountLanguage);
       applyRtlLayout(accountLanguage);
     }
-    void ensureLocaleTranslation(normalizeLanguageCode(i18n.resolvedLanguage ?? i18n.language));
+    await ensureLocaleTranslation(normalizeLanguageCode(i18n.resolvedLanguage ?? i18n.language));
     return;
   }
 
@@ -279,7 +279,7 @@ export async function initializeI18n(
   }
 
   applyRtlLayout(initialLanguage);
-  void ensureLocaleTranslation(initialLanguage);
+  await ensureLocaleTranslation(initialLanguage);
 }
 
 export async function setLanguage(
@@ -315,7 +315,7 @@ export async function setLanguage(
     applyRtlLayout(
       languageCode,
     );
-    void ensureLocaleTranslation(languageCode);
+    await ensureLocaleTranslation(languageCode);
 
     return true;
   } catch (error) {
