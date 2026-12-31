@@ -13,7 +13,7 @@
     "delete": "O‘chirish"
   },
   "aiVideo": {
-    "title": "🎬 AI Video",
+    "title": "🎬 AI video",
     "subtitle": "CREOVA AI bilan video yarating",
     "promptPlaceholder": "Masalan: Quyosh botayotgan futuristik shahar",
     "generateButton": "Video yaratish",
@@ -64,7 +64,7 @@
     "title": "Profil",
     "nameLabel": "Ism",
     "namePlaceholder": "Ismingizni kiriting",
-    "emailLabel": "Email",
+    "emailLabel": "Elektron pochta",
     "saveButton": "Saqlash",
     "nameRequired": "Ism talab qilinadi.",
     "loadFailed": "Profilni yuklashda xatolik.",
@@ -99,7 +99,7 @@
     "home": "Bosh sahifa",
     "code_studio": "Kod studiyasi",
     "vision_studio": "Ko'rish studiyasi",
-    "chat": "AI Chat",
+    "chat": "AI suhbat",
     "settings": "Sozlamalar"
   },
   "dashboard": {
@@ -156,11 +156,11 @@
     "coinShop": "Coin do‘koni",
     "footer": "KOINOTNI YARATISH O‘Z QO‘LINGIZDA",
     "features": {
-      "chat": "AI Chat",
+      "chat": "AI suhbat",
       "chatHint": "Aqlli suhbat olami",
       "image": "AI Rasm",
       "imageHint": "Tasavvurni tasvirga aylantir",
-      "video": "AI Video",
+      "video": "AI video",
       "videoHint": "G‘oyalarga harakat ber",
       "music": "AI Musiqa",
       "musicHint": "O‘z musiqiy olamingizni yarating",
@@ -168,7 +168,7 @@
       "voiceHint": "Matningizga ovoz bering",
       "code": "AI Kod",
       "codeHint": "Kelajak texnologiyasini yarating",
-      "vision": "AI Vision",
+      "vision": "AI ko‘rish",
       "visionHint": "Tasvirlar sirini oching",
       "content": "Kontent studiyasi",
       "contentHint": "Kontent olamingizni boshqaring"
@@ -195,7 +195,7 @@
     "login": "Kirish",
     "noAccount": "Akkauntingiz yo‘qmi? Ro‘yxatdan o‘ting",
     "forgotPassword": "Parolni unutdingizmi?",
-    "email": "Email"
+    "email": "Elektron pochta"
   },
   "languageUi": {
     "title": "Ilova tilini tanlang",
