@@ -45,7 +45,9 @@ function response(
   );
 }
 
-function getAdminClient() {
+type AdminClient = ReturnType<typeof createClient<any>>;
+
+function getAdminClient(): AdminClient {
   if (
     !SUPABASE_URL ||
     !SUPABASE_SERVICE_ROLE_KEY
@@ -76,7 +78,7 @@ type SharedGenerationStatus =
   | "queued" | "processing" | "completed" | "failed" | "cancelled";
 
 async function sharedGetGeneration(
-  supabase: ReturnType<typeof createClient>,
+  supabase: AdminClient,
   userId: string,
   generationId: string,
   expectedType?: SharedGenerationType,
