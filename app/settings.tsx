@@ -81,6 +81,7 @@ export default function SettingsScreen() {
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
   const [languageSearch, setLanguageSearch] = useState("");
   const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguageCode>(getCurrentLanguage());
+  const [languageChanging, setLanguageChanging] = useState(false);
 
   useEffect(() => {
     const loadNotifications =
@@ -119,6 +120,8 @@ export default function SettingsScreen() {
   );
 
   const chooseLanguage = async (code: SupportedLanguageCode) => {
+    if (languageChanging) return;
+    setLanguageChanging(true);
     try {
       // Switch and persist locally immediately; profile sync is secondary and
       // must not block language selection during a temporary network/auth issue.
@@ -144,6 +147,8 @@ export default function SettingsScreen() {
     } catch (error) {
       console.error("CREOVA language preference update failed:", error);
       Alert.alert("CREOVA", t("settingsUi.languageFailed", "Could not change language. Please try again."));
+    } finally {
+      setLanguageChanging(false);
     }
   };
 
@@ -445,7 +450,13 @@ export default function SettingsScreen() {
         <View style={[styles.languageModal, { backgroundColor: colors.background }]}>
           <View style={styles.languageModalHeader}>
             <Text style={[styles.languageModalTitle, { color: colors.text }]}>{t("languageUi.title", "Choose app language")}</Text>
-            <Pressable onPress={() => setLanguageModalVisible(false)}><Text style={[styles.languageAction, { color: colors.primary }]}>{t("common.cancel", "Close")}</Text></Pressable>
+            {languageChanging ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : (
+              <Pressable onPress={() => setLanguageModalVisible(false)}>
+                <Text style={[styles.languageAction, { color: colors.primary }]}>{t("common.cancel", "Close")}</Text>
+              </Pressable>
+            )}
           </View>
           <TextInput
             value={languageSearch}
@@ -458,9 +469,11 @@ export default function SettingsScreen() {
             data={filteredLanguages}
             keyExtractor={(item) => item.code}
             keyboardShouldPersistTaps="handled"
+            scrollEnabled={!languageChanging}
             renderItem={({ item }) => (
               <Pressable
-                style={[styles.languageOption, { borderBottomColor: colors.border }]}
+                disabled={languageChanging}
+                style={[styles.languageOption, { borderBottomColor: colors.border, opacity: languageChanging ? 0.6 : 1 }]}
                 onPress={() => { void chooseLanguage(item.code as SupportedLanguageCode); }}
               >
                 <View style={{ flex: 1 }}>
