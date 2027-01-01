@@ -1,0 +1,67 @@
+name: Android Google Play AAB
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-aab:
+    name: Build signed Google Play App Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate locales, routes, types and tests
+        run: |
+          npm run validate:i18n
+          npm run audit:navigation
+          npm run typecheck
+          npm run lint
+          npm test -- --runInBand
+
+      - name: Build production AAB with EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          test -n "$EXPO_TOKEN" || {
+            echo "::error::EXPO_TOKEN repository secret is required for EAS production builds."
+            exit 1
+          }
+          npx --yes eas-cli@latest build --platform android --profile production --non-interactive --wait
+
+      - name: Download generated App Bundle
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          mkdir -p dist
+          npx --yes eas-cli@latest build:download --latest --platform android --path dist/creova-production.aab
+
+      - name: Verify AAB archive
+        run: |
+          test -s dist/creova-production.aab
+          unzip -t dist/creova-production.aab
+          file dist/creova-production.aab
+
+      - name: Upload Play Store bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: creova-google-play-aab
+          path: dist/creova-production.aab
+          if-no-files-found: error
+          retention-days: 30
