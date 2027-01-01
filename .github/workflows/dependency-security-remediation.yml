@@ -1,0 +1,61 @@
+name: Dependency security remediation
+
+on:
+  push:
+    branches:
+      - security/npm-audit-remediation
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: creova-dependency-remediation
+  cancel-in-progress: false
+
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout remediation branch
+        uses: actions/checkout@v4
+        with:
+          ref: security/npm-audit-remediation
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+
+      - name: Apply non-breaking npm security updates
+        run: npm audit fix --package-lock-only --ignore-scripts
+
+      - name: Install exact lockfile
+        run: npm ci
+
+      - name: Require zero npm vulnerabilities
+        run: npm audit --audit-level=low
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test -- --runInBand
+
+      - name: Commit verified lockfile updates
+        run: |
+          if git diff --quiet -- package-lock.json package.json; then
+            echo "No dependency manifest changes were needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "fix: remediate npm dependency vulnerabilities"
+          git push origin HEAD:security/npm-audit-remediation
