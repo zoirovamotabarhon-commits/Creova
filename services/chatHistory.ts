@@ -621,28 +621,32 @@ export interface FlushResult {
 // Only one flush runs at a time. If another flush is requested meanwhile (for
 // example the app returned to the foreground right after a message was queued),
 // it joins the running one and the queue is checked once more when it finishes.
-let flushInFlight: Promise<FlushResult> | null = null;
-let flushAgain = false;
+const flushInFlight = new Map<string, Promise<FlushResult>>();
+const flushAgain = new Set<string>();
 
 export function flushOutbox(userId: string, deps: HistoryDeps = defaultDeps): Promise<FlushResult> {
-  if (flushInFlight) {
-    flushAgain = true;
-    return flushInFlight;
+  const running = flushInFlight.get(userId);
+  if (running) {
+    flushAgain.add(userId);
+    return running;
   }
-  flushInFlight = (async () => {
+
+  const task = (async () => {
     try {
       let result = await flushOnce(userId, deps);
-      while (flushAgain && !result.failed) {
-        flushAgain = false;
+      while (flushAgain.has(userId) && !result.failed) {
+        flushAgain.delete(userId);
         result = await flushOnce(userId, deps);
       }
       return result;
     } finally {
-      flushInFlight = null;
-      flushAgain = false;
+      flushInFlight.delete(userId);
+      flushAgain.delete(userId);
     }
   })();
-  return flushInFlight;
+
+  flushInFlight.set(userId, task);
+  return task;
 }
 
 type SyncOp = Extract<OutboxOp, { type: "sync" }>;
