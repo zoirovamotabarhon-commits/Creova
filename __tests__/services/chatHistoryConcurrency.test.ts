@@ -1,3 +1,27 @@
+jest.mock("@react-native-async-storage/async-storage", () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn(async () => null),
+    setItem: jest.fn(async () => undefined),
+    removeItem: jest.fn(async () => undefined),
+  },
+}));
+
+jest.mock("../../services/edgeFunctions", () => ({
+  invokeEdgeFunction: jest.fn(),
+}));
+
+jest.mock("../../services/supabase", () => ({
+  supabase: {
+    storage: {
+      from: jest.fn(() => ({
+        upload: jest.fn(),
+        createSignedUrl: jest.fn(),
+      })),
+    },
+  },
+}));
+
 import { enqueueOps, flushOutbox, type HistoryDeps, type OutboxOp } from "../../services/chatHistory";
 
 describe("chat history outbox concurrency", () => {
