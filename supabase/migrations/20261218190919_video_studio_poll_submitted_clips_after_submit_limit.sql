@@ -1,0 +1,5 @@
+-- Historical source for this migration version was not present in the repository.
+-- The final polling/lease behavior is preserved by
+-- 20261218192000_video_studio_poll_after_max_attempts.sql, which continues to
+-- poll existing provider interactions after the submission retry cap.
+-- Intentionally no-op; the later migration contains the final implementation.
