@@ -149,23 +149,35 @@ export default function IntegrationsScreen() {
         </Text>
       </View>
 
-      <View style={cardStyle}>
-        <Text style={[styles.serviceTitle, { color: colors.text }]}>Google Drive</Text>
-        <Text style={bodyStyle}>{t("plugins.driveDescription", "Fayllarni saqlash va chatga Google Drive’dan import qilish.")}</Text>
-        <Text style={[styles.comingSoon, { color: colors.mutedText }]}>{t("plugins.requiresSetup", "API va OAuth sozlamalari talab qilinadi — hali ulanmagan.")}</Text>
-      </View>
-
-      <View style={cardStyle}>
-        <Text style={[styles.serviceTitle, { color: colors.text }]}>Canva</Text>
-        <Text style={bodyStyle}>{t("plugins.canvaDescription", "CREOVA g‘oyalari va kontentini Canva dizaynlariga aylantirish.")}</Text>
-        <Text style={[styles.comingSoon, { color: colors.mutedText }]}>{t("plugins.requiresSetup", "API va OAuth sozlamalari talab qilinadi — hali ulanmagan.")}</Text>
-      </View>
-
-      <View style={cardStyle}>
-        <Text style={[styles.serviceTitle, { color: colors.text }]}>AI provayderlari</Text>
-        <Text style={bodyStyle}>{t("plugins.aiDescription", "Gemini, OpenAI va Claude kabi modellarni server tomonda boshqarish.")}</Text>
-        <Text style={[styles.comingSoon, { color: colors.mutedText }]}>{t("plugins.adminManaged", "API kalitlari administrator tomonidan serverda sozlanadi; maxfiy kalitlar ilovaga joylanmaydi.")}</Text>
-      </View>
+      {[
+        { name: "Google Drive", description: "Fayllarni saqlash va chatga Drive’dan import qilish." },
+        { name: "Canva", description: "CREOVA g‘oyalari va kontentini Canva dizaynlariga aylantirish." },
+        { name: "Dropbox", description: "Fayllarni bulutda saqlash va chatga import qilish." },
+        { name: "Microsoft OneDrive", description: "Microsoft hisobidagi fayllarga xavfsiz kirish." },
+        { name: "Notion", description: "Sahifalar, qaydlar va ish maydonlarini CREOVA bilan bog‘lash." },
+        { name: "Slack", description: "Ish maydonidagi xabarlar va fayllar bilan ishlash." },
+        { name: "Discord", description: "Server va bot integratsiyalarini ulash." },
+        { name: "Telegram", description: "Bot orqali xabar va fayl almashish." },
+        { name: "GitHub", description: "Repository, issue va pull requestlar bilan ishlash." },
+        { name: "OpenAI", description: "Qo‘shimcha AI model provayderi." },
+        { name: "Anthropic Claude", description: "Claude AI model provayderi." },
+        { name: "Google Gemini", description: "CREOVA chatining mavjud AI provayderi." },
+      ].map((service) => (
+        <View key={service.name} style={cardStyle}>
+          <View style={styles.cardHeader}>
+            <Text style={[styles.serviceTitle, { color: colors.text }]}>{service.name}</Text>
+            <View style={[styles.status, { backgroundColor: colors.background }]}>
+              <Text style={{ color: colors.mutedText, fontSize: 12, fontWeight: "700" }}>
+                {t("plugins.requiresSetup", "Sozlash talab qilinadi")}
+              </Text>
+            </View>
+          </View>
+          <Text style={bodyStyle}>{service.description}</Text>
+          <Text style={[bodyStyle, styles.note]}>
+            {t("plugins.integrationUnavailable", "Bu xizmat uchun OAuth/API kalitlari va server integratsiyasi hali yoqilmagan.")}
+          </Text>
+        </View>
+      ))}
     </ScrollView>
   );
 }
