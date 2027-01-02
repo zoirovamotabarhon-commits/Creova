@@ -296,6 +296,10 @@ function AppNavigator() {
       />
 
       <Stack.Screen
+        name="integrations"
+      />
+
+      <Stack.Screen
         name="coin-shop"
       />
 

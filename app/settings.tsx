@@ -331,6 +331,16 @@ export default function SettingsScreen() {
 
         <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
+        <Pressable style={styles.row} onPress={() => router.push("/integrations")}>
+          <View style={styles.textBlock}>
+            <Text style={[styles.label, { color: colors.text }]}>{t("plugins.title", "Pluginlar va integratsiyalar")}</Text>
+            <Text style={[styles.description, { color: colors.mutedText }]}>{t("plugins.subtitleShort", "YouTube, Drive, Canva va AI xizmatlari")}</Text>
+          </View>
+          <Text style={[styles.languageAction, { color: colors.primary }]}>{t("settingsUi.choose", "Ochish")} ›</Text>
+        </Pressable>
+
+        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
         <View
           style={styles.row}
         >
