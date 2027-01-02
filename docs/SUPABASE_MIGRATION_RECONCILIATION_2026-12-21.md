@@ -5,11 +5,11 @@ Supabase project: `krlvzkfevvgorhwaplcb`
 
 ## Migration inventory
 
-- Migration files on this branch: **78**
+- Migration files on this branch: **79**
 - Every migration file has a unique **14-digit version**.
-- Production migration ledger after repair: **78 applied versions**.
-- Repository migration files: **78**.
-- Exact version/name matches: **78/78**.
+- Production migration ledger after repair: **79 applied versions**.
+- Repository migration files: **79**.
+- Exact version/name matches: **79/79**.
 - Pending local migrations: **0**.
 
 The original SQL for historical rows was recovered directly from the live `supabase_migrations.statements` column. The previous placeholder-only migration reconciliation is no longer used.
@@ -50,6 +50,7 @@ The live schema was checked directly: all core tables, wallet/coin RPCs, generat
 - `claim_video_studio_clip` polls submitted provider interactions after the submission retry cap; its live definition and service-role grants were verified.
 - `content_items.user_id` has default `auth.uid()`.
 - The 5 GiB global storage trigger was tested transactionally: an upload over the aggregate quota was rejected and a small upload was accepted; the test transaction was rolled back.
+- The storage quota trigger function's direct RPC execution was revoked from `anon` and `authenticated`; only `service_role` retains execute permission. The storage trigger remains attached.
 - The seven chat RLS init-plan warnings were removed by the separate Chat RLS optimization migration.
 
 ## Separate remaining security setting
