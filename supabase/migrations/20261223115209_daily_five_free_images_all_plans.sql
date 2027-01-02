@@ -1,0 +1,4 @@
+-- Historical migration source was not present in the repository.
+-- The final five-per-day allowance for every plan is reconstructed by
+-- 20270102043359_exclude_cancelled_images_from_daily_free_quota.sql.
+-- Intentionally no-op; do not place historical DDL here without the original source.

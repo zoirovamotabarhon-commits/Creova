@@ -1,0 +1,5 @@
+-- Historical migration source was not present in the repository.
+-- The final daily free-image allowance (five per UTC day, zero coin cost for
+-- the first five images) is reconstructed by
+-- 20270102043359_exclude_cancelled_images_from_daily_free_quota.sql.
+-- Intentionally no-op; do not place historical DDL here without the original source.
