@@ -29,7 +29,6 @@ export default function IntegrationsScreen() {
   const [connection, setConnection] = useState<YoutubeConnection | null>(null);
 
   const loadStatus = useCallback(async () => {
-    setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("youtube-connection-status", { body: {} });
       if (error) throw error;
@@ -140,7 +139,7 @@ export default function IntegrationsScreen() {
               <Text style={styles.primaryButtonText}>{connection ? t("plugins.disconnect", "Ulanishni uzish") : t("plugins.connect", "YouTube’ni ulash")}</Text>
             )}
           </Pressable>
-          <Pressable accessibilityRole="button" disabled={loading || busy} onPress={() => { void loadStatus(); }} style={[styles.secondaryButton, { borderColor: colors.border }]}>
+          <Pressable accessibilityRole="button" disabled={loading || busy} onPress={() => { setLoading(true); void loadStatus(); }} style={[styles.secondaryButton, { borderColor: colors.border }]}>
             <Text style={{ color: colors.text, fontWeight: "600" }}>{t("plugins.refresh", "Yangilash")}</Text>
           </Pressable>
         </View>
