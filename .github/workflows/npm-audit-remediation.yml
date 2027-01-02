@@ -32,7 +32,11 @@ jobs:
           cache: npm
 
       - name: Apply non-breaking npm security fixes only
-        run: npm audit fix --ignore-scripts
+        shell: bash
+        run: |
+          npm audit fix --ignore-scripts || {
+            echo "Some advisories require a major upgrade; keep the safe lockfile updates and continue validation."
+          }
 
       - name: Reinstall exact lockfile
         run: npm ci
