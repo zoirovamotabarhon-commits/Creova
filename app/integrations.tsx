@@ -28,31 +28,58 @@ export default function IntegrationsScreen() {
   const [busy, setBusy] = useState(false);
   const [connection, setConnection] = useState<YoutubeConnection | null>(null);
 
+  const fetchStatus = useCallback(async (): Promise<YoutubeConnection | null> => {
+    const { data, error } = await supabase.functions.invoke("youtube-connection-status", { body: {} });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error ?? "YouTube ulanish holatini olib bo‘lmadi.");
+    return data.connected ? data.connection : null;
+  }, []);
+
   const loadStatus = useCallback(async () => {
     try {
-      const { data, error } = await supabase.functions.invoke("youtube-connection-status", { body: {} });
-      if (error) throw error;
-      if (!data?.success) throw new Error(data?.error ?? "YouTube ulanish holatini olib bo‘lmadi.");
-      setConnection(data.connected ? data.connection : null);
+      setConnection(await fetchStatus());
     } catch (error) {
       Alert.alert("CREOVA", error instanceof Error ? error.message : "Integratsiyalarni tekshirishda xatolik.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchStatus]);
 
   useEffect(() => {
-    void loadStatus();
-  }, [loadStatus]);
+    let active = true;
+    const refresh = async () => {
+      try {
+        const status = await fetchStatus();
+        if (active) setConnection(status);
+      } catch (error) {
+        if (active) Alert.alert("CREOVA", error instanceof Error ? error.message : "Integratsiyalarni tekshirishda xatolik.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void refresh();
+    return () => { active = false; };
+  }, [fetchStatus]);
 
   useEffect(() => {
     if (params.youtube === "connected") {
       Alert.alert("YouTube", "Hisob CREOVA’ga ulandi.");
-      void loadStatus();
-    } else if (params.youtube === "error") {
+      let active = true;
+      const refresh = async () => {
+        try {
+          const status = await fetchStatus();
+          if (active) setConnection(status);
+        } catch (error) {
+          if (active) Alert.alert("CREOVA", error instanceof Error ? error.message : "YouTube ulanish holatini yangilab bo‘lmadi.");
+        }
+      };
+      void refresh();
+      return () => { active = false; };
+    }
+    if (params.youtube === "error") {
       Alert.alert("YouTube", "Ulanish yakunlanmadi. Google OAuth sozlamalarini tekshiring.");
     }
-  }, [loadStatus, params.youtube, params.reason]);
+  }, [fetchStatus, params.youtube, params.reason]);
 
   const connectYoutube = async () => {
     if (busy) return;
