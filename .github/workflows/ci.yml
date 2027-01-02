@@ -74,7 +74,7 @@ jobs:
 
       - name: Upload dependency manifests used by CI
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: npm-dependency-manifests
           path: |
@@ -89,7 +89,7 @@ jobs:
 
       - name: Upload npm security audit report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: npm-security-audit
           path: npm-audit.json
@@ -175,7 +175,7 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: creova-test-apk
           path: android/app/build/outputs/apk/release/*.apk
