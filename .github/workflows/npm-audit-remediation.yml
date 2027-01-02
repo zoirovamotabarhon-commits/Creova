@@ -69,6 +69,8 @@ jobs:
         if: success()
         shell: bash
         run: |
+          git fetch origin main
+          git rebase origin/main
           if git diff --quiet -- package-lock.json package.json; then
             echo "No non-breaking dependency changes were available."
             exit 0
