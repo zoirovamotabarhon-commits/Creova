@@ -37,6 +37,9 @@ jobs:
       - name: Install dependencies from lockfile
         run: npm ci
 
+      - name: Validate Supabase migration versions
+        run: npm run validate:migrations
+
       - name: Validate i18n locale files
         run: npm run validate:i18n
 
