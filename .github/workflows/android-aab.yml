@@ -29,6 +29,7 @@ jobs:
 
       - name: Validate locales, routes, types and tests
         run: |
+          npm run validate:migrations
           npm run validate:i18n
           npm run audit:navigation
           npm run typecheck
