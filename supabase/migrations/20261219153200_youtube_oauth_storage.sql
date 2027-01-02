@@ -1,4 +1,3 @@
-
 create table if not exists public.youtube_oauth_states (
   state_hash text primary key,
   user_id uuid not null references auth.users(id) on delete cascade,

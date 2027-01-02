@@ -1,4 +1,3 @@
-
 drop policy if exists "Users can read own content items" on public.content_items;
 create policy "Users can read own content items"
   on public.content_items for select to authenticated

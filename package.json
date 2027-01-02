@@ -16,7 +16,8 @@
     "test:watch": "jest --config jest/config.js --watch",
     "test:coverage": "jest --config jest/config.js --coverage",
     "postinstall": "node scripts/patch-rn-foojay.js",
-    "audit:navigation": "node scripts/audit-navigation.js"
+    "audit:navigation": "node scripts/audit-navigation.js",
+    "validate:migrations": "node scripts/validate-migrations.js"
   },
   "engines": {
     "node": ">=22.13.0"

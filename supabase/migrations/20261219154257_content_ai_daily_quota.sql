@@ -1,4 +1,3 @@
-
 create table if not exists public.content_ai_usage (
   user_id uuid not null references auth.users(id) on delete cascade,
   usage_date date not null default current_date,

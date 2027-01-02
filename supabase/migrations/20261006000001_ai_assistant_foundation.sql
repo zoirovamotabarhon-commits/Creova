@@ -5,8 +5,7 @@
 -- Adds:
 --   1. Persistent chat conversations
 --   2. Persistent chat messages
---   3. Long-term assistant memories
---   4. Generation -> chat message linkage
+-- --   3. Generation -> chat message linkage
 --
 -- The existing:
 --   generation_history
@@ -114,40 +113,6 @@ where generation_id is not null;
 
 
 -- ============================================================
--- ASSISTANT MEMORY
--- ============================================================
-
-create table if not exists public.assistant_memories (
-  id uuid primary key default gen_random_uuid(),
-
-  user_id uuid not null
-    references auth.users(id)
-    on delete cascade,
-
-  memory text not null,
-
-  category text not null default 'general',
-
-  importance smallint not null default 3
-    check (
-      importance between 1 and 5
-    ),
-
-  created_at timestamptz not null default now(),
-
-  updated_at timestamptz not null default now()
-);
-
-
-create index if not exists
-  assistant_memories_user_updated_idx
-on public.assistant_memories (
-  user_id,
-  updated_at desc
-);
-
-
--- ============================================================
 -- UPDATED_AT TRIGGER
 -- ============================================================
 
@@ -173,19 +138,6 @@ before update on public.chat_conversations
 for each row
 execute function public.set_ai_assistant_updated_at();
 
-
-drop trigger if exists
-  assistant_memories_updated_at
-on public.assistant_memories;
-
-
-create trigger
-  assistant_memories_updated_at
-before update on public.assistant_memories
-for each row
-execute function public.set_ai_assistant_updated_at();
-
-
 -- ============================================================
 -- ENABLE RLS
 -- ============================================================
@@ -195,11 +147,6 @@ enable row level security;
 
 alter table public.chat_messages
 enable row level security;
-
-alter table public.assistant_memories
-enable row level security;
-
-
 -- ============================================================
 -- CONVERSATIONS POLICIES
 -- ============================================================
@@ -288,38 +235,6 @@ using (
 
 
 -- ============================================================
--- MEMORY POLICIES
--- ============================================================
-
-drop policy if exists
-  assistant_memories_select_own
-on public.assistant_memories;
-
-create policy
-  assistant_memories_select_own
-on public.assistant_memories
-for select
-to authenticated
-using (
-  auth.uid() = user_id
-);
-
-
-drop policy if exists
-  assistant_memories_delete_own
-on public.assistant_memories;
-
-create policy
-  assistant_memories_delete_own
-on public.assistant_memories
-for delete
-to authenticated
-using (
-  auth.uid() = user_id
-);
-
-
--- ============================================================
 -- SECURITY
 -- ============================================================
 
@@ -330,12 +245,6 @@ from anon;
 revoke all
 on public.chat_messages
 from anon;
-
-revoke all
-on public.assistant_memories
-from anon;
-
-
 grant select
 on public.chat_conversations
 to authenticated;
@@ -343,17 +252,8 @@ to authenticated;
 grant select
 on public.chat_messages
 to authenticated;
-
-grant select, delete
-on public.assistant_memories
-to authenticated;
-
-
 comment on table public.chat_conversations is
   'Persistent CREOVA AI Assistant conversations.';
 
 comment on table public.chat_messages is
   'Persistent CREOVA AI Assistant messages.';
-
-comment on table public.assistant_memories is
-  'Long-term memories used by CREOVA AI Assistant.';

@@ -13,7 +13,10 @@ begin
     'user_roles','video_studio_jobs','video_studio_job_clips'
   ] loop
     v_policy := 'permanent_users_only_select';
-    execute format('drop policy if exists %I on public.%I', v_policy, v_table);
+    execute format(
+      'drop policy if exists %I on public.%I',
+      v_policy, v_table
+    );
     execute format(
       'create policy %I on public.%I as restrictive for select to authenticated using (coalesce(((select auth.jwt())->>''is_anonymous'')::boolean, false) = false)',
       v_policy, v_table

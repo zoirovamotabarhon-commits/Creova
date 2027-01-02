@@ -1,5 +1,3 @@
--- Reduce the maximum Video Studio output from 30 minutes to 15 minutes.
--- Existing data was checked before applying: no jobs exceed 900 seconds or 60 clips.
 alter table public.video_studio_jobs
   drop constraint if exists video_studio_jobs_target_duration_seconds_check,
   drop constraint if exists video_studio_jobs_planned_clip_count_check;

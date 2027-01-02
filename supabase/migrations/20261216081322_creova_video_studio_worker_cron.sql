@@ -1,6 +1,3 @@
--- Secure scheduled Video Studio worker using Vault + pg_cron + pg_net.
--- The scheduled worker remains fail-closed while VIDEO_STUDIO_ENABLED is not true.
-
 create extension if not exists pg_cron with schema pg_catalog;
 create extension if not exists pg_net with schema extensions;
 

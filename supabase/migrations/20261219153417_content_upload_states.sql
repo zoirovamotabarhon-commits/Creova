@@ -1,4 +1,3 @@
-
 alter table public.content_items
   drop constraint if exists content_items_status_check;
 alter table public.content_items

@@ -13,8 +13,6 @@ alter table public.video_studio_jobs
   add constraint video_studio_jobs_render_attempts_check
   check (render_attempt_count >= 0 and render_max_attempts between 1 and 10);
 
--- Older queue rows were initially marked processing without a job lease.
--- Make those rows immediately reclaimable by the trusted worker.
 update public.video_studio_jobs
 set locked_at = coalesce(locked_at, now() - interval '16 minutes'),
     worker_id = null

@@ -33,6 +33,8 @@ BEGIN
 END
 $$;
 
+-- Fail the migration if any target table is missing RLS or any restrictive
+-- guard was not created.
 DO $$
 DECLARE
   target text;

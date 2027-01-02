@@ -1,61 +1,56 @@
-# Supabase migration reconciliation — 2026-12-21
+# Supabase migration reconciliation — 2027-01-02
 
 Repository: `zoirovamotabarhon-commits/Creova`, branch `main`
 Supabase project: `krlvzkfevvgorhwaplcb`
 
-## Inventory
+## Migration inventory
 
-- SQL migration files on `main`: **70**
-- Migration history rows in the live database: **51**
-- File/history entries whose normalized migration slugs match: **44**
-- Files without a direct history-row match: **26**
-- Live history rows without a direct file match: **5**
+- Migration files on this branch: **78**
+- Every migration file has a unique **14-digit version**.
+- Production migration ledger before the final baseline repair: **58 applied versions**.
+- Exact source files recovered for production: **58/58 applied versions**.
+- Twenty early bootstrap migrations have been assigned unique 14-digit versions and retained for clean installs. Their live effects were verified before planning the production ledger repair.
 
-The 70-versus-51 count is not evidence that 19 migrations are unapplied. The repo contains bootstrap/legacy files, Chat-era files, later replacements, and renamed/combined migrations. Never replay all unmatched files as a batch.
+The original SQL for historical rows was recovered directly from the live `supabase_migrations.statements` column. The previous placeholder-only migration reconciliation is no longer used.
 
-## Content-level checks completed
+Three `video_studio_jobs` rows exist in production history. Their recorded SQL statements are identical and idempotent; all three exact versioned files are retained so a clean migration replay follows the recorded history.
 
-The live database currently contains the expected non-Chat effects for these historical files, even where the migration history name/version does not match the filename:
+## Bootstrap migration repair
 
-- Bootstrap schema: `profiles`, `generation_history`, `wallets`, `coin_transactions`, `subscriptions`, `user_roles`, `projects`, and `project_files` exist.
-- Coin/rate-limit layer: `change_wallet_balance`, `create_generation_with_charge`, `check_and_increment_rate_limit`, and `apply_coin_transactions_batch` exist. Coin mutation RPCs are executable by `service_role`, not `anon` or `authenticated`.
-- Video Studio: job and clip tables, worker RPCs, service-role-only queue writes, and the 5 GiB per-user storage quota trigger exist.
-- The current `create_video_studio_free_test_job` enforces a maximum of 120 seconds and zero coin charge; the database also enforces the project-wide temporary free-test cap.
-- `claim_video_studio_clip` currently polls already-submitted provider interactions even after the submission retry cap. Its live definition matches the later poll-after-submit behavior.
-- Content Studio: `content_items.user_id` has default `auth.uid()`; owner-scoped authenticated policies are present.
-- Non-Chat owner policies are restricted to `authenticated` and include anonymous-session rejection.
-- Video Studio job/clip tables grant authenticated users read access only; worker writes are service-role only.
+The following early migration groups are now versioned uniquely and in chronological order:
 
-## Files without direct history-row matches
+- Initial schema: profiles, generation history, wallets, coin transactions, subscriptions, admin roles, coin operations, and production integrity.
+- Generation charging, storage buckets, signup bonus/vision limits, and subscription feature limits.
+- Chat foundation, voice messages, user images, chat files, WAV support, history integrity, and generation linkage.
 
-### Legacy/bootstrap or superseded
-`001_profiles.sql`, `002_generation_history.sql`, `003_wallets.sql`, `004_coin_transactions.sql`, `005_subscriptions.sql`, `006_admin_roles.sql`, `007_coin_operations.sql`, `008_production_integrity.sql`, `20260905_atomic_coin_transaction.sql`, `20260912_create_generation_with_charge.sql`, `20260912_create_storage_buckets.sql`, `20260923_signup_bonus_vision_and_limits.sql`, and `20260928_subscription_feature_limits.sql`.
+The two legacy files that both used version `20260912` now have distinct versions, avoiding a duplicate-version collision.
 
-Their principal non-Chat schema/functions are present or superseded by later live definitions. Do not replay these files over production.
+The live schema was checked directly: all core tables, wallet/coin RPCs, generation charging, rate limiting, Chat tables and columns, and storage buckets exist. The optional `assistant_memories` table is absent and no application code references it, so its unused table, trigger, policies, grants, and comment were removed from the early Chat foundation migration. The migration now matches the actual product schema.
 
-### Chat-only; intentionally not modified
-`20261006_ai_assistant_foundation.sql`, `20261008_chat_voice_messages.sql`, `20261013_chat_user_images.sql`, `20261014_chat_files.sql`, `20261015_chat_audio_wav.sql`, `20261016_chat_history_integrity.sql`, and `20261018_chat_messages_generation_id.sql`.
+**Production migration-ledger repair is the final step:** after this branch is merged, the 20 verified bootstrap versions will be recorded as already applied, without replaying older SQL over later production definitions. Do not run `supabase db push` against production before that repair is completed.
 
-Per the project owner's instruction, Chat tables and Chat migrations were excluded from changes. The live `chat_conversations` and `chat_messages` tables and the `chat-files` bucket were observed. The old `assistant_memories` table from the earliest Chat foundation file is not present; it was not created because Chat is out of scope.
+## Important corrections made
 
-### Non-Chat historical files with effects present
-- `20261129_restrict_internal_rpc_execution.sql`: service-role-only RPC grants verified.
-- `20261129_video_studio_storage_limit.sql`: later Video Studio storage/quota configuration supersedes the original bucket-size setting; current per-user quota trigger is 5 GiB.
-- `20261202_video_studio_client_privileges.sql`: authenticated SELECT-only access verified.
-- `20261203_harden_non_chat_rls_policies.sql`: current non-Chat owner policies are authenticated-only and owner-scoped.
-- `20261218192000_video_studio_poll_after_max_attempts.sql`: current live clip-claim function includes the polling behavior.
-- `20261219_content_items_owner_default.sql`: current `user_id` default is `auth.uid()`.
+- Restored exact SQL for seven historical migrations that had previously been represented by placeholders.
+- Replaced the untracked broad historical music-refund script with the exact production migration. The production migration is limited to the single previously approved generation; the broad refund loop is not retained.
+- Restored the missing policy-drop statement in the recorded non-Chat RLS migration.
+- Renamed legacy migration files to exact production versions using the SQL recorded by Supabase.
+- Removed six unrecorded local files whose effects were already present in production.
+- Removed an unrecorded Video Studio migration that would have raised the **per-object** video limit to 5 GiB. The live videos bucket limit is **200 MiB per object**; this is separate from the **5 GiB aggregate per-user quota**.
+- The live 5 GiB aggregate quota now covers `videos`, `chat-files`, and `generation-assets`. Current bucket-level object limits are 200 MiB, 500 MiB, and 50 MiB respectively; Supabase plan limits can impose a lower effective upload limit.
 
-## Live history rows without a direct current-file match
+## Live checks
 
-- `revoke_anon_storage_object_privileges_v2` — related to the checked-in storage-object revoke migrations; preserve the live history row.
-- `free_video_two_per_day_no_coins` — its free/no-charge behavior is reflected in the live free-test RPC and later cap logic.
-- `free_video_max_duration_two_minutes` — the live free-test RPC validates the 120-second maximum.
-- `video_studio_poll_submitted_clips_after_submit_limit` — the live clip-claim RPC contains this polling behavior; the checked-in later poll migration is the source-level counterpart.
-- `content_items_default_owner` — equivalent live default is represented by `20261219_content_items_owner_default.sql`.
+- Core tables, wallet/coin RPCs, generation charging, rate limiting, Chat tables, project tables, and storage buckets were checked directly.
+- Signup wallet credit logic and subscription-plan checks are present in the live functions.
+- Coin mutation and internal worker RPCs are service-role-only.
+- Non-Chat owner policies are authenticated-only and reject anonymous sessions.
+- Video Studio queue tables grant authenticated users read access only; worker writes remain service-role-only.
+- `claim_video_studio_clip` polls submitted provider interactions after the submission retry cap; its live definition and service-role grants were verified.
+- `content_items.user_id` has default `auth.uid()`.
+- The 5 GiB global storage trigger was tested transactionally: an upload over the aggregate quota was rejected and a small upload was accepted; the test transaction was rolled back.
+- The seven chat RLS init-plan warnings were removed by the separate Chat RLS optimization migration.
 
-## Safety and remaining source-control caveat
+## Separate remaining security setting
 
-No unmatched historical SQL was blindly replayed. No Chat table or Chat policy was altered.
-
-The live schema/effects for the important non-Chat features were checked directly. However, five historical DB migration records do not have one-to-one source filenames on `main`; the original SQL bodies cannot be recovered from the migration-history list alone. Keep these records intact and do not fabricate historical SQL or mark migrations repaired based only on filename counts. If exact historical reproducibility is required, recover those original SQL bodies from the original migration authoring source/backups and add them as archival records, not as newly executable migrations.
+Supabase Auth's leaked-password protection is still disabled in project settings. This is not a migration-history discrepancy and must be enabled in the Supabase Auth dashboard. Remaining unused-index and service-only RLS advisor notices are informational and were not changed without evidence.

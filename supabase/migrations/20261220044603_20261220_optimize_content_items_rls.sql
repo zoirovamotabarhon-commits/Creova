@@ -1,5 +1,3 @@
--- Keep Content Studio owner isolation while evaluating auth helpers once per statement.
--- Chat tables and policies are intentionally out of scope.
 drop policy if exists "Users can create own content items" on public.content_items;
 drop policy if exists "Users can delete own content items" on public.content_items;
 drop policy if exists "Users can read own content items" on public.content_items;
