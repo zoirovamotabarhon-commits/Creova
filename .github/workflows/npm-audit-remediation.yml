@@ -1,0 +1,80 @@
+name: Isolated npm security remediation
+
+on:
+  push:
+    branches:
+      - "security/npm-audit-remediation-2027-01b"
+    paths:
+      - ".github/workflows/npm-audit-remediation.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: creova-npm-audit-remediation
+  cancel-in-progress: false
+
+jobs:
+  remediate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout isolated remediation branch
+        uses: actions/checkout@v4
+        with:
+          ref: security/npm-audit-remediation-2027-01b
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+          cache: npm
+
+      - name: Apply non-breaking npm security fixes only
+        shell: bash
+        run: |
+          npm audit fix --ignore-scripts || {
+            echo "Some advisories require a major upgrade; keep the safe lockfile updates and continue validation."
+          }
+
+      - name: Reinstall exact lockfile
+        run: npm ci
+
+      - name: Run project validation
+        run: |
+          npm run validate:i18n
+          npm run typecheck
+          npm run lint
+          npm test -- --runInBand
+          npm run audit:navigation
+
+      - name: Capture remaining audit findings
+        if: always()
+        shell: bash
+        run: |
+          npm audit --json > npm-audit-after-remediation.json || true
+          node -e "const a=require('./npm-audit-after-remediation.json'); console.log(JSON.stringify(a.metadata?.vulnerabilities ?? {}, null, 2))"
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-after-remediation
+          path: npm-audit-after-remediation.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit tested non-breaking lockfile updates
+        if: success()
+        shell: bash
+        run: |
+          if git diff --quiet -- package-lock.json package.json; then
+            echo "No non-breaking dependency changes were available."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json package.json
+          git commit -m "fix(security): apply tested non-breaking npm updates"
+          git push origin HEAD:security/npm-audit-remediation-2027-01b
