@@ -28,7 +28,7 @@ The two legacy files that both used version `20260912` now have distinct version
 
 The live schema was checked directly: all core tables, wallet/coin RPCs, generation charging, rate limiting, Chat tables and columns, and storage buckets exist. The optional `assistant_memories` table is absent and no application code references it, so its unused table, trigger, policies, grants, and comment were removed from the early Chat foundation migration. The migration now matches the actual product schema.
 
-**Production migration-ledger repair completed:** the 20 verified bootstrap versions were recorded as already applied with `created_by = migration-repair-verified-20270102`; no old SQL was replayed over later production definitions. A final comparison confirms 78 ledger rows, 78 migration files, zero missing files, and zero pending files. The repair was history-only; it did not execute or modify application tables.
+**Production migration-ledger repair completed:** the 20 verified bootstrap versions were recorded as already applied with `created_by = migration-repair-verified-20270102`; no old SQL was replayed over later production definitions. A final live comparison confirms 79 ledger rows (59 existing production entries plus 20 verified bootstrap history entries), 79 migration files, 79 exact version/name matches, zero missing files, and zero pending files. The repair was history-only; it did not execute or modify application tables.
 
 ## Important corrections made
 
