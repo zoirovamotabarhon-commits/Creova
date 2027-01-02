@@ -67,6 +67,6 @@
     "decode-uri-component": "0.5.1",
     "parse5": "8.1.1",
     "glob": "15.0.14",
-    "minimatch": "11.0.8"
+    "minimatch": "11.0.25"
   }
 }
