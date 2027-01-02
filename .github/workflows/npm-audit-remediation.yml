@@ -1,9 +1,9 @@
 name: Isolated npm security remediation
 
 on:
-  push:
+  pull_request:
     branches:
-      - "security/npm-audit-remediation-2027-01b"
+      - main
     paths:
       - ".github/workflows/npm-audit-remediation.yml"
 
@@ -22,7 +22,7 @@ jobs:
       - name: Checkout isolated remediation branch
         uses: actions/checkout@v4
         with:
-          ref: security/npm-audit-remediation-2027-01b
+          ref: ${{ github.event.pull_request.head.ref }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Node.js
@@ -77,4 +77,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json package.json
           git commit -m "fix(security): apply tested non-breaking npm updates"
-          git push origin HEAD:security/npm-audit-remediation-2027-01b
+          git push origin HEAD:${GITHUB_HEAD_REF}
