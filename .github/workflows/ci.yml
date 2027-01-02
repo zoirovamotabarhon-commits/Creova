@@ -1,4 +1,4 @@
-name: CI / Android Release
+name: CI / Android Test APK
 
 on:
   push:
@@ -109,7 +109,7 @@ jobs:
         run: npm test
 
   build-android:
-    name: Build Android Release APK
+    name: Build Android Test APK (debug-signed)
     needs: test-and-lint
 
     if: >
@@ -170,14 +170,14 @@ jobs:
       - name: Make Gradle executable
         run: chmod +x android/gradlew
 
-      - name: Build release APK
+      - name: Build test APK (debug-signed)
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: creova-release-apk
+          name: creova-test-apk
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
