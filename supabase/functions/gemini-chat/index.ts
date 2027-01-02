@@ -247,7 +247,7 @@ export async function generateWithFallback(
   const chatHistory = opts.history.map((t) => ({ role: t.role, parts: [{ text: t.text }] }));
 
   outer: for (const name of opts.models) {
-    for (let attempt = 0; attempt < 1; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       const remaining = deadline - now();
       if (remaining < 2000) {
         errors.push("time budget used up");
