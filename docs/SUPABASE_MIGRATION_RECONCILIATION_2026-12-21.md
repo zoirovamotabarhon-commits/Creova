@@ -7,9 +7,10 @@ Supabase project: `krlvzkfevvgorhwaplcb`
 
 - Migration files on this branch: **78**
 - Every migration file has a unique **14-digit version**.
-- Production migration ledger before the final baseline repair: **58 applied versions**.
-- Exact source files recovered for production: **58/58 applied versions**.
-- Twenty early bootstrap migrations have been assigned unique 14-digit versions and retained for clean installs. Their live effects were verified before planning the production ledger repair.
+- Production migration ledger after repair: **78 applied versions**.
+- Repository migration files: **78**.
+- Exact version/name matches: **78/78**.
+- Pending local migrations: **0**.
 
 The original SQL for historical rows was recovered directly from the live `supabase_migrations.statements` column. The previous placeholder-only migration reconciliation is no longer used.
 
@@ -27,7 +28,7 @@ The two legacy files that both used version `20260912` now have distinct version
 
 The live schema was checked directly: all core tables, wallet/coin RPCs, generation charging, rate limiting, Chat tables and columns, and storage buckets exist. The optional `assistant_memories` table is absent and no application code references it, so its unused table, trigger, policies, grants, and comment were removed from the early Chat foundation migration. The migration now matches the actual product schema.
 
-**Production migration-ledger repair is the final step:** after this branch is merged, the 20 verified bootstrap versions will be recorded as already applied, without replaying older SQL over later production definitions. Do not run `supabase db push` against production before that repair is completed.
+**Production migration-ledger repair completed:** the 20 verified bootstrap versions were recorded as already applied with `created_by = migration-repair-verified-20270102`; no old SQL was replayed over later production definitions. A final comparison confirms 78 ledger rows, 78 migration files, zero missing files, and zero pending files. The repair was history-only; it did not execute or modify application tables.
 
 ## Important corrections made
 
