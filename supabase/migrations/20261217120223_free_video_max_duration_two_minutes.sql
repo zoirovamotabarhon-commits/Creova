@@ -1,0 +1,5 @@
+-- Historical migration source was not present in the repository.
+-- Its final behavior (Free-plan videos limited to 120 seconds) is
+-- reconstructed by 20270102044245_reconcile_free_video_plan_quota.sql and
+-- reinforced by 20261217_video_studio_free_duration_guard.sql.
+-- Intentionally no-op; do not place historical DDL here without the original source.

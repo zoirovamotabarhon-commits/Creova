@@ -1,0 +1,4 @@
+-- Historical migration source was not present in the repository.
+-- Its final behavior (two Free-plan videos per day with zero coin cost) is
+-- reconstructed by 20270102044245_reconcile_free_video_plan_quota.sql.
+-- Intentionally no-op; do not place historical DDL here without the original source.
