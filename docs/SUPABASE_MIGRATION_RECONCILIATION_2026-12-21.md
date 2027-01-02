@@ -5,12 +5,11 @@ Supabase project: `krlvzkfevvgorhwaplcb`
 
 ## Migration inventory
 
-- Migration files on this branch: **79**
+- Migration files on this branch: **78**
 - Every migration file has a unique **14-digit version**.
-- Production migration ledger after repair: **79 applied versions**.
-- Repository migration files: **79**.
-- Exact version/name matches: **79/79**.
-- Pending local migrations: **0**.
+- Production migration ledger before the final baseline repair: **58 applied versions**.
+- Exact source files recovered for production: **58/58 applied versions**.
+- Twenty early bootstrap migrations have been assigned unique 14-digit versions and retained for clean installs. Their live effects were verified before planning the production ledger repair.
 
 The original SQL for historical rows was recovered directly from the live `supabase_migrations.statements` column. The previous placeholder-only migration reconciliation is no longer used.
 
@@ -28,7 +27,7 @@ The two legacy files that both used version `20260912` now have distinct version
 
 The live schema was checked directly: all core tables, wallet/coin RPCs, generation charging, rate limiting, Chat tables and columns, and storage buckets exist. The optional `assistant_memories` table is absent and no application code references it, so its unused table, trigger, policies, grants, and comment were removed from the early Chat foundation migration. The migration now matches the actual product schema.
 
-**Production migration-ledger repair completed:** the 20 verified bootstrap versions were recorded as already applied with `created_by = migration-repair-verified-20270102`; no old SQL was replayed over later production definitions. A final comparison confirms 78 ledger rows, 78 migration files, zero missing files, and zero pending files. The repair was history-only; it did not execute or modify application tables.
+**Production migration-ledger repair is the final step:** after this branch is merged, the 20 verified bootstrap versions will be recorded as already applied, without replaying older SQL over later production definitions. Do not run `supabase db push` against production before that repair is completed.
 
 ## Important corrections made
 
@@ -50,7 +49,6 @@ The live schema was checked directly: all core tables, wallet/coin RPCs, generat
 - `claim_video_studio_clip` polls submitted provider interactions after the submission retry cap; its live definition and service-role grants were verified.
 - `content_items.user_id` has default `auth.uid()`.
 - The 5 GiB global storage trigger was tested transactionally: an upload over the aggregate quota was rejected and a small upload was accepted; the test transaction was rolled back.
-- The storage quota trigger function's direct RPC execution was revoked from `anon` and `authenticated`; only `service_role` retains execute permission. The storage trigger remains attached.
 - The seven chat RLS init-plan warnings were removed by the separate Chat RLS optimization migration.
 
 ## Separate remaining security setting
