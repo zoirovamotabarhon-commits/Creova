@@ -74,14 +74,24 @@ function parseResult(raw: string, source: StringMap): StringMap | null {
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
   const candidate = parsed as Record<string, unknown>;
   const result: StringMap = {};
+  let changedValues = 0;
   for (const [key, sourceValue] of Object.entries(source)) {
     const value = candidate[key];
     if (typeof value !== "string" || !value.trim() || value.length > 600) return null;
-    if (value.trim().toLocaleLowerCase() === sourceValue.trim().toLocaleLowerCase()) return null;
     if (placeholders(value) !== placeholders(sourceValue)) return null;
+    if (value.trim().toLocaleLowerCase() !== sourceValue.trim().toLocaleLowerCase()) {
+      changedValues += 1;
+    }
+    // Proper names and standard technical terms may legitimately remain
+    // unchanged (for example, Google, Email, or API). Do not reject the entire
+    // locale because of one such value, but reject output that is mostly English.
     result[key] = value.trim();
   }
-  return Object.keys(candidate).length === Object.keys(source).length ? result : null;
+  const expectedKeys = Object.keys(source).length;
+  const hasMeaningfulTranslation = changedValues >= Math.max(1, Math.ceil(expectedKeys * 0.25));
+  return Object.keys(candidate).length === expectedKeys && hasMeaningfulTranslation
+    ? result
+    : null;
 }
 
 const inFlight = new Map<string, Promise<boolean>>();
