@@ -1,0 +1,76 @@
+name: Validate patched parse5 override
+
+on:
+  push:
+    branches:
+      - "security/parse5-override-test"
+    paths:
+      - ".github/workflows/parse5-override-test.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: creova-parse5-override-test
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout isolated security branch
+        uses: actions/checkout@v4
+        with:
+          ref: security/parse5-override-test
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+          cache: npm
+
+      - name: Regenerate lockfile with patched parse5
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Reinstall exact lockfile
+        run: npm ci
+
+      - name: Run project validation
+        run: |
+          npm run validate:i18n
+          npm run typecheck
+          npm run lint
+          npm test -- --runInBand
+          npm run audit:navigation
+
+      - name: Capture remaining audit findings
+        if: always()
+        shell: bash
+        run: |
+          npm audit --json > npm-audit-parse5-override.json || true
+          node -e "const a=require('./npm-audit-parse5-override.json'); console.log(JSON.stringify(a.metadata?.vulnerabilities ?? {}, null, 2))"
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-parse5-override
+          path: npm-audit-parse5-override.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit lockfile only after tests pass
+        if: success()
+        shell: bash
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "The patched parse5 lockfile is already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "fix(security): update parse5 lockfile to patched version"
+          git push origin HEAD:security/parse5-override-test
