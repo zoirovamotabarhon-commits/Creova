@@ -271,7 +271,7 @@ export async function initializeI18n(
       interpolation: { escapeValue: false },
       returnNull: false,
       returnEmptyString: false,
-      react: { useSuspense: false },
+      react: { useSuspense: false, bindI18nStore: "added" },
     });
 
   if (accountLanguage) {
